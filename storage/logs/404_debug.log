@@ -1,0 +1,14 @@
+{
+    "request_uri": "\/rdclient\/public\/twofa",
+    "script_name": "\/rdclient\/public\/index.php",
+    "path": "\/twofa",
+    "method": "GET",
+    "route_param": "twofa"
+}
+{
+    "request_uri": "\/rdclient\/public\/settings\/",
+    "script_name": "\/rdclient\/public\/index.php",
+    "path": "\/settings",
+    "method": "GET",
+    "route_param": "settings\/"
+}

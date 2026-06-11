@@ -1,0 +1,31 @@
+# URL rewrite rules to point all requests to the public front controller.
+
+<IfModule mod_headers.c>
+    # Strip Cookie header for rdservice proxy requests to allow multiple simultaneous connections
+    SetEnvIf Request_URI "rdservice" IS_RDSERVICE
+    RequestHeader unset Cookie env=IS_RDSERVICE
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Proxy WebSocket connections (requires mod_proxy_wstunnel)
+    RewriteCond %{HTTP:Upgrade} =websocket [NC]
+    RewriteRule ^rdservice$ ws://192.168.2.111:8080/guacamole/ [P,L]
+    RewriteCond %{HTTP:Upgrade} =websocket [NC]
+    RewriteRule ^rdservice/(.*)$ ws://192.168.2.111:8080/guacamole/$1 [P,L]
+
+    # Proxy HTTP connections (fallback)
+    RewriteRule ^rdservice$ http://192.168.2.111:8080/guacamole/ [P,L]
+    RewriteRule ^rdservice/(.*)$ http://192.168.2.111:8080/guacamole/$1 [P,L]
+
+    # Direct empty root path to the front controller
+    RewriteRule ^$ public/index.php [L]
+
+    # Exclude existing files and folders (e.g. assets) from rewriting
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Rewrite other requests to public/index.php?route=path
+    RewriteRule ^(.*)$ public/index.php?route=$1 [L,QSA]
+</IfModule>

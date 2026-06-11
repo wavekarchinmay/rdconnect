@@ -1,0 +1,291 @@
+<?php
+// app/services/RDConnectPanelManager.php
+
+namespace App\Services;
+
+use App\Helpers\Database;
+use App\Models\User;
+use App\Models\Connection;
+use App\Models\SessionLog;
+use App\Models\ActivityLog;
+use App\Helpers\Session;
+use App\Models\UserSession;
+use Exception;
+use PDO;
+
+class RDConnectPanelManager {
+    private $rdcService;
+    private $appConfig;
+
+    public function __construct() {
+        $this->rdcService = new RDConnectService();
+        $this->appConfig = require dirname(__DIR__, 2) . '/config/app.php';
+    }
+
+    /**
+     * Authenticate user locally, manage sessions, logs, and optional remember-me cookie.
+     */
+    public function login(string $username, string $password, bool $rememberMe = false, string $ipAddress = ''): bool {
+        $user = User::findByUsername($username);
+        
+        if (!$user) {
+            ActivityLog::log(null, 'login_failed', "Failed login attempt for username: $username", $ipAddress);
+            return false;
+        }
+
+        if ($user['status'] !== 'active') {
+            ActivityLog::log($user['uid'], 'login_suspended', "Attempted login for suspended user: $username", $ipAddress);
+            return false;
+        }
+
+        if (password_verify($password, $user['password_hash'])) {
+            // Establish session
+            Session::regenerate(true);
+            Session::set('user_id', $user['uid']);
+            Session::set('user_name', $user['username']);
+            Session::set('user_role', $user['role']);
+            Session::set('last_activity', time());
+            
+            // Track in database active user sessions
+            UserSession::create($user['uid'], session_id(), $ipAddress, $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown');
+
+            // Handle Remember Me
+            if ($rememberMe) {
+                $token = bin2hex(random_bytes(32));
+                User::update($user['uid'], ['remember_token' => $token]);
+                
+                // Save cookie for 30 days
+                setcookie(
+                    'remember_token', 
+                    $token, 
+                    time() + (30 * 24 * 60 * 60), 
+                    '/', 
+                    '', 
+                    $this->appConfig['https_required'] ?? false, 
+                    true
+                );
+            }
+
+            ActivityLog::log($user['uid'], 'login_success', "Logged in successfully", $ipAddress);
+            return true;
+        }
+
+        ActivityLog::log($user['uid'], 'login_failed', "Invalid password for user: $username", $ipAddress);
+        return false;
+    }
+
+    /**
+     * Verify remember-me cookie for auto-login.
+     */
+    public function autoLogin(): bool {
+        if (Session::has('user_id')) {
+            return true;
+        }
+
+        if (isset($_COOKIE['remember_token'])) {
+            $token = $_COOKIE['remember_token'];
+            $user = User::findByRememberToken($token);
+            
+            if ($user && $user['status'] === 'active') {
+                Session::regenerate(true);
+                Session::set('user_id', $user['uid']);
+                Session::set('user_name', $user['username']);
+                Session::set('user_role', $user['role']);
+                Session::set('last_activity', time());
+                
+                // Track in database active user sessions
+                UserSession::create($user['uid'], session_id(), \App\Helpers\Session::getClientIp(), $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown');
+                
+                ActivityLog::log($user['uid'], 'login_autologin', "Logged in automatically via remember-me cookie", \App\Helpers\Session::getClientIp());
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Log out current user and clear remember-me cookies/tokens.
+     */
+    public function logout(string $userId, string $ipAddress = '') {
+        if ($userId !== '') {
+            User::update($userId, ['remember_token' => null]);
+            ActivityLog::log($userId, 'logout', "Logged out", $ipAddress);
+            
+            // Invalidate remote desktop sessions and terminate tunnels
+            $this->terminateAllUserConnections($userId);
+        }
+        
+        if (isset($_COOKIE['remember_token'])) {
+            setcookie('remember_token', '', time() - 3600, '/');
+        }
+        
+        if ($userId !== '') {
+            UserSession::terminate(session_id(), $userId);
+        }
+        
+        Session::destroy();
+    }
+
+    /**
+     * Terminate all active remote connections and invalidate their Guacamole tokens for a user.
+     */
+    public function terminateAllUserConnections(string $userId) {
+        // 1. Find all active remote session logs for this user
+        $db = Database::connect();
+        $stmt = $db->prepare("SELECT session_id FROM session_logs WHERE user_uid = :user_uid AND ended_at IS NULL");
+        $stmt->execute(['user_uid' => $userId]);
+        $activeSessions = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // 2. Invalidate their tokens in Guacamole and mark sessions as ended locally
+        foreach ($activeSessions as $session) {
+            $token = $session['session_id'];
+            $this->rdcService->invalidateToken($token);
+            SessionLog::end($token);
+        }
+
+        // 3. Terminate active connection tunnels in Guacamole
+        try {
+            $activeConns = $this->rdcService->getActiveConnections();
+            foreach ($activeConns as $activeId => $connInfo) {
+                $gUsername = $connInfo['username'] ?? '';
+                if (preg_match('/^appuser_(' . preg_quote($userId, '/') . ')_([a-zA-Z0-9]+)$/', $gUsername)) {
+                    try {
+                        $this->rdcService->terminateActiveConnection($activeId);
+                    } catch (Exception $e) {
+                        error_log("Failed to terminate connection tunnel $activeId: " . $e->getMessage());
+                    }
+                }
+            }
+        } catch (Exception $e) {
+            error_log("Failed to fetch/terminate active tunnels on logout for user $userId: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Launch connection and return the iframe remote url.
+     */
+    public function launchConnection(string $userId, string $connectionId, string $ipAddress): string {
+        // 1. Verify User exists and has permissions
+        $user = User::findByUid($userId);
+        if (!$user) {
+            throw new Exception("User not found.");
+        }
+
+        // Enforce maximum simultaneous connections limit
+        SessionLog::syncLiveSessions();
+        $activeCount = SessionLog::getActiveSessionsCountForUser($userId);
+        
+        // If there's an active session for the same connection, decrement by 1 (reconnect/refresh)
+        $db = Database::connect();
+        $stmt = $db->prepare("SELECT COUNT(*) FROM session_logs WHERE user_uid = :user_uid AND connection_rid = :connection_rid AND ended_at IS NULL");
+        $stmt->execute(['user_uid' => $userId, 'connection_rid' => $connectionId]);
+        $hasSameActive = (int)$stmt->fetchColumn() > 0;
+        if ($hasSameActive) {
+            $activeCount = max(0, $activeCount - 1);
+        }
+
+        $limit = isset($user['max_simultaneous_connections']) ? (int)$user['max_simultaneous_connections'] : 1;
+        if ($activeCount >= $limit) {
+            throw new Exception("You have reached the maximum limit of {$limit} simultaneous remote connections. Please close other active sessions first.");
+        }
+
+        $connection = Connection::findByRid($connectionId);
+        if (!$connection) {
+            throw new Exception("Remote connection configuration not found.");
+        }
+
+        if (!Connection::hasAccess($userId, $connectionId)) {
+            throw new Exception("Access Denied: You do not have permission to access this remote connection.");
+        }
+
+        // 2. Synchronize Connection in RDConnect if not yet done
+        $rdcConnectionId = $connection['rdc_connection_id'];
+        if (empty($rdcConnectionId)) {
+            $rdcConnectionId = $this->rdcService->createConnection($connection);
+            Connection::update($connectionId, ['rdc_connection_id' => $rdcConnectionId]);
+        }
+
+        // 3. Create a unique, isolated RDConnect User dynamic account
+        $rdcUsername = "appuser_" . $userId . "_" . $connectionId;
+        $rdcPassword = hash('sha256', $this->appConfig['app_key'] . $userId . "_" . $connectionId . "_" . $rdcConnectionId);
+
+        // Sync user in RDConnect
+        $this->rdcService->createOrUpdateUser($rdcUsername, $rdcPassword);
+
+        // Grant read permission for this connection
+        $this->rdcService->grantConnectionPermission($rdcUsername, $rdcConnectionId);
+
+        // 4. Generate user specific API token for RDConnect Client
+        $clientToken = $this->rdcService->getClientToken($rdcUsername, $rdcPassword);
+
+        // 5. Audit log session startup
+        SessionLog::start($userId, $connectionId, $clientToken, $ipAddress);
+        ActivityLog::log($userId, 'session_launch', "Launched {$connection['protocol']} connection to {$connection['name']} ({$connection['host']})", $ipAddress);
+
+        // 6. Return final iframe endpoint
+        $rdcConfig = require dirname(__DIR__, 2) . '/config/rdconnect.php';
+        $dataSource = $this->rdcService->getDataSource();
+        
+        if (!empty($rdcConfig['use_proxy'])) {
+            $appConfig = require dirname(__DIR__, 2) . '/config/app.php';
+            $baseUrl = rtrim($appConfig['url'], '/');
+            $rdcUrl = $baseUrl . '/rdservice';
+        } else {
+            $rdcUrl = rtrim($rdcConfig['api_base_url'], '/');
+        }
+        
+        return sprintf(
+            "%s/#/client/c/%s/%s?token=%s",
+            $rdcUrl,
+            $dataSource,
+            $rdcConnectionId,
+            urlencode($clientToken)
+        );
+    }
+
+    /**
+     * Terminate / Record session end.
+     */
+    public function endSession(string $clientToken) {
+        SessionLog::end($clientToken);
+    }
+
+    /**
+     * Synchronize a connection CRUD from our app DB to RDConnect DB.
+     */
+    public function syncConnection(string $connectionId) {
+        $connection = Connection::findByRid($connectionId);
+        if (!$connection) return;
+
+        try {
+            if (empty($connection['rdc_connection_id'])) {
+                // Create
+                $rdcId = $this->rdcService->createConnection($connection);
+                Connection::update($connectionId, ['rdc_connection_id' => $rdcId]);
+            } else {
+                // Update
+                $this->rdcService->updateConnection($connection['rdc_connection_id'], $connection);
+            }
+        } catch (Exception $e) {
+            error_log("RDConnect Sync Error for Connection ID $connectionId: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Delete a connection locally and from RDConnect.
+     */
+    public function deleteConnection(string $connectionId) {
+        $connection = Connection::findByRid($connectionId);
+        if (!$connection) return;
+
+        if (!empty($connection['rdc_connection_id'])) {
+            try {
+                $this->rdcService->deleteConnection($connection['rdc_connection_id']);
+            } catch (Exception $e) {
+                error_log("RDConnect Deletion Sync Error for Connection ID $connectionId: " . $e->getMessage());
+            }
+        }
+
+        Connection::delete($connectionId);
+    }
+}

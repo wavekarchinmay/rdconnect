@@ -1,0 +1,420 @@
+<?php
+// app/controllers/UserController.php
+
+namespace App\Controllers;
+
+use App\Helpers\Session;
+use App\Helpers\CSRF;
+use App\Middleware\AdminMiddleware;
+use App\Models\User;
+use App\Models\ActivityLog;
+use Exception;
+
+class UserController {
+    public function __construct() {
+        AdminMiddleware::handle();
+    }
+
+    private function view(string $name, array $data = []) {
+        extract($data);
+        $config = require dirname(__DIR__, 2) . '/config/app.php';
+        require dirname(__DIR__, 2) . "/app/Views/{$name}.php";
+    }
+
+    public function index() {
+        $pag = \App\Helpers\Pagination::getLimitAndOffset('users', 15);
+        $total = User::count();
+        $users = User::paginate($pag['offset'], $pag['limit']);
+
+        $this->view('users/index', [
+            'pageTitle' => 'Manage Users',
+            'users' => $users,
+            'total' => $total,
+            'limit' => $pag['limit'],
+            'page' => $pag['page']
+        ]);
+    }
+
+    public function create() {
+        $this->view('users/create', [
+            'pageTitle' => 'Add User'
+        ]);
+    }
+
+    public function store() {
+        $config = require dirname(__DIR__, 2) . '/config/app.php';
+        
+        $username = trim($_POST['username'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+        $role = $_POST['role'] ?? 'client';
+        $status = $_POST['status'] ?? 'active';
+
+        $superuser = $config['superuser'] ?? 'admin';
+        // Enforce that only the default admin user can create other admin accounts
+        if ($role === 'admin' && Session::get('user_name') !== $superuser) {
+            Session::flash('error', 'Only the default admin user is authorized to create admin accounts.');
+            header('Location: ' . $config['url'] . '/users/add');
+            exit;
+        }
+
+        $privileges = [
+            'priv_sync_connection' => isset($_POST['priv_sync_connection']) ? 1 : 0,
+            'priv_edit_connection' => isset($_POST['priv_edit_connection']) ? 1 : 0,
+            'priv_delete_connection' => isset($_POST['priv_delete_connection']) ? 1 : 0,
+            'priv_add_connection' => isset($_POST['priv_add_connection']) ? 1 : 0,
+            'priv_manage_groups' => isset($_POST['priv_manage_groups']) ? 1 : 0,
+            'priv_view_session_history' => isset($_POST['priv_view_session_history']) ? 1 : 0,
+            'priv_disconnect_session' => isset($_POST['priv_disconnect_session']) ? 1 : 0,
+            'priv_view_activity_logs' => isset($_POST['priv_view_activity_logs']) ? 1 : 0,
+            'priv_export_logs' => isset($_POST['priv_export_logs']) ? 1 : 0
+        ];
+
+        if (empty($username) || empty($email) || empty($password)) {
+            Session::flash('error', 'All fields (Username, Email, Password) are required.');
+            header('Location: ' . $config['url'] . '/users/add');
+            exit;
+        }
+
+        // Validate uniqueness
+        if (User::findByUsername($username)) {
+            Session::flash('error', 'Username is already taken.');
+            header('Location: ' . $config['url'] . '/users/add');
+            exit;
+        }
+
+        if (User::findByEmail($email)) {
+            Session::flash('error', 'Email address is already in use.');
+            header('Location: ' . $config['url'] . '/users/add');
+            exit;
+        }
+
+        $maxSimultaneousConnections = isset($_POST['max_simultaneous_connections']) ? (int)$_POST['max_simultaneous_connections'] : 1;
+        if ($maxSimultaneousConnections < 1) {
+            $maxSimultaneousConnections = 1;
+        }
+        $allowFileTransfer = 1;
+
+        try {
+            $newUid = User::create($username, $email, $password, $role, $status, $privileges, $maxSimultaneousConnections, $allowFileTransfer);
+            
+            // Save 2FA enforcement if logged in user is admin
+            if (Session::get('user_name') === $superuser) {
+                $twofactorEnforced = isset($_POST['twofactor_enforced']) ? 1 : 0;
+                \App\Models\UserTwoFactor::setEnforced($newUid, $twofactorEnforced);
+            }
+            
+            ActivityLog::log(
+                Session::get('user_id'), 
+                'user_create', 
+                "Created user account: $username ($role)", 
+                \App\Helpers\Session::getClientIp()
+            );
+
+            Session::flash('success', 'User account created successfully.');
+            header('Location: ' . $config['url'] . '/users');
+        } catch (Exception $e) {
+            Session::flash('error', 'Error creating user: ' . $e->getMessage());
+            header('Location: ' . $config['url'] . '/users/add');
+        }
+        exit;
+    }
+
+    public function edit() {
+        $config = require dirname(__DIR__, 2) . '/config/app.php';
+        $uid = $_GET['id'] ?? '';
+        $user = User::findByUid($uid);
+        
+        if (!$user) {
+            Session::flash('error', 'User not found.');
+            header('Location: ' . $config['url'] . '/users');
+            exit;
+        }
+
+        $superuser = $config['superuser'] ?? 'admin';
+        // Prevent other admins from editing the default superadmin user
+        if ($user['username'] === $superuser && Session::get('user_name') !== $superuser) {
+            Session::flash('error', 'Only the default admin user can edit this account.');
+            header('Location: ' . $config['url'] . '/users');
+            exit;
+        }
+
+        $this->view('users/edit', [
+            'pageTitle' => 'Edit User',
+            'user' => $user
+        ]);
+    }
+
+    public function update() {
+        $config = require dirname(__DIR__, 2) . '/config/app.php';
+        
+        $uid = $_POST['id'] ?? $_GET['id'] ?? '';
+        $user = User::findByUid($uid);
+
+        if (!$user) {
+            Session::flash('error', 'User not found.');
+            header('Location: ' . $config['url'] . '/users');
+            exit;
+        }
+
+        $superuser = $config['superuser'] ?? 'admin';
+        // Prevent other admins from editing the default superadmin user
+        if ($user['username'] === $superuser && Session::get('user_name') !== $superuser) {
+            Session::flash('error', 'Only the default admin user can edit this account.');
+            header('Location: ' . $config['url'] . '/users');
+            exit;
+        }
+
+        $uid = $user['uid'];
+
+        $maxSimultaneousConnections = isset($_POST['max_simultaneous_connections']) ? (int)$_POST['max_simultaneous_connections'] : 1;
+        if ($maxSimultaneousConnections < 1) {
+            $maxSimultaneousConnections = 1;
+        }
+
+        $data = [
+            'username' => trim($_POST['username'] ?? ''),
+            'email' => trim($_POST['email'] ?? ''),
+            'role' => $_POST['role'] ?? 'client',
+            'status' => $_POST['status'] ?? 'active',
+            'max_simultaneous_connections' => $maxSimultaneousConnections
+        ];
+
+        // Enforce that only the default superadmin user can modify user roles to/from admin
+        if (Session::get('user_name') !== $superuser) {
+            $data['role'] = $user['role'];
+        }
+
+        // If default superadmin user is updating, they can change the privileges
+        if (Session::get('user_name') === $superuser) {
+            $data['priv_sync_connection'] = isset($_POST['priv_sync_connection']) ? 1 : 0;
+            $data['priv_edit_connection'] = isset($_POST['priv_edit_connection']) ? 1 : 0;
+            $data['priv_delete_connection'] = isset($_POST['priv_delete_connection']) ? 1 : 0;
+            $data['priv_add_connection'] = isset($_POST['priv_add_connection']) ? 1 : 0;
+            $data['priv_manage_groups'] = isset($_POST['priv_manage_groups']) ? 1 : 0;
+            $data['priv_view_session_history'] = isset($_POST['priv_view_session_history']) ? 1 : 0;
+            $data['priv_disconnect_session'] = isset($_POST['priv_disconnect_session']) ? 1 : 0;
+            $data['priv_view_activity_logs'] = isset($_POST['priv_view_activity_logs']) ? 1 : 0;
+            $data['priv_export_logs'] = isset($_POST['priv_export_logs']) ? 1 : 0;
+        }
+
+        if (!empty($_POST['password'])) {
+            $data['password'] = $_POST['password'];
+        }
+
+        if (empty($data['username']) || empty($data['email'])) {
+            Session::flash('error', 'Username and Email are required.');
+            header('Location: ' . $config['url'] . "/users/edit/{$uid}");
+            exit;
+        }
+
+        // Check unique fields excluding self
+        $existingUser = User::findByUsername($data['username']);
+        if ($existingUser && $existingUser['uid'] !== $uid) {
+            Session::flash('error', 'Username is already taken.');
+            header('Location: ' . $config['url'] . "/users/edit/{$uid}");
+            exit;
+        }
+
+        $existingEmail = User::findByEmail($data['email']);
+        if ($existingEmail && $existingEmail['uid'] !== $uid) {
+            Session::flash('error', 'Email is already in use.');
+            header('Location: ' . $config['url'] . "/users/edit/{$uid}");
+            exit;
+        }
+
+        try {
+            User::update($uid, $data);
+
+            // Save 2FA enforcement if logged in user is admin and target user is not superadmin
+            if (Session::get('user_name') === $superuser && $user['username'] !== $superuser) {
+                $twofactorEnforced = isset($_POST['twofactor_enforced']) ? 1 : 0;
+                \App\Models\UserTwoFactor::setEnforced($uid, $twofactorEnforced);
+            }
+
+            if ($data['status'] !== 'active') {
+                // Terminate web sessions in database
+                $db = \App\Helpers\Database::connect();
+                $stmt = $db->prepare("DELETE FROM user_sessions WHERE user_uid = :user_uid");
+                $stmt->execute(['user_uid' => $uid]);
+
+                // Terminate active VNC/RDP sessions and invalidate tokens
+                $panelManager = new \App\Services\RDConnectPanelManager();
+                $panelManager->terminateAllUserConnections($uid);
+            }
+
+            ActivityLog::log(
+                Session::get('user_id'), 
+                'user_update', 
+                "Updated user account: {$data['username']}", 
+                \App\Helpers\Session::getClientIp()
+            );
+
+            Session::flash('success', 'User account updated successfully.');
+            header('Location: ' . $config['url'] . '/users');
+        } catch (Exception $e) {
+            Session::flash('error', 'Error updating user: ' . $e->getMessage());
+            header('Location: ' . $config['url'] . "/users/edit/{$uid}");
+        }
+        exit;
+    }
+
+    public function destroy() {
+        $config = require dirname(__DIR__, 2) . '/config/app.php';
+        
+        if (!CSRF::verify($_GET['csrf_token'] ?? null)) {
+            Session::flash('error', 'Invalid or expired CSRF token.');
+            header('Location: ' . $config['url'] . '/users');
+            exit;
+        }
+        
+        $uid = $_GET['id'] ?? '';
+        $user = User::findByUid($uid);
+
+        if (!$user) {
+            Session::flash('error', 'User not found.');
+            header('Location: ' . $config['url'] . '/users');
+            exit;
+        }
+
+        $superuser = $config['superuser'] ?? 'admin';
+        // Prevent other admins from deleting the default superadmin user
+        if ($user['username'] === $superuser && Session::get('user_name') !== $superuser) {
+            Session::flash('error', 'Only the default admin user can delete this account.');
+            header('Location: ' . $config['url'] . '/users');
+            exit;
+        }
+
+        $uid = $user['uid'];
+
+        // Prevent self deletion
+        if ($uid === Session::get('user_id')) {
+            Session::flash('error', 'Cannot delete your own administrative account.');
+            header('Location: ' . $config['url'] . '/users');
+            exit;
+        }
+
+        try {
+            // Terminate web sessions in database
+            $db = \App\Helpers\Database::connect();
+            $stmt = $db->prepare("DELETE FROM user_sessions WHERE user_uid = :user_uid");
+            $stmt->execute(['user_uid' => $uid]);
+
+            // Terminate active VNC/RDP sessions and invalidate tokens
+            $panelManager = new \App\Services\RDConnectPanelManager();
+            $panelManager->terminateAllUserConnections($uid);
+
+            User::delete($uid);
+
+            ActivityLog::log(
+                Session::get('user_id'), 
+                'user_delete', 
+                "Deleted user account UID: $uid", 
+                \App\Helpers\Session::getClientIp()
+            );
+
+            Session::flash('success', 'User deleted successfully.');
+        } catch (Exception $e) {
+            Session::flash('error', 'Error deleting user: ' . $e->getMessage());
+        }
+
+        header('Location: ' . $config['url'] . '/users');
+        exit;
+    }
+
+    public function toggleGlobal2FA() {
+        $config = require dirname(__DIR__, 2) . '/config/app.php';
+        
+        $superuser = $config['superuser'] ?? 'admin';
+        
+        if (Session::get('user_name') !== $superuser) {
+            Session::flash('error', 'Only the main admin user can manage global 2FA settings.');
+            header('Location: ' . $config['url'] . '/users/twofactor');
+            exit;
+        }
+
+        if (!CSRF::verify($_POST['csrf_token'] ?? null)) {
+            Session::flash('error', 'Invalid or expired CSRF token.');
+            header('Location: ' . $config['url'] . '/users/twofactor');
+            exit;
+        }
+
+        $current = \App\Models\Setting::get('twofactor_global', '0');
+        $new = ($current === '1') ? '0' : '1';
+        \App\Models\Setting::set('twofactor_global', $new);
+
+        $statusStr = ($new === '1') ? 'enabled' : 'disabled';
+        ActivityLog::log(
+            Session::get('user_id'),
+            'twofactor_global_toggle',
+            "Global Two-Factor Authentication has been $statusStr.",
+            \App\Helpers\Session::getClientIp()
+        );
+
+        Session::flash('success', "Global Two-Factor Authentication is now $statusStr.");
+        header('Location: ' . $config['url'] . '/users/twofactor');
+        exit;
+    }
+
+    public function reset2FA() {
+        $config = require dirname(__DIR__, 2) . '/config/app.php';
+        
+        $superuser = $config['superuser'] ?? 'admin';
+        
+        if (Session::get('user_name') !== $superuser) {
+            Session::flash('error', 'Only the main admin user can manage 2FA settings.');
+            header('Location: ' . $config['url'] . '/users/twofactor');
+            exit;
+        }
+
+        if (!CSRF::verify($_POST['csrf_token'] ?? null)) {
+            Session::flash('error', 'Invalid or expired CSRF token.');
+            header('Location: ' . $config['url'] . '/users/twofactor');
+            exit;
+        }
+
+        $uid = $_POST['id'] ?? $_GET['id'] ?? '';
+        $user = User::findByUid($uid);
+
+        if (!$user) {
+            Session::flash('error', 'User not found.');
+            header('Location: ' . $config['url'] . '/users/twofactor');
+            exit;
+        }
+
+        \App\Models\UserTwoFactor::resetSecret($uid);
+
+        ActivityLog::log(
+            Session::get('user_id'),
+            'user_twofactor_reset',
+            "Reset Two-Factor Authentication credentials for user: {$user['username']}",
+            \App\Helpers\Session::getClientIp()
+        );
+
+        Session::flash('success', "Two-Factor Authentication credentials for user '{$user['username']}' have been reset.");
+        header('Location: ' . $config['url'] . '/users/twofactor');
+        exit;
+    }
+
+    public function twoFactorWizard() {
+        $config = require dirname(__DIR__, 2) . '/config/app.php';
+        $superuser = $config['superuser'] ?? 'admin';
+        if (Session::get('user_name') !== $superuser) {
+            Session::flash('error', 'Only the main admin user is authorized to access the 2FA Wizard.');
+            header('Location: ' . $config['url'] . '/dashboard');
+            exit;
+        }
+
+        $pag = \App\Helpers\Pagination::getLimitAndOffset('users_2fa', 15);
+        $total = User::count();
+        $users = User::paginate($pag['offset'], $pag['limit']);
+
+        $this->view('users/twofactor_wizard', [
+            'pageTitle' => '2FA Security Wizard',
+            'users' => $users,
+            'total' => $total,
+            'limit' => $pag['limit'],
+            'page' => $pag['page']
+        ]);
+    }
+}

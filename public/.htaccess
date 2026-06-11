@@ -1,0 +1,28 @@
+# URL rewrite rules for accessing pages via the public directory.
+
+<IfModule mod_headers.c>
+    # Strip Cookie header for rdservice proxy requests to allow multiple simultaneous connections
+    SetEnvIf Request_URI "rdservice" IS_RDSERVICE
+    RequestHeader unset Cookie env=IS_RDSERVICE
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Proxy WebSocket connections (requires mod_proxy_wstunnel)
+    RewriteCond %{HTTP:Upgrade} =websocket [NC]
+    RewriteRule ^rdservice$ ws://192.168.2.111:8080/guacamole/ [P,L]
+    RewriteCond %{HTTP:Upgrade} =websocket [NC]
+    RewriteRule ^rdservice/(.*)$ ws://192.168.2.111:8080/guacamole/$1 [P,L]
+
+    # Proxy HTTP connections (fallback)
+    RewriteRule ^rdservice$ http://192.168.2.111:8080/guacamole/ [P,L]
+    RewriteRule ^rdservice/(.*)$ http://192.168.2.111:8080/guacamole/$1 [P,L]
+
+    # Exclude existing files and folders
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Forward everything else to index.php
+    RewriteRule ^(.*)$ index.php?route=$1 [L,QSA]
+</IfModule>
