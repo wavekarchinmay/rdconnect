@@ -212,14 +212,18 @@ class ConnectionController {
             $data['enabled'] = isset($_POST['enabled']) ? 1 : 0;
         }
 
-        // If a new password is typed, update it
+        // If a new password is typed, update it, or clear it if requested
         if (!empty($_POST['password'])) {
             $data['password'] = $_POST['password'];
+        } elseif (isset($_POST['clear_password']) && $_POST['clear_password'] === '1') {
+            $data['password'] = '';
         }
 
-        // If a new SFTP password is typed, update it
+        // If a new SFTP password is typed, update it, or clear it if requested
         if (!empty($_POST['sftp_password'])) {
             $data['sftp_password'] = $_POST['sftp_password'];
+        } elseif (isset($_POST['clear_sftp_password']) && $_POST['clear_sftp_password'] === '1') {
+            $data['sftp_password'] = '';
         }
 
         if (empty($data['name']) || empty($data['protocol']) || empty($data['host']) || empty($data['port'])) {

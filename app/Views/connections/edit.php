@@ -58,6 +58,12 @@ $superuser = $config['superuser'] ?? 'admin';
                         <div class="col-md-6">
                             <label for="password" class="form-label text-secondary small fw-medium">Credential Password (Optional)</label>
                             <input type="password" class="form-control form-control-custom" id="password" name="password" placeholder="Enter password or leave unchanged">
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="clear_password" name="clear_password" value="1">
+                                <label class="form-check-label text-secondary small fw-medium" for="clear_password">
+                                    Clear existing password
+                                </label>
+                            </div>
                         </div>
 
                         <!-- Group Category -->
@@ -125,6 +131,12 @@ $superuser = $config['superuser'] ?? 'admin';
                                     <div class="col-md-6">
                                         <label for="sftp_password" class="form-label text-secondary small fw-medium">SFTP Password</label>
                                         <input type="password" class="form-control form-control-custom" id="sftp_password" name="sftp_password" placeholder="Enter SFTP password or leave unchanged">
+                                        <div class="form-check mt-2">
+                                            <input class="form-check-input" type="checkbox" id="clear_sftp_password" name="clear_sftp_password" value="1">
+                                            <label class="form-check-label text-secondary small fw-medium" for="clear_sftp_password">
+                                                Clear existing SFTP password
+                                            </label>
+                                        </div>
                                     </div>
                                     <div class="col-md-12">
                                         <label for="sftp_directory" class="form-label text-secondary small fw-medium">SFTP Default Upload Directory (Optional)</label>
