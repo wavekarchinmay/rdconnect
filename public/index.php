@@ -160,6 +160,7 @@ $routes = [
         '/connections/delete' => 'App\Controllers\ConnectionController@destroy',
         '/connections/delete/{id}' => 'App\Controllers\ConnectionController@destroy',
         '/connections/sync' => 'App\Controllers\ConnectionController@syncFromGuacamole',
+        '/connections/sync-one/{id}' => 'App\Controllers\ConnectionController@syncOne',
         '/connections/status/{id}' => 'App\Controllers\ConnectionController@status',
         '/connections/groups' => 'App\Controllers\ConnectionController@groups',
         '/connections/groups/delete/{id}' => 'App\Controllers\ConnectionController@destroyGroup',

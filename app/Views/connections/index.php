@@ -67,6 +67,10 @@ require dirname(__DIR__) . '/header.php';
                                             <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-10 py-0.5 px-2 rounded-2 font-monospace" style="font-size: 0.65rem; font-weight: 600;">
                                                 <i class="bi bi-cloud-check-fill me-1"></i>Synced
                                             </span>
+                                        <?php else: ?>
+                                            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-10 py-0.5 px-2 rounded-2" style="font-size: 0.65rem; font-weight: 600;" title="This connection profile is not yet provisioned in the remote panel. Click the Sync button to connect it.">
+                                                <i class="bi bi-exclamation-triangle-fill me-1"></i>Unsynced
+                                            </span>
                                         <?php endif; ?>
                                     </div>
                                 </td>
@@ -99,6 +103,11 @@ require dirname(__DIR__) . '/header.php';
                                                     <i class="bi bi-toggle-on"></i>
                                                 </a>
                                             <?php endif; ?>
+                                        <?php endif; ?>
+                                        <?php if ($canSync): ?>
+                                            <a href="<?php echo $baseUrl; ?>/connections/sync-one/<?php echo $conn['rid']; ?>" class="btn btn-sm btn-outline-secondary" title="Sync Connection with remote panel">
+                                                <i class="bi bi-arrow-repeat"></i>
+                                            </a>
                                         <?php endif; ?>
                                         <?php if ($canEdit): ?>
                                             <a href="<?php echo $baseUrl; ?>/connections/edit/<?php echo $conn['rid']; ?>" class="btn btn-sm btn-outline-info" title="Edit Connection">

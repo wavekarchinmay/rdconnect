@@ -49,6 +49,7 @@ $baseUrl = $config['url'];
             top: 0;
             left: 50%;
             transform: translate(-50%, calc(-100% + 15px));
+            transform: translate(-50%, 0) !important;
             z-index: 1000;
             width: auto;
             min-width: 60%;
@@ -322,8 +323,15 @@ $baseUrl = $config['url'];
         }
 
         @keyframes float-slow {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
         }
     </style>
 </head>
@@ -348,33 +356,25 @@ $baseUrl = $config['url'];
 
             <!-- Toolbar Right: Status, Fullscreen & Inactivity -->
             <div class="d-flex align-items-center gap-3">
-                <div class="d-none d-md-flex align-items-center gap-2 text-success small fw-semibold">
-                    <span class="status-dot bg-success"></span>Connected
-                </div>
-
                 <span
                     class="badge bg-danger bg-opacity-15 text-danger border border-danger border-opacity-20 py-1 px-2 rounded-2 fw-semibold"
-                    id="timeout-timer"
-                    style="font-family: monospace; font-size: 0.78rem; height: 36px; display: inline-flex; align-items: center;">
+                    id="timeout-timer">
                     <i class="bi bi-clock-fill me-1"></i>Idle: 20:00
                 </span>
 
                 <button class="btn btn-sm viewer-btn-outline d-flex align-items-center justify-content-center"
-                    id="keyboard-btn" title="Toggle Keyboard"
-                    style="border-radius: 8px; width: 36px; height: 36px;">
+                    id="keyboard-btn" title="Toggle Keyboard">
                     <i class="bi bi-keyboard-fill"></i>
                 </button>
 
                 <button class="btn btn-sm viewer-btn-outline d-flex align-items-center justify-content-center"
-                    id="fullscreen-btn" title="Toggle Fullscreen"
-                    style="border-radius: 8px; width: 36px; height: 36px;">
+                    id="fullscreen-btn" title="Toggle Fullscreen">
                     <i class="bi bi-arrows-fullscreen"></i>
                 </button>
 
                 <a href="<?php echo $baseUrl; ?>/dashboard"
                     class="btn btn-sm d-flex align-items-center justify-content-center text-danger hover-bg-danger-soft"
-                    id="destroy-btn" title="Destroy Session"
-                    style="border-radius: 8px; width: 36px; height: 36px; border: none; background: transparent; font-size: 1.15rem;">
+                    id="destroy-btn" title="Destroy Session">
                     <i class="bi bi-power"></i>
                 </a>
             </div>
@@ -530,29 +530,29 @@ $baseUrl = $config['url'];
 
             // Helper function to check if the document is in fullscreen mode
             function isCurrentlyFullscreen() {
-                return !!(document.fullscreenElement || 
-                          document.webkitFullscreenElement || 
-                          document.mozFullScreenElement || 
-                          document.msFullscreenElement);
+                return !!(document.fullscreenElement ||
+                    document.webkitFullscreenElement ||
+                    document.mozFullScreenElement ||
+                    document.msFullscreenElement);
             }
 
             // 1. Fullscreen Toggling
             fullscreenBtn.addEventListener("click", function () {
                 if (!isCurrentlyFullscreen()) {
-                    const reqFS = container.requestFullscreen || 
-                                  container.webkitRequestFullscreen || 
-                                  container.mozRequestFullScreen || 
-                                  container.msRequestFullscreen;
+                    const reqFS = container.requestFullscreen ||
+                        container.webkitRequestFullscreen ||
+                        container.mozRequestFullScreen ||
+                        container.msRequestFullscreen;
                     if (reqFS) {
                         reqFS.call(container).catch(err => {
                             console.error(`Error attempting to enable fullscreen: ${err.message}`);
                         });
                     }
                 } else {
-                    const exitFS = document.exitFullscreen || 
-                                   document.webkitExitFullscreen || 
-                                   document.mozCancelFullScreen || 
-                                   document.msExitFullscreen;
+                    const exitFS = document.exitFullscreen ||
+                        document.webkitExitFullscreen ||
+                        document.mozCancelFullScreen ||
+                        document.msExitFullscreen;
                     if (exitFS) {
                         exitFS.call(document);
                     }
@@ -568,7 +568,7 @@ $baseUrl = $config['url'];
                 'mozfullscreenchange',
                 'MSFullscreenChange'
             ];
-            
+
             fullscreenEvents.forEach(evt => {
                 document.addEventListener(evt, function () {
                     const isFS = isCurrentlyFullscreen();
@@ -690,8 +690,8 @@ $baseUrl = $config['url'];
             // Helper to sanitize Guacamole input fields to prevent auto-capitalization on mobile
             function sanitizeGuacInputs() {
                 try {
-                    const innerIframe = iframe.contentDocument?.getElementById("inner-iframe") || 
-                                        iframe.contentWindow?.document?.getElementById("inner-iframe");
+                    const innerIframe = iframe.contentDocument?.getElementById("inner-iframe") ||
+                        iframe.contentWindow?.document?.getElementById("inner-iframe");
                     if (innerIframe) {
                         const guacDoc = innerIframe.contentDocument || innerIframe.contentWindow?.document;
                         if (guacDoc) {
@@ -732,14 +732,14 @@ $baseUrl = $config['url'];
                 keyboardBtn.addEventListener("click", function (e) {
                     e.stopPropagation();
                     try {
-                        const innerIframe = iframe.contentDocument?.getElementById("inner-iframe") || 
-                                            iframe.contentWindow?.document?.getElementById("inner-iframe");
+                        const innerIframe = iframe.contentDocument?.getElementById("inner-iframe") ||
+                            iframe.contentWindow?.document?.getElementById("inner-iframe");
                         if (innerIframe) {
                             const guacDoc = innerIframe.contentDocument || innerIframe.contentWindow?.document;
                             if (guacDoc) {
                                 // Ensure any existing input is sanitized immediately before toggle focus
                                 sanitizeGuacInputs();
-                                
+
                                 // Guacamole uses a hidden textarea for keyboard input on touch devices
                                 const inputSink = guacDoc.querySelector("textarea") || guacDoc.querySelector("input");
                                 if (inputSink) {
@@ -898,7 +898,7 @@ $baseUrl = $config['url'];
             }, 5000);
 
             // 5. Drag and Drop File Upload Event Forwarding
-            const allowFileTransfer = <?php echo json_encode((bool)$allowFileTransfer); ?>;
+            const allowFileTransfer = <?php echo json_encode((bool) $allowFileTransfer); ?>;
             if (allowFileTransfer) {
                 const dropOverlay = document.getElementById("drop-overlay");
                 let dragCounter = 0;
@@ -913,14 +913,14 @@ $baseUrl = $config['url'];
                     try {
                         const outerDoc = iframe.contentDocument || iframe.contentWindow?.document;
                         if (!outerDoc) return null;
-                        
+
                         const innerIframe = outerDoc.getElementById("inner-iframe");
                         if (!innerIframe) return null;
-                        
+
                         const innerWin = innerIframe.contentWindow;
                         const innerDoc = innerIframe.contentDocument || innerWin?.document;
                         if (!innerDoc) return null;
-                        
+
                         const innerBody = innerDoc.body || innerDoc.documentElement;
                         return { window: innerWin, document: innerDoc, body: innerBody };
                     } catch (err) {
@@ -938,7 +938,7 @@ $baseUrl = $config['url'];
                         const rootEl = innerDoc.documentElement;
                         if (rootEl && !rootEl.hasAttribute("data-drag-bound")) {
                             rootEl.setAttribute("data-drag-bound", "true");
-                            
+
                             innerDoc.addEventListener("dragenter", function (e) {
                                 e.preventDefault();
                                 showOverlay();
@@ -948,7 +948,7 @@ $baseUrl = $config['url'];
                                 e.preventDefault();
                                 e.stopPropagation();
                             });
-                            
+
                             console.log("Drag listeners bound to inner Guacamole iframe successfully.");
                         }
                     } catch (err) {

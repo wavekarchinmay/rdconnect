@@ -200,6 +200,7 @@ class SetupController {
             $generatedRdconnect .= "        'rdp' => [\n";
             $generatedRdconnect .= "            'port' => 3389,\n";
             $generatedRdconnect .= "            'ignore-cert' => 'true',\n";
+            $generatedRdconnect .= "            'security' => 'any',\n";
             $generatedRdconnect .= "            'resize-method' => 'reconnect',\n";
             $generatedRdconnect .= "            'enable-wallpaper' => 'false',\n";
             $generatedRdconnect .= "            'enable-theming' => 'true',\n";

@@ -743,6 +743,48 @@ class ConnectionController {
     }
 
     /**
+     * Manually syncs/provisions a single connection profile in remote Guacamole.
+     */
+    public function syncOne() {
+        $config = require dirname(__DIR__, 2) . '/config/app.php';
+        $superuser = $config['superuser'] ?? 'admin';
+
+        $user = User::findByUid(Session::get('user_id'));
+        if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_sync_connection'])) {
+            Session::flash('error', 'You are not authorized to sync connections.');
+            header('Location: ' . $config['url'] . '/connections');
+            exit;
+        }
+
+        $rid = $_GET['id'] ?? '';
+        $connection = Connection::findByRid($rid);
+
+        if (!$connection) {
+            Session::flash('error', 'Connection profile not found.');
+            header('Location: ' . $config['url'] . '/connections');
+            exit;
+        }
+
+        try {
+            // Provision or re-provision dynamically in RDConnect
+            $this->manager->syncConnection($rid);
+            
+            // Re-fetch to see if we got the rdc_connection_id successfully
+            $updatedConn = Connection::findByRid($rid);
+            if (!empty($updatedConn['rdc_connection_id'])) {
+                Session::flash('success', "Successfully synced connection: {$connection['name']} with the remote panel.");
+            } else {
+                throw new Exception("Local database synced, but remote Guacamole ID is empty.");
+            }
+        } catch (Exception $e) {
+            Session::flash('error', "Synchronization failed for {$connection['name']}: " . $e->getMessage());
+        }
+
+        header('Location: ' . $config['url'] . '/connections');
+        exit;
+    }
+
+    /**
      * Checks if the connection is currently active in Guacamole.
      */
     public function status() {

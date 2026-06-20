@@ -1035,6 +1035,7 @@ class DashboardController {
                 'rdp' => [
                     'port' => $rdpPort,
                     'ignore-cert' => $rdpIgnoreCert,
+                    'security' => 'any',
                     'resize-method' => $rdpResizeMethod,
                     'enable-wallpaper' => $rdpEnableWallpaper,
                     'enable-theming' => $rdpEnableTheming,

@@ -174,6 +174,16 @@ class RDConnectService {
             $body['parameters'] = array_merge($config['defaults'][$protocol], $body['parameters']);
         }
 
+        // Enforce safe defaults for RDP if not explicitly specified
+        if ($protocol === 'rdp') {
+            if (!isset($body['parameters']['ignore-cert'])) {
+                $body['parameters']['ignore-cert'] = 'true';
+            }
+            if (!isset($body['parameters']['security'])) {
+                $body['parameters']['security'] = 'any';
+            }
+        }
+
         $res = $this->request('POST', "/api/session/data/{$this->dataSource}/connections", $body);
         
         if ($res['code'] !== 200 || !isset($res['body']['identifier'])) {
@@ -234,6 +244,16 @@ class RDConnectService {
         $protocol = $connectionData['protocol'];
         if (isset($config['defaults'][$protocol])) {
             $body['parameters'] = array_merge($config['defaults'][$protocol], $body['parameters']);
+        }
+
+        // Enforce safe defaults for RDP if not explicitly specified
+        if ($protocol === 'rdp') {
+            if (!isset($body['parameters']['ignore-cert'])) {
+                $body['parameters']['ignore-cert'] = 'true';
+            }
+            if (!isset($body['parameters']['security'])) {
+                $body['parameters']['security'] = 'any';
+            }
         }
 
         $res = $this->request('PUT', "/api/session/data/{$this->dataSource}/connections/{$rdcConnectionId}", $body);

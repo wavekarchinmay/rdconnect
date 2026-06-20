@@ -209,11 +209,34 @@ class RDConnectPanelManager {
         $rdcUsername = "appuser_" . $userId . "_" . $connectionId;
         $rdcPassword = hash('sha256', $this->appConfig['app_key'] . $userId . "_" . $connectionId . "_" . $rdcConnectionId);
 
-        // Sync user in RDConnect
-        $this->rdcService->createOrUpdateUser($rdcUsername, $rdcPassword);
+        try {
+            // Sync user in RDConnect
+            $this->rdcService->createOrUpdateUser($rdcUsername, $rdcPassword);
 
-        // Grant read permission for this connection
-        $this->rdcService->grantConnectionPermission($rdcUsername, $rdcConnectionId);
+            // Grant read permission for this connection
+            $this->rdcService->grantConnectionPermission($rdcUsername, $rdcConnectionId);
+        } catch (Exception $e) {
+            // If the permission grant fails because the connection was deleted/missing on the remote Guacamole server,
+            // we auto-recover by re-creating it on the fly and retrying.
+            $errText = strtolower($e->getMessage());
+            if (str_contains($errText, 'not found') || str_contains($errText, 'permission') || str_contains($errText, 'failed') || str_contains($errText, 'unauthorized')) {
+                try {
+                    $rdcConnectionId = $this->rdcService->createConnection($connection);
+                    Connection::update($connectionId, ['rdc_connection_id' => $rdcConnectionId]);
+                    
+                    // Regenerate password with the new connection identifier
+                    $rdcPassword = hash('sha256', $this->appConfig['app_key'] . $userId . "_" . $connectionId . "_" . $rdcConnectionId);
+                    $this->rdcService->createOrUpdateUser($rdcUsername, $rdcPassword);
+                    
+                    // Retry granting permission
+                    $this->rdcService->grantConnectionPermission($rdcUsername, $rdcConnectionId);
+                } catch (Exception $innerEx) {
+                    throw new Exception("Connection is out-of-sync and auto-recovery failed: " . $innerEx->getMessage(), 0, $e);
+                }
+            } else {
+                throw $e;
+            }
+        }
 
         // 4. Generate user specific API token for RDConnect Client
         $clientToken = $this->rdcService->getClientToken($rdcUsername, $rdcPassword);
