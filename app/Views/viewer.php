@@ -48,65 +48,31 @@ $baseUrl = $config['url'];
             position: fixed;
             top: 0;
             left: 50%;
-            transform: translate(-50%, calc(-100% + 15px));
-            transform: translate(-50%, 0) !important;
-            z-index: 1000;
+            transform: translate(-50%, -105%); /* Slide up completely by default */
+            z-index: 1001; /* Must be on top of handle */
             width: auto;
-            min-width: 60%;
-            max-width: 95%;
-            padding: 0.4rem 1.5rem 0.6rem 1.5rem;
-            border-bottom-left-radius: 12px;
-            border-bottom-right-radius: 12px;
-            background: rgba(255, 255, 255, 0.82);
+            min-width: 450px;
+            max-width: 90%;
+            padding: 0.3rem 1rem;
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(20px) saturate(190%);
             -webkit-backdrop-filter: blur(20px) saturate(190%);
             border: 1px solid rgba(0, 0, 0, 0.15);
             border-top: none;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            box-shadow: none; /* No shadow when hidden to prevent edge bleeding */
             display: flex;
             align-items: center;
             justify-content: space-between;
             color: #0f172a;
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            /* Transition transform and box-shadow for smooth slide down */
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
         }
 
-        .viewer-toolbar:focus-within,
-        .viewer-toolbar.expanded,
         .viewer-toolbar.show-toolbar {
             transform: translate(-50%, 0) !important;
-            opacity: 1 !important;
-        }
-
-        @media (hover: hover) {
-            .viewer-toolbar:hover {
-                transform: translate(-50%, 0) !important;
-                opacity: 1 !important;
-            }
-        }
-
-        .viewer-toolbar::after {
-            content: '';
-            position: absolute;
-            bottom: 4px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 32px;
-            height: 3px;
-            background: rgba(0, 0, 0, 0.25);
-            border-radius: 1.5px;
-            transition: opacity 0.3s;
-        }
-
-        .viewer-toolbar:focus-within::after,
-        .viewer-toolbar.expanded::after,
-        .viewer-toolbar.show-toolbar::after {
-            opacity: 0;
-        }
-
-        @media (hover: hover) {
-            .viewer-toolbar:hover::after {
-                opacity: 0;
-            }
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
         }
 
         .viewer-toolbar h6,
@@ -197,75 +163,122 @@ $baseUrl = $config['url'];
 
         .viewer-toolbar #destroy-btn i {
             color: #dc3545 !important;
-            font-size: 1.45rem !important;
+            font-size: 0.95rem !important;
         }
 
-        /* Fullscreen adjustments: completely hidden when inactive */
-        #viewer-container.fullscreen-active .viewer-toolbar {
-            transform: translate(-50%, -100%);
-            opacity: 0;
+        .viewer-btn-compact {
+            width: 28px !important;
+            height: 28px !important;
+            padding: 0 !important;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem !important;
+            border-radius: 6px !important;
         }
 
-        #viewer-container.fullscreen-active .viewer-toolbar.show-toolbar,
-        #viewer-container.fullscreen-active .viewer-toolbar.expanded {
-            transform: translate(-50%, 0) !important;
-            opacity: 1 !important;
+        .viewer-btn-compact i {
+            font-size: 0.85rem !important;
         }
 
-        #toolbar-trigger-strip {
-            display: none;
+        /* Top hover sensor (restricted to handle width) */
+        #top-hover-sensor {
             position: fixed;
             top: 0;
             left: 50%;
             transform: translateX(-50%);
-            width: 120px;
+            width: 80px;
             height: 12px;
-            z-index: 1001;
-            cursor: pointer;
-            align-items: flex-start;
-            justify-content: center;
-        }
-
-        #viewer-container.fullscreen-active #toolbar-trigger-strip {
-            display: flex;
-        }
-
-        #toolbar-trigger-strip .trigger-bar {
-            width: 60px;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.25);
-            border-bottom-left-radius: 4px;
-            border-bottom-right-radius: 4px;
-            transition: background 0.3s, height 0.3s;
-        }
-
-        [data-bs-theme="light"] #toolbar-trigger-strip .trigger-bar {
-            background: rgba(0, 0, 0, 0.15);
-        }
-
-        #toolbar-trigger-strip:hover .trigger-bar {
-            height: 6px;
-            background: var(--accent-indigo);
-        }
-
-        #viewer-container.fullscreen-active .viewer-toolbar.show-toolbar~#toolbar-trigger-strip {
-            pointer-events: none;
-            opacity: 0;
-        }
-
-        #top-sensor {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 10px;
             z-index: 999;
             background: transparent;
+            pointer-events: all;
         }
 
-        #viewer-container.fullscreen-active #top-sensor {
-            display: block;
+        /* Slide-down handle/trigger */
+        #toolbar-handle {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -100%);
+            z-index: 1000;
+            width: 80px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px) saturate(190%);
+            -webkit-backdrop-filter: blur(10px) saturate(190%);
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            border-top: none;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s;
+        }
+
+        #toolbar-handle:hover {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--accent-indigo);
+        }
+
+        #top-hover-sensor:hover ~ #toolbar-handle,
+        #toolbar-handle:hover {
+            transform: translate(-50%, 0);
+        }
+
+        /* Hide handle when toolbar is visible/slid down */
+        .viewer-toolbar.show-toolbar ~ #toolbar-handle {
+            transform: translate(-50%, -100%) !important;
+        }
+
+        /* Light/Dark mode compatibility for the toolbar & handle */
+        [data-bs-theme="dark"] .viewer-toolbar {
+            background: rgba(15, 22, 42, 0.85);
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: none; /* No shadow when hidden */
+        }
+
+        [data-bs-theme="dark"] .viewer-toolbar.show-toolbar {
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        [data-bs-theme="dark"] .viewer-toolbar h6,
+        [data-bs-theme="dark"] .viewer-toolbar span:not(.protocol-badge):not(.badge),
+        [data-bs-theme="dark"] .viewer-toolbar div:not(.status-dot) {
+            color: #f8fafc !important;
+        }
+
+        [data-bs-theme="dark"] .viewer-toolbar i:not(.text-danger):not(.text-success) {
+            color: #94a3b8 !important;
+        }
+
+        [data-bs-theme="dark"] .viewer-btn-outline {
+            border-color: rgba(255, 255, 255, 0.15);
+            color: #94a3b8 !important;
+        }
+
+        [data-bs-theme="dark"] .viewer-btn-outline:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc !important;
+        }
+
+        [data-bs-theme="dark"] .viewer-btn-outline i {
+            color: #94a3b8 !important;
+        }
+
+        [data-bs-theme="dark"] #toolbar-handle {
+            background: rgba(15, 22, 42, 0.85);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        [data-bs-theme="dark"] #toolbar-handle:hover {
+            background: rgba(30, 41, 59, 0.95);
+            color: #6366f1;
         }
 
         /* Drag and Drop Overlay CSS */
@@ -339,54 +352,58 @@ $baseUrl = $config['url'];
 <body class="viewer-body">
 
     <div id="viewer-container">
+        <!-- Hover Sensor for the top 10% of the screen -->
+        <div id="top-hover-sensor"></div>
+
         <!-- Toolbar -->
         <div class="viewer-toolbar">
-            <div class="d-flex align-items-center gap-3">
-                <h6 class="mb-0 fw-bold d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-pc-display fs-4" style="color: var(--accent-indigo);"></i>
+            <div class="d-flex align-items-center gap-2">
+                <h6 class="mb-0 fw-bold d-inline-flex align-items-center gap-2" style="font-size: 0.85rem !important;">
+                    <i class="bi bi-pc-display fs-6" style="color: var(--accent-indigo); font-size: 1rem !important;"></i>
                     <span><?php echo htmlspecialchars($connection['name']); ?></span>
                     <span class="protocol-badge <?php echo $connection['protocol']; ?>"
-                        style="padding: 0.2rem 0.55rem; font-size: 0.65rem; border-radius: 6px; font-weight: 800;">
+                        style="padding: 0.12rem 0.4rem; font-size: 0.6rem; border-radius: 4px; font-weight: 800;">
                         <?php echo $connection['protocol']; ?>
                     </span>
                 </h6>
             </div>
 
-
-
             <!-- Toolbar Right: Status, Fullscreen & Inactivity -->
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-2">
                 <span
                     class="badge bg-danger bg-opacity-15 text-danger border border-danger border-opacity-20 py-1 px-2 rounded-2 fw-semibold"
+                    style="font-size: 0.75rem !important; padding: 0.2rem 0.45rem !important;"
                     id="timeout-timer">
                     <i class="bi bi-clock-fill me-1"></i>Idle: 20:00
                 </span>
 
-                <button class="btn btn-sm viewer-btn-outline d-flex align-items-center justify-content-center"
+                <button class="btn btn-sm viewer-btn-outline viewer-btn-compact d-flex align-items-center justify-content-center"
                     id="keyboard-btn" title="Toggle Keyboard">
                     <i class="bi bi-keyboard-fill"></i>
                 </button>
 
-                <button class="btn btn-sm viewer-btn-outline d-flex align-items-center justify-content-center"
+                <button class="btn btn-sm viewer-btn-outline viewer-btn-compact d-flex align-items-center justify-content-center"
                     id="fullscreen-btn" title="Toggle Fullscreen">
                     <i class="bi bi-arrows-fullscreen"></i>
                 </button>
 
                 <a href="<?php echo $baseUrl; ?>/dashboard"
-                    class="btn btn-sm d-flex align-items-center justify-content-center text-danger hover-bg-danger-soft"
+                    class="btn btn-sm viewer-btn-outline viewer-btn-compact text-danger hover-bg-danger-soft"
                     id="destroy-btn" title="Destroy Session">
                     <i class="bi bi-power"></i>
                 </a>
+
+                <button class="btn btn-sm viewer-btn-outline viewer-btn-compact d-flex align-items-center justify-content-center"
+                    id="collapse-toolbar-btn" title="Hide Toolbar">
+                    <i class="bi bi-chevron-up"></i>
+                </button>
             </div>
         </div>
 
-        <!-- Trigger strip for fullscreen mode (replacing the circular handle) -->
-        <div id="toolbar-trigger-strip">
-            <div class="trigger-bar"></div>
+        <!-- Slide-down Trigger Handle -->
+        <div id="toolbar-handle">
+            <i class="bi bi-chevron-down" style="font-size: 0.85rem; line-height: 1;"></i>
         </div>
-
-        <!-- Top sensor for hover detection in fullscreen -->
-        <div id="top-sensor"></div>
 
         <!-- RDConnect Stream IFrame -->
         <iframe src="about:blank" class="viewer-iframe" id="rdc-iframe"
@@ -525,8 +542,71 @@ $baseUrl = $config['url'];
 
             const keyboardBtn = document.getElementById("keyboard-btn");
             const toolbar = document.querySelector(".viewer-toolbar");
-            const triggerStrip = document.getElementById("toolbar-trigger-strip");
-            let showTimer = null;
+            const toolbarHandle = document.getElementById("toolbar-handle");
+            const collapseBtn = document.getElementById("collapse-toolbar-btn");
+            let toolbarHideTimeout = null;
+
+            function showToolbar() {
+                toolbar.classList.add("show-toolbar");
+                resetToolbarHideTimeout();
+            }
+
+            function hideToolbar() {
+                toolbar.classList.remove("show-toolbar");
+                if (toolbarHideTimeout) {
+                    clearTimeout(toolbarHideTimeout);
+                    toolbarHideTimeout = null;
+                }
+            }
+
+            function resetToolbarHideTimeout() {
+                if (toolbarHideTimeout) clearTimeout(toolbarHideTimeout);
+                toolbarHideTimeout = setTimeout(function() {
+                    if (!toolbar.matches(':hover') && !toolbarHandle.matches(':hover')) {
+                        hideToolbar();
+                    }
+                }, 3000);
+            }
+
+            // Show toolbar on handle click
+            toolbarHandle.addEventListener("click", function(e) {
+                e.stopPropagation();
+                showToolbar();
+            });
+
+            // Collapse button click
+            if (collapseBtn) {
+                collapseBtn.addEventListener("click", function(e) {
+                    e.stopPropagation();
+                    hideToolbar();
+                });
+            }
+
+            // Keep toolbar visible on mouse enter, start timeout on mouse leave
+            toolbar.addEventListener("mouseenter", function() {
+                if (toolbarHideTimeout) clearTimeout(toolbarHideTimeout);
+            });
+            toolbar.addEventListener("mouseleave", function() {
+                resetToolbarHideTimeout();
+            });
+
+            // Touch events for mobile
+            toolbarHandle.addEventListener("touchstart", function(e) {
+                e.stopPropagation();
+                showToolbar();
+            }, { passive: true });
+
+            // Hide when clicking outside
+            document.addEventListener("click", function(e) {
+                if (!toolbar.contains(e.target) && !toolbarHandle.contains(e.target)) {
+                    hideToolbar();
+                }
+            });
+
+            // Hide on window blur (e.g. clicking iframe)
+            window.addEventListener("blur", function() {
+                setTimeout(hideToolbar, 150);
+            });
 
             // Helper function to check if the document is in fullscreen mode
             function isCurrentlyFullscreen() {
@@ -539,12 +619,13 @@ $baseUrl = $config['url'];
             // 1. Fullscreen Toggling
             fullscreenBtn.addEventListener("click", function () {
                 if (!isCurrentlyFullscreen()) {
-                    const reqFS = container.requestFullscreen ||
-                        container.webkitRequestFullscreen ||
-                        container.mozRequestFullScreen ||
-                        container.msRequestFullscreen;
+                    const docEl = document.documentElement;
+                    const reqFS = docEl.requestFullscreen ||
+                        docEl.webkitRequestFullscreen ||
+                        docEl.mozRequestFullScreen ||
+                        docEl.msRequestFullscreen;
                     if (reqFS) {
-                        reqFS.call(container).catch(err => {
+                        reqFS.call(docEl).catch(err => {
                             console.error(`Error attempting to enable fullscreen: ${err.message}`);
                         });
                     }
@@ -557,11 +638,10 @@ $baseUrl = $config['url'];
                         exitFS.call(document);
                     }
                 }
-                // Force immediate refocus to keep keyboard inputs active
                 iframe.focus();
             });
 
-            // Handle escape key or standard/prefixed fullscreen state changes
+            // Handle escape key or fullscreen state changes
             const fullscreenEvents = [
                 'fullscreenchange',
                 'webkitfullscreenchange',
@@ -575,115 +655,17 @@ $baseUrl = $config['url'];
                     if (isFS) {
                         container.classList.add("fullscreen-active");
                         fullscreenBtn.innerHTML = '<i class="bi bi-fullscreen-exit"></i>';
-                        // Show toolbar initially on entering fullscreen, then it will hide
-                        toolbar.classList.add("show-toolbar");
-                        if (showTimer) clearTimeout(showTimer);
-                        showTimer = setTimeout(function () {
-                            toolbar.classList.remove("show-toolbar");
-                        }, 3000);
+                        showToolbar();
                     } else {
                         container.classList.remove("fullscreen-active");
-                        toolbar.classList.remove("show-toolbar");
+                        hideToolbar();
                         fullscreenBtn.innerHTML = '<i class="bi bi-arrows-fullscreen"></i>';
-                        if (showTimer) clearTimeout(showTimer);
                     }
-                    // Redirect focus back to the connection container iframe (prevents VNC keyboard lock)
                     setTimeout(function () {
                         iframe.focus();
                     }, 150);
                 });
             });
-
-            const topSensor = document.getElementById("top-sensor");
-            let mobileHideTimer = null;
-
-            function resetMobileHideTimer() {
-                if (mobileHideTimer) clearTimeout(mobileHideTimer);
-                mobileHideTimer = setTimeout(function () {
-                    toolbar.classList.remove("expanded");
-                    toolbar.classList.remove("show-toolbar");
-                }, 4000); // Auto slideup after 4 seconds on mobile/idle
-            }
-
-            function showToolbarAndClearTimer() {
-                if (!container.classList.contains("fullscreen-active")) return;
-                toolbar.classList.add("show-toolbar");
-                if (showTimer) clearTimeout(showTimer);
-            }
-
-            function hideToolbarWithDelay() {
-                if (!container.classList.contains("fullscreen-active")) return;
-                if (showTimer) clearTimeout(showTimer);
-                showTimer = setTimeout(function () {
-                    toolbar.classList.remove("show-toolbar");
-                }, 1000); // 1000ms delay when cursor leaves the area
-            }
-
-            // Hover and touch slide triggers
-            toolbar.addEventListener("mouseenter", function () {
-                toolbar.classList.add("expanded");
-                showToolbarAndClearTimer();
-                if (mobileHideTimer) clearTimeout(mobileHideTimer);
-            });
-
-            toolbar.addEventListener("mouseleave", function () {
-                toolbar.classList.remove("expanded");
-                hideToolbarWithDelay();
-            });
-
-            toolbar.addEventListener("touchstart", function () {
-                toolbar.classList.add("expanded");
-                if (isCurrentlyFullscreen()) {
-                    toolbar.classList.add("show-toolbar");
-                }
-                resetMobileHideTimer();
-            }, { passive: true });
-
-            toolbar.addEventListener("click", function () {
-                // Reset auto-hide timer when clicking buttons on the toolbar
-                resetMobileHideTimer();
-            });
-
-            document.addEventListener("click", function (e) {
-                if (!toolbar.contains(e.target)) {
-                    toolbar.classList.remove("expanded");
-                }
-            });
-
-            window.addEventListener("blur", function () {
-                toolbar.classList.remove("expanded");
-            });
-
-            if (triggerStrip) {
-                const handleTrigger = function (e) {
-                    if (e && e.type === "click") {
-                        // Prevent click event duplicating touchstart actions
-                        // but let touchstart respond instantly
-                    }
-                    const isFS = isCurrentlyFullscreen();
-                    if (isFS) {
-                        toolbar.classList.toggle("show-toolbar");
-                    } else {
-                        toolbar.classList.toggle("expanded");
-                    }
-                    resetMobileHideTimer();
-                };
-                triggerStrip.addEventListener("mouseenter", showToolbarAndClearTimer);
-                triggerStrip.addEventListener("mouseleave", hideToolbarWithDelay);
-                triggerStrip.addEventListener("click", handleTrigger);
-                triggerStrip.addEventListener("touchstart", handleTrigger, { passive: true });
-            }
-
-            if (topSensor) {
-                topSensor.addEventListener("mouseenter", showToolbarAndClearTimer);
-                topSensor.addEventListener("mouseleave", hideToolbarWithDelay);
-                topSensor.addEventListener("touchstart", function () {
-                    if (isCurrentlyFullscreen()) {
-                        toolbar.classList.add("show-toolbar");
-                        resetMobileHideTimer();
-                    }
-                }, { passive: true });
-            }
 
             let isKeyboardOpen = false;
 
@@ -728,40 +710,58 @@ $baseUrl = $config['url'];
             setInterval(sanitizeGuacInputs, 1000);
 
             // 2. Mobile Virtual Keyboard Toggle
-            if (keyboardBtn) {
-                keyboardBtn.addEventListener("click", function (e) {
+            function toggleKeyboard(e) {
+                if (e) {
+                    e.preventDefault();
                     e.stopPropagation();
-                    try {
-                        const innerIframe = iframe.contentDocument?.getElementById("inner-iframe") ||
-                            iframe.contentWindow?.document?.getElementById("inner-iframe");
-                        if (innerIframe) {
-                            const guacDoc = innerIframe.contentDocument || innerIframe.contentWindow?.document;
-                            if (guacDoc) {
-                                // Ensure any existing input is sanitized immediately before toggle focus
-                                sanitizeGuacInputs();
+                }
+                try {
+                    const innerIframe = iframe.contentDocument?.getElementById("inner-iframe") ||
+                        iframe.contentWindow?.document?.getElementById("inner-iframe");
+                    if (innerIframe) {
+                        const guacDoc = innerIframe.contentDocument || innerIframe.contentWindow?.document;
+                        if (guacDoc) {
+                            // Ensure any existing input is sanitized immediately before toggle focus
+                            sanitizeGuacInputs();
 
-                                // Guacamole uses a hidden textarea for keyboard input on touch devices
-                                const inputSink = guacDoc.querySelector("textarea") || guacDoc.querySelector("input");
-                                if (inputSink) {
-                                    if (isKeyboardOpen) {
-                                        inputSink.blur();
-                                        iframe.focus();
-                                    } else {
-                                        inputSink.focus();
-                                        inputSink.click();
-                                    }
-                                } else {
+                            // Guacamole uses a hidden textarea for keyboard input on touch devices
+                            const inputSink = guacDoc.querySelector("textarea") || guacDoc.querySelector("input");
+                            if (inputSink) {
+                                if (isKeyboardOpen) {
+                                    inputSink.blur();
                                     iframe.focus();
+                                } else {
+                                    inputSink.focus();
+                                    inputSink.click();
                                 }
+                            } else {
+                                iframe.focus();
                             }
-                        } else {
-                            iframe.focus();
                         }
-                    } catch (err) {
-                        console.error("Failed to toggle virtual keyboard:", err);
+                    } else {
                         iframe.focus();
                     }
+                } catch (err) {
+                    console.error("Failed to toggle virtual keyboard:", err);
+                    iframe.focus();
+                }
+            }
+
+            if (keyboardBtn) {
+                // Prevent mousedown from stealing focus on desktop
+                keyboardBtn.addEventListener("mousedown", function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
                 });
+                // Handle click on desktop
+                keyboardBtn.addEventListener("click", toggleKeyboard);
+
+                // Handle touch on mobile directly on touchstart and prevent default/focus-shifting
+                keyboardBtn.addEventListener("touchstart", function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleKeyboard();
+                }, { passive: false });
             }
 
 
