@@ -286,11 +286,27 @@ class RDConnectPanelManager {
                 $rdcId = $this->rdcService->createConnection($connection);
                 Connection::update($connectionId, ['rdc_connection_id' => $rdcId]);
             } else {
-                // Update
-                $this->rdcService->updateConnection($connection['rdc_connection_id'], $connection);
+                try {
+                    // Update
+                    $this->rdcService->updateConnection($connection['rdc_connection_id'], $connection);
+                } catch (Exception $e) {
+                    $errMsg = strtolower($e->getMessage());
+                    // If the connection is not found on Guacamole (e.g. due to server replacement or DB reset),
+                    // clear the stale ID, recreate the connection, and save the new ID
+                    if (str_contains($errMsg, 'not found') || str_contains($errMsg, '404') || str_contains($errMsg, 'does not exist') || str_contains($errMsg, 'unauthorized') || str_contains($errMsg, 'permission')) {
+                        Connection::update($connectionId, ['rdc_connection_id' => null]);
+                        $rdcId = $this->rdcService->createConnection($connection);
+                        Connection::update($connectionId, ['rdc_connection_id' => $rdcId]);
+                    } else {
+                        // Re-throw other network or API errors
+                        throw $e;
+                    }
+                }
             }
         } catch (Exception $e) {
             error_log("RDConnect Sync Error for Connection ID $connectionId: " . $e->getMessage());
+            // Re-throw to allow the calling controllers to capture and display the error
+            throw $e;
         }
     }
 

@@ -116,7 +116,14 @@ class ConnectionController {
             Connection::syncPermissions($connectionRid, $permittedUsers);
 
             // Provision dynamically in RDConnect
-            $this->manager->syncConnection($connectionRid);
+            $syncSuccess = true;
+            $syncError = '';
+            try {
+                $this->manager->syncConnection($connectionRid);
+            } catch (Exception $e) {
+                $syncSuccess = false;
+                $syncError = $e->getMessage();
+            }
 
             ActivityLog::log(
                 Session::get('user_id'), 
@@ -125,7 +132,11 @@ class ConnectionController {
                 \App\Helpers\Session::getClientIp()
             );
 
-            Session::flash('success', 'Connection created and provisioned in RDConnect.');
+            if ($syncSuccess) {
+                Session::flash('success', 'Connection created and provisioned in RDConnect.');
+            } else {
+                Session::flash('warning', 'Connection created locally, but remote sync failed: ' . $syncError);
+            }
             header('Location: ' . $config['url'] . '/connections');
         } catch (Exception $e) {
             Session::flash('error', 'Error creating connection: ' . $e->getMessage());
@@ -275,7 +286,14 @@ class ConnectionController {
             }
 
             // Sync modification to RDConnect REST API
-            $this->manager->syncConnection($rid);
+            $syncSuccess = true;
+            $syncError = '';
+            try {
+                $this->manager->syncConnection($rid);
+            } catch (Exception $e) {
+                $syncSuccess = false;
+                $syncError = $e->getMessage();
+            }
 
             ActivityLog::log(
                 Session::get('user_id'), 
@@ -284,7 +302,11 @@ class ConnectionController {
                 \App\Helpers\Session::getClientIp()
             );
 
-            Session::flash('success', 'Connection details updated.');
+            if ($syncSuccess) {
+                Session::flash('success', 'Connection details updated and synced.');
+            } else {
+                Session::flash('warning', 'Connection details updated locally, but remote sync failed: ' . $syncError);
+            }
             header('Location: ' . $config['url'] . '/connections');
         } catch (Exception $e) {
             Session::flash('error', 'Error updating connection: ' . $e->getMessage());
