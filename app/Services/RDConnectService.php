@@ -184,6 +184,15 @@ class RDConnectService {
             }
         }
 
+        // Ensure all parameters are strings as expected by Guacamole API
+        foreach ($body['parameters'] as $k => $v) {
+            if (is_bool($v)) {
+                $body['parameters'][$k] = $v ? 'true' : 'false';
+            } else {
+                $body['parameters'][$k] = (string)$v;
+            }
+        }
+
         $res = $this->request('POST', "/api/session/data/{$this->dataSource}/connections", $body);
         
         if ($res['code'] !== 200 || !isset($res['body']['identifier'])) {
@@ -253,6 +262,15 @@ class RDConnectService {
             }
             if (!isset($body['parameters']['security'])) {
                 $body['parameters']['security'] = 'any';
+            }
+        }
+
+        // Ensure all parameters are strings as expected by Guacamole API
+        foreach ($body['parameters'] as $k => $v) {
+            if (is_bool($v)) {
+                $body['parameters'][$k] = $v ? 'true' : 'false';
+            } else {
+                $body['parameters'][$k] = (string)$v;
             }
         }
 

@@ -1085,7 +1085,22 @@ class DashboardController {
             \App\Helpers\Session::getClientIp()
         );
 
-        Session::flash('success', 'Guacamole integration and default connection settings updated successfully.');
+        // Bulk resync all connections so the new settings apply immediately
+        try {
+            $connections = \App\Models\Connection::all();
+            $manager = new \App\Services\RDConnectPanelManager();
+            foreach ($connections as $conn) {
+                try {
+                    $manager->syncConnection($conn['rid']);
+                } catch (\Exception $syncEx) {
+                    error_log("Failed to sync connection {$conn['rid']} during settings update: " . $syncEx->getMessage());
+                }
+            }
+        } catch (\Exception $e) {
+            error_log("Failed to bulk sync connections after settings update: " . $e->getMessage());
+        }
+
+        Session::flash('success', 'Guacamole integration and default connection settings updated successfully and applied to all connections.');
         header('Location: ' . $config['url'] . '/settings/guacamole');
         exit;
     }
