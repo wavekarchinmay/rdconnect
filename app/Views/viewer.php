@@ -8,25 +8,18 @@ $config = require dirname(__DIR__, 2) . '/config/app.php';
 $baseUrl = $config['url'];
 ?>
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="<?php echo htmlspecialchars($theme); ?>"
-    data-theme-style="<?php echo htmlspecialchars($themeStyle); ?>" class="h-100">
+<html lang="en" <?php echo \App\Helpers\Theme::htmlAttrs(); ?> class="h-100">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Viewer - <?php echo htmlspecialchars($connection['name']); ?></title>
-    <!-- Google Fonts - Outfit & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom Style CSS -->
-    <link href="<?php echo $baseUrl; ?>/assets/css/style.css" rel="stylesheet">
+    <?php require __DIR__ . '/partials/head-assets.php'; ?>
+    <?php if (empty(\App\Helpers\Branding::current()['icon_url'])): ?>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%236366f1' width='32' height='32' rx='6'/%3E%3Cpath fill='%23fff' d='M8 10h16v12H8z'/%3E%3C/svg%3E">
+    <?php endif; ?>
+    <link href="<?php echo htmlspecialchars($baseUrl); ?>/assets/css/style.css" rel="stylesheet">
+    <?php require __DIR__ . '/partials/theme-assets.php'; ?>
     <style>
         body.viewer-body,
         html {
@@ -346,6 +339,101 @@ $baseUrl = $config['url'];
                 transform: translateY(-8px);
             }
         }
+
+        #session-loading {
+            position: absolute;
+            inset: 0;
+            z-index: 1400;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+        }
+
+        /* Tablet + phone: Microsoft RD-style compact centered chip */
+        @media (max-width: 1024px) {
+            .viewer-toolbar {
+                width: auto !important;
+                min-width: 0 !important;
+                max-width: none !important;
+                left: 50%;
+                padding: 4px 6px;
+                padding-top: calc(4px + env(safe-area-inset-top, 0px));
+                gap: 2px;
+                justify-content: center;
+                border-radius: 0 0 12px 12px;
+            }
+
+            .viewer-toolbar-title .protocol-badge,
+            #timeout-timer,
+            #collapse-toolbar-btn {
+                display: none !important;
+            }
+
+            .viewer-toolbar-title span:not(.protocol-badge) {
+                max-width: 7rem;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                display: inline-block;
+            }
+
+            .viewer-btn-compact {
+                width: 36px !important;
+                height: 36px !important;
+            }
+
+            .viewer-btn-compact i {
+                font-size: 1rem !important;
+            }
+
+            #toolbar-handle {
+                top: env(safe-area-inset-top, 0px);
+                width: 48px;
+                height: 14px;
+                border-bottom-left-radius: 8px;
+                border-bottom-right-radius: 8px;
+            }
+
+            #top-hover-sensor {
+                top: env(safe-area-inset-top, 0px);
+                width: 48px;
+                height: 18px;
+            }
+        }
+
+        /* Phone: icons only */
+        @media (max-width: 767px) {
+            .viewer-toolbar-title {
+                display: none !important;
+            }
+
+            .viewer-toolbar {
+                padding: 3px 4px;
+                padding-top: calc(3px + env(safe-area-inset-top, 0px));
+            }
+
+            .viewer-btn-compact {
+                width: 32px !important;
+                height: 32px !important;
+            }
+
+            .viewer-overlay-actions {
+                flex-direction: column !important;
+                width: 100%;
+            }
+
+            .viewer-overlay-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            #disconnect-overlay .card {
+                max-width: calc(100vw - 2rem) !important;
+                margin: 0 0.75rem;
+            }
+        }
     </style>
 </head>
 
@@ -357,13 +445,13 @@ $baseUrl = $config['url'];
 
         <!-- Toolbar -->
         <div class="viewer-toolbar">
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 viewer-toolbar-title">
                 <h6 class="mb-0 fw-bold d-inline-flex align-items-center gap-2" style="font-size: 0.85rem !important;">
                     <i class="bi bi-pc-display fs-6" style="color: var(--accent-indigo); font-size: 1rem !important;"></i>
                     <span><?php echo htmlspecialchars($connection['name']); ?></span>
-                    <span class="protocol-badge <?php echo $connection['protocol']; ?>"
+                    <span class="protocol-badge <?php echo htmlspecialchars(\App\Helpers\Security::protocolClass($connection['protocol'] ?? '')); ?>"
                         style="padding: 0.12rem 0.4rem; font-size: 0.6rem; border-radius: 4px; font-weight: 800;">
-                        <?php echo $connection['protocol']; ?>
+                        <?php echo htmlspecialchars(\App\Helpers\Security::protocolClass($connection['protocol'] ?? '')); ?>
                     </span>
                 </h6>
             </div>
@@ -387,11 +475,11 @@ $baseUrl = $config['url'];
                     <i class="bi bi-arrows-fullscreen"></i>
                 </button>
 
-                <a href="<?php echo $baseUrl; ?>/dashboard"
+                <button type="button"
                     class="btn btn-sm viewer-btn-outline viewer-btn-compact text-danger hover-bg-danger-soft"
-                    id="destroy-btn" title="Destroy Session">
+                    id="destroy-btn" title="Disconnect">
                     <i class="bi bi-power"></i>
-                </a>
+                </button>
 
                 <button class="btn btn-sm viewer-btn-outline viewer-btn-compact d-flex align-items-center justify-content-center"
                     id="collapse-toolbar-btn" title="Hide Toolbar">
@@ -407,7 +495,14 @@ $baseUrl = $config['url'];
 
         <!-- RDConnect Stream IFrame -->
         <iframe src="about:blank" class="viewer-iframe" id="rdc-iframe"
-            allow="clipboard-read; clipboard-write; fullscreen; microphone; camera; autoplay"></iframe>
+            allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+
+        <div id="session-loading">
+            <div class="text-center">
+                <div class="spinner-border text-light mb-3" role="status" aria-hidden="true"></div>
+                <div class="small">Starting secure session…</div>
+            </div>
+        </div>
 
         <!-- Drag & Drop Upload Overlay -->
         <div id="drop-overlay">
@@ -437,12 +532,12 @@ $baseUrl = $config['url'];
                     Your remote terminal session has closed unexpectedly, or your login credentials expired. The dynamic
                     access session has been terminated.
                 </p>
-                <div class="d-flex justify-content-center gap-3">
-                    <a href="<?php echo $baseUrl; ?>/dashboard"
+                <div class="d-flex justify-content-center gap-3 viewer-overlay-actions">
+                    <a href="<?php echo htmlspecialchars($baseUrl); ?>/dashboard"
                         class="btn btn-outline-light border-opacity-10 px-4 py-2.5 rounded-3 d-flex align-items-center gap-2">
                         <i class="bi bi-grid-1x2-fill"></i> Dashboard
                     </a>
-                    <a href="#" onclick="window.location.reload(); return false;"
+                    <a href="<?php echo htmlspecialchars($baseUrl); ?>/connections/launch/<?php echo htmlspecialchars($connection['rid']); ?>"
                         class="btn btn-premium px-4 py-2.5 rounded-3 d-flex align-items-center gap-2">
                         <i class="bi bi-arrow-clockwise"></i> Reconnect
                     </a>
@@ -476,7 +571,7 @@ $baseUrl = $config['url'];
     </div>
 
     <!-- Bootstrap 5 Bundle JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="<?php echo htmlspecialchars(rtrim($baseUrl, '/')); ?>/assets/js/bootstrap.bundle.min.js"></script>
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
@@ -484,6 +579,83 @@ $baseUrl = $config['url'];
             let dragListenersInterval = null;
             const container = document.getElementById("viewer-container");
             const fullscreenBtn = document.getElementById("fullscreen-btn");
+            const isIos = /iP(hone|od|ad)/.test(navigator.userAgent)
+                || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (fullscreenBtn && isIos) {
+                fullscreenBtn.style.display = 'none';
+            }
+            const sessionLoading = document.getElementById("session-loading");
+            const connectionRid = <?php echo json_encode($connection['rid']); ?>;
+
+            function appUrl(path) {
+                const suffix = path.charAt(0) === '/' ? path : '/' + path;
+                const base = <?php echo json_encode(rtrim($baseUrl, '/')); ?>;
+                try {
+                    const u = new URL(base + suffix);
+                    if (window.location.protocol === 'https:' && u.protocol === 'http:') {
+                        u.protocol = 'https:';
+                    }
+                    return u.href;
+                } catch (e) {
+                    return suffix;
+                }
+            }
+
+            function loginUrlWithReturn() {
+                return appUrl('/login') + '?redirect=' + encodeURIComponent(
+                    btoa('/connections/launch/' + connectionRid).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+                );
+            }
+
+            function getInnerGuacFrame() {
+                try {
+                    return iframe.contentDocument?.getElementById("inner-iframe") ||
+                        iframe.contentWindow?.document?.getElementById("inner-iframe") || null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function innerClientReady() {
+                try {
+                    const inner = getInnerGuacFrame();
+                    if (!inner) return false;
+                    const hash = String(inner.contentWindow?.location?.hash || '');
+                    return hash.indexOf('/client/') !== -1;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            function looksLikeGuacLogin() {
+                try {
+                    const inner = getInnerGuacFrame();
+                    if (!inner) return false;
+                    const win = inner.contentWindow;
+                    const doc = inner.contentDocument || win?.document;
+                    if (!win || !doc) return false;
+                    const hash = String(win.location.hash || '');
+                    if (hash.indexOf('/client/') !== -1) {
+                        return false;
+                    }
+                    if (doc.querySelector('input[name="username"], input[type="password"], .login-ui, guac-client-ui .login')) {
+                        return true;
+                    }
+                    const href = String(win.location.href || '');
+                    if (/#\/?$/.test(href) || /#\/login/i.test(href)) {
+                        return doc.body && doc.body.innerText && /password|username|login/i.test(doc.body.innerText);
+                    }
+                    return false;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            function hideSessionLoading() {
+                if (sessionLoading) {
+                    sessionLoading.style.display = 'none';
+                }
+            }
 
             // Proactively clear corrupted "undefined" tokens from localStorage & sessionStorage to prevent AngularJS JSON parsing crashes
             function cleanupStorage() {
@@ -511,8 +683,19 @@ $baseUrl = $config['url'];
             // Periodically clean up storage while this page is open to capture any runtime writes
             const storageCleanupInterval = setInterval(cleanupStorage, 200);
 
-            // Mask and secure the raw remote URL using a Blob URL wrapper inside the iframe
-            const actualUrl = <?php echo json_encode($iframeUrl); ?>;
+            // Mask and secure the raw remote URL using a Blob URL wrapper inside the iframe.
+            // Always match the current page origin so HTTPS frontends never load http:// rdservice (mixed content).
+            const actualUrl = (function () {
+                const raw = <?php echo json_encode($iframeUrl, JSON_UNESCAPED_SLASHES); ?>;
+                try {
+                    const u = new URL(raw, window.location.href);
+                    u.protocol = window.location.protocol;
+                    u.host = window.location.host;
+                    return u.href;
+                } catch (e) {
+                    return raw;
+                }
+            })();
             const blobHtml = `<!DOCTYPE html>
 <html>
 <head>
@@ -524,7 +707,7 @@ $baseUrl = $config['url'];
     </style>
 </head>
 <body>
-    <iframe id="inner-iframe" src="${actualUrl}" allow="clipboard-read; clipboard-write; fullscreen; microphone; camera; autoplay"></iframe>
+    <iframe id="inner-iframe" src="${actualUrl}" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
     <script>
         window.addEventListener("focus", function() {
             document.getElementById("inner-iframe").focus();
@@ -544,10 +727,13 @@ $baseUrl = $config['url'];
             const toolbar = document.querySelector(".viewer-toolbar");
             const toolbarHandle = document.getElementById("toolbar-handle");
             const collapseBtn = document.getElementById("collapse-toolbar-btn");
+            const destroyBtn = document.getElementById("destroy-btn");
             let toolbarHideTimeout = null;
+            let ignoreToolbarActionsUntil = 0;
 
             function showToolbar() {
                 toolbar.classList.add("show-toolbar");
+                ignoreToolbarActionsUntil = Date.now() + 600;
                 resetToolbarHideTimeout();
             }
 
@@ -590,11 +776,25 @@ $baseUrl = $config['url'];
                 resetToolbarHideTimeout();
             });
 
-            // Touch events for mobile
+            // Touch events for mobile (preventDefault avoids iOS ghost-clicks hitting Disconnect)
             toolbarHandle.addEventListener("touchstart", function(e) {
+                e.preventDefault();
                 e.stopPropagation();
                 showToolbar();
-            }, { passive: true });
+            }, { passive: false });
+
+            if (destroyBtn) {
+                destroyBtn.addEventListener("click", function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (Date.now() < ignoreToolbarActionsUntil) {
+                        return;
+                    }
+                    if (confirm("Disconnect this session and return to the dashboard?")) {
+                        window.location.href = appUrl("/dashboard");
+                    }
+                });
+            }
 
             // Hide when clicking outside
             document.addEventListener("click", function(e) {
@@ -616,30 +816,38 @@ $baseUrl = $config['url'];
                     document.msFullscreenElement);
             }
 
-            // 1. Fullscreen Toggling
-            fullscreenBtn.addEventListener("click", function () {
-                if (!isCurrentlyFullscreen()) {
-                    const docEl = document.documentElement;
-                    const reqFS = docEl.requestFullscreen ||
-                        docEl.webkitRequestFullscreen ||
-                        docEl.mozRequestFullScreen ||
-                        docEl.msRequestFullscreen;
-                    if (reqFS) {
-                        reqFS.call(docEl).catch(err => {
-                            console.error(`Error attempting to enable fullscreen: ${err.message}`);
-                        });
+            // 1. Fullscreen Toggling (Android/Chrome; hidden on iPhone because iOS has no Fullscreen API)
+            if (fullscreenBtn) {
+                fullscreenBtn.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (Date.now() < ignoreToolbarActionsUntil) {
+                        return;
                     }
-                } else {
-                    const exitFS = document.exitFullscreen ||
-                        document.webkitExitFullscreen ||
-                        document.mozCancelFullScreen ||
-                        document.msExitFullscreen;
-                    if (exitFS) {
-                        exitFS.call(document);
+                    const target = container || document.documentElement;
+                    if (!isCurrentlyFullscreen()) {
+                        const reqFS = target.requestFullscreen
+                            || target.webkitRequestFullscreen
+                            || document.documentElement.requestFullscreen
+                            || document.documentElement.webkitRequestFullscreen;
+                        if (reqFS) {
+                            Promise.resolve(reqFS.call(target)).catch(function () {
+                                const fallback = document.documentElement.requestFullscreen
+                                    || document.documentElement.webkitRequestFullscreen;
+                                if (fallback) {
+                                    fallback.call(document.documentElement);
+                                }
+                            });
+                        }
+                    } else {
+                        const exitFS = document.exitFullscreen || document.webkitExitFullscreen;
+                        if (exitFS) {
+                            exitFS.call(document);
+                        }
                     }
-                }
-                iframe.focus();
-            });
+                    iframe.focus();
+                });
+            }
 
             // Handle escape key or fullscreen state changes
             const fullscreenEvents = [
@@ -809,7 +1017,7 @@ $baseUrl = $config['url'];
                     clearInterval(idleInterval);
                     inactivityModal.hide();
                     alert("Your session has timed out due to inactivity.");
-                    window.location.href = "<?php echo $baseUrl; ?>/dashboard";
+                    window.location.href = appUrl('/dashboard');
                 } else {
                     let m = Math.floor(remaining / 60);
                     let s = remaining % 60;
@@ -829,6 +1037,7 @@ $baseUrl = $config['url'];
             // 4. Unexpected Logout / Redirection to Login Page Detection
             const disconnectOverlay = document.getElementById("disconnect-overlay");
             let isDisconnected = false;
+            let guacWatchInterval = null;
 
             function showDisconnectScreen() {
                 if (isDisconnected) return;
@@ -838,6 +1047,10 @@ $baseUrl = $config['url'];
                 if (idleInterval) clearInterval(idleInterval);
                 if (storageCleanupInterval) clearInterval(storageCleanupInterval);
                 if (dragListenersInterval) clearInterval(dragListenersInterval);
+                if (typeof guacWatchInterval !== 'undefined' && guacWatchInterval) {
+                    clearInterval(guacWatchInterval);
+                }
+                hideSessionLoading();
 
                 // Safely remove the iframe to prevent showing remote login screen
                 if (iframe) {
@@ -864,15 +1077,14 @@ $baseUrl = $config['url'];
                     return;
                 }
 
-                fetch("<?php echo $baseUrl; ?>/connections/status/<?php echo $connection['rid']; ?>")
+                fetch(appUrl('/connections/status/' + connectionRid))
                     .then(response => {
-                        // Check if we got redirected to the login page (meaning session expired or logged out)
                         if (response.redirected && response.url.indexOf('/login') !== -1) {
-                            window.location.href = "<?php echo $baseUrl; ?>/login";
+                            window.location.href = loginUrlWithReturn();
                             return null;
                         }
                         if (!response.ok) {
-                            window.location.href = "<?php echo $baseUrl; ?>/login";
+                            window.location.href = loginUrlWithReturn();
                             return null;
                         }
                         return response.json();
@@ -881,14 +1093,19 @@ $baseUrl = $config['url'];
                         if (!data) return;
                         if (data.status === 'revoked') {
                             clearInterval(statusInterval);
-                            window.location.reload();
+                            window.location.href = appUrl('/dashboard');
                         } else if (data.status === 'active') {
                             hasBeenActive = true;
                             disconnectCount = 0;
+                            hideSessionLoading();
                         } else if (data.status === 'disconnected') {
-                            disconnectCount++;
-                            if (hasBeenActive || disconnectCount >= 6) { // 30 seconds grace period (6 polls * 5s)
+                            if (hasBeenActive) {
                                 showDisconnectScreen();
+                            } else {
+                                disconnectCount++;
+                                if (disconnectCount >= 6) {
+                                    showDisconnectScreen();
+                                }
                             }
                         }
                     })
@@ -896,6 +1113,19 @@ $baseUrl = $config['url'];
                         console.error("Error checking connection status:", err);
                     });
             }, 5000);
+
+            guacWatchInterval = setInterval(function () {
+                if (isDisconnected) {
+                    clearInterval(guacWatchInterval);
+                    return;
+                }
+                if (innerClientReady()) {
+                    hideSessionLoading();
+                }
+                if (looksLikeGuacLogin()) {
+                    showDisconnectScreen();
+                }
+            }, 400);
 
             // 5. Drag and Drop File Upload Event Forwarding
             const allowFileTransfer = <?php echo json_encode((bool) $allowFileTransfer); ?>;
@@ -1040,6 +1270,7 @@ $baseUrl = $config['url'];
             }
         });
     </script>
+<?php require __DIR__ . '/partials/notify.php'; ?>
 </body>
 
 </html>

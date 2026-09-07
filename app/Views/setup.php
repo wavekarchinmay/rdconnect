@@ -1,17 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" class="surface-login<?php echo !empty(\App\Helpers\Branding::current()['wallpaper_login_url']) ? ' has-wallpaper' : ''; ?>" <?php echo \App\Helpers\Theme::htmlAttrs(); ?>>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RDConnect Setup Wizard</title>
-    <!-- Google Fonts - Outfit & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title><?php echo htmlspecialchars(\App\Helpers\Branding::name()); ?> Setup Wizard</title>
+    <?php require __DIR__ . '/partials/head-assets.php'; ?>
     <style>
         body {
             background: radial-gradient(circle at center, #1e293b, #0f172a);
@@ -38,7 +31,7 @@
         .brand-logo {
             font-size: 2.5rem;
             font-weight: 800;
-            background: linear-gradient(135deg, #6366f1, #a855f7);
+            background: linear-gradient(135deg, var(--accent-indigo, #6366f1), var(--accent-purple, #a855f7));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -84,7 +77,7 @@
             border-color: #6366f1;
         }
         .btn-setup {
-            background: linear-gradient(135deg, #6366f1, #a855f7);
+            background: linear-gradient(135deg, var(--accent-indigo, #6366f1), var(--accent-purple, #a855f7));
             border: none;
             color: white;
             padding: 0.75rem;
@@ -104,22 +97,16 @@
             font-weight: 600;
         }
     </style>
+    <?php require __DIR__ . '/partials/theme-assets.php'; ?>
 </head>
-<body>
+<body class="login-pack">
+<?php $wallpaperSurface = 'login'; $brand = \App\Helpers\Branding::current(); require __DIR__ . '/partials/wallpaper.php'; ?>
 
 <div class="setup-card">
     <div class="text-center mb-4">
-        <h1 class="brand-logo mb-1"><i class="bi bi-gear-wide-connected me-2"></i>RDConnect</h1>
+        <h1 class="brand-logo mb-1"><i class="bi bi-gear-wide-connected me-2"></i><?php echo htmlspecialchars(\App\Helpers\Branding::name()); ?></h1>
         <p class="text-secondary mb-0" style="font-size: 0.95rem;">System Configuration Wizard</p>
     </div>
-
-    <!-- Error Alert banner -->
-    <?php if ($errorMsg = \App\Helpers\Session::flash('error')): ?>
-        <div class="alert border-0 rounded-3 p-3 mb-4" style="color: #fecaca; background-color: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.25);" role="alert">
-            <h6 class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-2"></i>Configuration Error</h6>
-            <div class="small" style="color: #fecaca;"><?php echo htmlspecialchars($errorMsg); ?></div>
-        </div>
-    <?php endif; ?>
 
     <!-- Check folder permissions -->
     <?php 
@@ -188,7 +175,7 @@
             </a>
         </div>
     <?php else: ?>
-        <form action="<?php echo htmlspecialchars($baseUrl ?? '/rdclient'); ?>/setup/save" method="POST">
+        <form action="<?php echo htmlspecialchars($baseUrl ?? '/rdclient'); ?>/setup/save" method="POST" enctype="multipart/form-data" data-no-ajax>
             <!-- CSRF Protection -->
             <?php echo \App\Helpers\CSRF::input(); ?>
 
@@ -248,8 +235,8 @@
 
                     <div class="col-md-12 mt-3 pt-3 border-top border-secondary border-opacity-10">
                         <label class="form-label text-secondary small fw-medium">Application Domain Name</label>
-                        <input type="text" class="form-control form-control-custom" name="app_domain" value="<?php echo htmlspecialchars($_POST['app_domain'] ?? ($_SERVER['HTTP_HOST'] ?? 'rdconnect.com')); ?>" required placeholder="e.g. rdconnect.com">
-                        <div class="text-secondary small mt-1" style="font-size: 0.725rem;">The public domain name of this application. Used to generate names in Google Authenticator.</div>
+                        <input type="text" class="form-control form-control-custom" name="app_domain" value="<?php echo htmlspecialchars($_POST['app_domain'] ?? (explode(':', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'))[0])); ?>" required placeholder="e.g. panel.example.com">
+                        <div class="text-secondary small mt-1" style="font-size: 0.725rem;">Public host name of this installation (used in authenticator labels). Defaults to the current request host.</div>
                     </div>
 
                     <div class="col-md-12 mt-3 pt-3 border-top border-secondary border-opacity-10">
@@ -272,10 +259,43 @@
                 </div>
             </div>
 
-            <!-- Step 2: Remote Terminal Integration -->
+            <!-- Backup restore -->
             <div class="section-card">
                 <div class="section-title">
-                    <i class="bi bi-display-fill text-indigo" style="color: #6366f1;"></i> 2. Remote Terminal Integration Settings
+                    <i class="bi bi-archive text-success"></i> 2. Restore from backup (optional)
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" value="1" id="restore_backup" name="restore_backup" <?php echo isset($_POST['restore_backup']) ? 'checked' : ''; ?>>
+                    <label class="form-check-label text-light small fw-medium" for="restore_backup">
+                        I have a backup file from another RDConnect server
+                    </label>
+                </div>
+                <div id="backup-restore-fields" style="<?php echo isset($_POST['restore_backup']) ? '' : 'display: none;'; ?>">
+                    <div class="rounded-3 p-3 mb-3" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.28); color: #fcd34d;">
+                        <div class="small">Connection passwords and 2FA secrets are encrypted with <code>config/app_key.php</code> from the original server. Paste that key below or the backup cannot be decrypted.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-medium">Backup file</label>
+                        <input type="file" class="form-control form-control-custom" name="backup_file" id="backup_file" accept=".json,application/json">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-medium">Encryption key from the original server</label>
+                        <textarea class="form-control form-control-custom font-monospace" name="backup_app_key" id="backup_app_key" rows="3" placeholder="Paste config/app_key.php or the key string"><?php echo htmlspecialchars($_POST['backup_app_key'] ?? ''); ?></textarea>
+                    </div>
+                    <p class="text-secondary small mb-2">Restore these sections:</p>
+                    <?php foreach (\App\Helpers\Backup::SECTIONS as $bKey => $bLabel): ?>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input backup-section" type="checkbox" name="backup_sections[]" value="<?php echo htmlspecialchars($bKey); ?>" id="bs-<?php echo htmlspecialchars($bKey); ?>" <?php echo empty($_POST['backup_sections']) || in_array($bKey, (array)($_POST['backup_sections'] ?? []), true) ? 'checked' : ''; ?>>
+                            <label class="form-check-label text-light small" for="bs-<?php echo htmlspecialchars($bKey); ?>"><?php echo htmlspecialchars($bLabel); ?></label>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <!-- Step 3: Remote Terminal Integration -->
+            <div class="section-card">
+                <div class="section-title">
+                    <i class="bi bi-display-fill text-indigo" style="color: #6366f1;"></i> 3. Remote Terminal Integration Settings
                 </div>
 
                 <div class="form-check mb-3">
@@ -289,7 +309,7 @@
                     <div class="row g-3">
                         <div class="col-md-12">
                             <label class="form-label text-secondary small fw-medium">API Base URL</label>
-                            <input type="url" class="form-control form-control-custom" id="guac_api_url" name="guac_api_url" value="<?php echo htmlspecialchars($_POST['guac_api_url'] ?? ''); ?>" placeholder="e.g. http://192.168.2.111:8080/guacamole">
+                            <input type="url" class="form-control form-control-custom" id="guac_api_url" name="guac_api_url" value="<?php echo htmlspecialchars($_POST['guac_api_url'] ?? ''); ?>" placeholder="e.g. http://127.0.0.1:8080/guacamole">
                             <div class="text-secondary small mt-1" style="font-size: 0.725rem;">Address of the backend servlet container. Will be used to construct internal rewrite tunnels.</div>
                         </div>
                         <div class="col-md-6">
@@ -307,24 +327,25 @@
             <!-- Step 3: Admin account setup -->
             <div class="section-card">
                 <div class="section-title">
-                    <i class="bi bi-shield-lock-fill text-warning"></i> 3. Create Superadmin Credentials
+                    <i class="bi bi-shield-lock-fill text-warning"></i> 4. Create Superadmin Credentials
                 </div>
+                <p class="text-secondary small mb-3" id="admin-restore-hint" style="display:none;">Optional when restoring users from backup. Fill these only if you want to reset the superadmin password on this server.</p>
                 <div class="row g-3">
                     <div class="col-md-12">
                         <label class="form-label text-secondary small fw-medium">Superadmin Username</label>
-                        <input type="text" class="form-control form-control-custom" name="admin_username" value="<?php echo htmlspecialchars($_POST['admin_username'] ?? 'admin'); ?>" required placeholder="e.g. admin">
+                        <input type="text" class="form-control form-control-custom" name="admin_username" id="admin_username" value="<?php echo htmlspecialchars($_POST['admin_username'] ?? 'admin'); ?>" required placeholder="e.g. admin">
                     </div>
                     <div class="col-md-12">
                         <label class="form-label text-secondary small fw-medium">Superadmin Email</label>
-                        <input type="email" class="form-control form-control-custom" name="admin_email" value="<?php echo htmlspecialchars($_POST['admin_email'] ?? ''); ?>" required placeholder="e.g. admin@example.com">
+                        <input type="email" class="form-control form-control-custom" name="admin_email" id="admin_email" value="<?php echo htmlspecialchars($_POST['admin_email'] ?? ''); ?>" required placeholder="e.g. admin@example.com">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label text-secondary small fw-medium">Admin Password</label>
-                        <input type="password" class="form-control form-control-custom" name="admin_pass" value="<?php echo htmlspecialchars($_POST['admin_pass'] ?? ''); ?>" required placeholder="Choose password">
+                        <input type="password" class="form-control form-control-custom" name="admin_pass" id="admin_pass" value="<?php echo htmlspecialchars($_POST['admin_pass'] ?? ''); ?>" required placeholder="Choose password">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label text-secondary small fw-medium">Confirm Password</label>
-                        <input type="password" class="form-control form-control-custom" name="admin_pass_confirm" value="<?php echo htmlspecialchars($_POST['admin_pass_confirm'] ?? ''); ?>" required placeholder="Retype password">
+                        <input type="password" class="form-control form-control-custom" name="admin_pass_confirm" id="admin_pass_confirm" value="<?php echo htmlspecialchars($_POST['admin_pass_confirm'] ?? ''); ?>" required placeholder="Retype password">
                     </div>
                 </div>
             </div>
@@ -360,6 +381,53 @@ document.addEventListener("DOMContentLoaded", function() {
     // Init state
     toggleGuacSettings();
 
+    const restoreBackup = document.getElementById("restore_backup");
+    const backupFields = document.getElementById("backup-restore-fields");
+    const adminHint = document.getElementById("admin-restore-hint");
+    const adminInputs = ["admin_username", "admin_email", "admin_pass", "admin_pass_confirm"]
+        .map(id => document.getElementById(id));
+    const usersSection = document.getElementById("bs-users");
+
+    function restoringUsers() {
+        return !!(restoreBackup && restoreBackup.checked && usersSection && usersSection.checked);
+    }
+
+    function toggleBackup() {
+        if (!restoreBackup || !backupFields) {
+            return;
+        }
+        backupFields.style.display = restoreBackup.checked ? "block" : "none";
+        const fileInput = document.getElementById("backup_file");
+        const keyInput = document.getElementById("backup_app_key");
+        if (restoreBackup.checked) {
+            if (fileInput) fileInput.setAttribute("required", "required");
+            if (keyInput) keyInput.setAttribute("required", "required");
+        } else {
+            if (fileInput) fileInput.removeAttribute("required");
+            if (keyInput) keyInput.removeAttribute("required");
+        }
+        const optionalAdmin = restoringUsers();
+        adminInputs.forEach(input => {
+            if (!input) return;
+            if (optionalAdmin) {
+                input.removeAttribute("required");
+            } else if (input.id !== "admin_username") {
+                input.setAttribute("required", "required");
+            }
+        });
+        if (adminHint) {
+            adminHint.style.display = optionalAdmin ? "block" : "none";
+        }
+    }
+
+    if (restoreBackup) {
+        restoreBackup.addEventListener("change", toggleBackup);
+    }
+    if (usersSection) {
+        usersSection.addEventListener("change", toggleBackup);
+    }
+    toggleBackup();
+
     // Proactively clear corrupted "undefined" tokens from localStorage & sessionStorage to prevent AngularJS JSON parsing crashes
     function cleanupStorage() {
         try {
@@ -383,5 +451,6 @@ document.addEventListener("DOMContentLoaded", function() {
     setInterval(cleanupStorage, 500);
 });
 </script>
+<?php require __DIR__ . '/partials/notify.php'; ?>
 </body>
 </html>

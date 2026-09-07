@@ -20,7 +20,7 @@ $superuser = $config['superuser'] ?? 'admin';
                         </p>
                         
                         <div class="bg-white p-3 d-inline-block rounded-3 my-3 border border-light border-opacity-10">
-                            <img src="<?php echo $qrCodeUrl; ?>" alt="Scan QR Code" style="width: 180px; height: 180px;" />
+                            <div id="qr-canvas" style="width:180px;height:180px;" aria-label="Scan QR Code"></div>
                         </div>
                         
                         <p class="text-light small text-start mb-3">
@@ -81,17 +81,24 @@ $superuser = $config['superuser'] ?? 'admin';
                         <?php endif; ?>
 
                         <div class="d-flex flex-wrap gap-2">
+                            <p class="text-secondary small mb-3">Enter your current password to disable or reset 2FA.</p>
                             <?php if (!$enforced): ?>
-                                <form action="<?php echo $baseUrl; ?>/profile/twofactor/disable" method="POST" onsubmit="return confirm('Are you sure you want to disable Two-Factor Authentication? Your account security will be reduced.');" class="d-inline">
+                                <form action="<?php echo htmlspecialchars($baseUrl); ?>/profile/twofactor/disable" method="POST" onsubmit="return confirm('Are you sure you want to disable Two-Factor Authentication? Your account security will be reduced.');" class="mb-3">
                                     <?php echo App\Helpers\CSRF::input(); ?>
+                                    <div class="mb-2">
+                                        <input type="password" class="form-control form-control-custom" name="current_password" placeholder="Current password" autocomplete="current-password" required>
+                                    </div>
                                     <button type="submit" class="btn btn-outline-danger"><i class="bi bi-shield-fill-x me-1"></i>Disable 2FA</button>
                                 </form>
                             <?php else: ?>
-                                <button class="btn btn-outline-danger" disabled title="Cannot disable enforced 2FA"><i class="bi bi-shield-fill-x me-1"></i>Disable 2FA</button>
+                                <button class="btn btn-outline-danger mb-3" disabled title="Cannot disable enforced 2FA"><i class="bi bi-shield-fill-x me-1"></i>Disable 2FA</button>
                             <?php endif; ?>
 
-                            <form action="<?php echo $baseUrl; ?>/profile/twofactor/reset" method="POST" onsubmit="return confirm('Are you sure you want to reset and re-configure your 2FA credentials? This will clear your current authenticator key and let you register a new device.');" class="d-inline">
+                            <form action="<?php echo htmlspecialchars($baseUrl); ?>/profile/twofactor/reset" method="POST" onsubmit="return confirm('Are you sure you want to reset and re-configure your 2FA credentials? This will clear your current authenticator key and let you register a new device.');">
                                 <?php echo App\Helpers\CSRF::input(); ?>
+                                <div class="mb-2">
+                                    <input type="password" class="form-control form-control-custom" name="current_password" placeholder="Current password" autocomplete="current-password" required>
+                                </div>
                                 <button type="submit" class="btn btn-outline-warning"><i class="bi bi-arrow-repeat me-1"></i>Reset & Re-register Device</button>
                             </form>
                         </div>
@@ -110,6 +117,28 @@ $superuser = $config['superuser'] ?? 'admin';
             this.value = this.value.replace(/[^0-9]/g, '');
         });
     }
+    <?php if (!$hasSecret && !empty($qrCodeUrl)): ?>
+    function drawQr() {
+        const el = document.getElementById('qr-canvas');
+        if (window.QRCode && el && !el.getAttribute('data-qr-ready')) {
+            el.setAttribute('data-qr-ready', '1');
+            new QRCode(el, {
+                text: <?php echo json_encode($qrCodeUrl); ?>,
+                width: 180,
+                height: 180,
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+    }
+    if (window.QRCode) {
+        drawQr();
+    } else {
+        const s = document.createElement('script');
+        s.src = <?php echo json_encode(rtrim($baseUrl, '/') . '/assets/js/qrcode.min.js'); ?>;
+        s.onload = drawQr;
+        document.head.appendChild(s);
+    }
+    <?php endif; ?>
 </script>
 
 <?php require dirname(__DIR__) . '/footer.php'; ?>

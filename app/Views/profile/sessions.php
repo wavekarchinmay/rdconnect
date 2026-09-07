@@ -100,92 +100,78 @@ foreach ($sessions as $session) {
 }
 ?>
 
-<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
-    <div>
-        <p class="text-secondary mb-0 small">Manage your active login sessions across different devices and browsers. You can terminate individual sessions or log out from all other devices.</p>
+<div class="page-toolbar mb-4">
+    <div class="page-toolbar-inner">
+        <p class="page-toolbar-text small mb-0">Manage your active login sessions across different devices and browsers. You can terminate individual sessions or log out from all other devices.</p>
+        <?php if ($hasOtherSessions): ?>
+            <div class="page-toolbar-actions">
+                <form action="<?php echo $baseUrl; ?>/profile/sessions/terminate" method="POST" onsubmit="return confirm('Are you sure you want to log out all other active sessions? All other browsers and devices will need to log in again.');">
+                    <?php echo CSRF::input(); ?>
+                    <input type="hidden" name="action" value="others">
+                    <button type="submit" class="btn btn-outline-danger d-flex align-items-center gap-2">
+                        <i class="bi bi-x-circle-fill"></i>Terminate All Other Sessions
+                    </button>
+                </form>
+            </div>
+        <?php endif; ?>
     </div>
-    <?php if ($hasOtherSessions): ?>
-        <form action="<?php echo $baseUrl; ?>/profile/sessions/terminate" method="POST" onsubmit="return confirm('Are you sure you want to log out all other active sessions? All other browsers and devices will need to log in again.');">
-            <?php echo CSRF::input(); ?>
-            <input type="hidden" name="action" value="others">
-            <button type="submit" class="btn btn-outline-danger d-flex align-items-center gap-2">
-                <i class="bi bi-x-circle-fill"></i>Terminate All Other Sessions
-            </button>
-        </form>
-    <?php endif; ?>
 </div>
 
 <div class="card glass-card">
     <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-custom align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th class="ps-4">Device & Browser</th>
-                        <th>IP Address</th>
-                        <th>Last Activity</th>
-                        <th class="text-end pe-4">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($sessions as $session): 
-                        $uaInfo = parseUserAgent($session['user_agent']);
-                        $isCurrent = ($session['session_id'] === $currentSessionId);
-                    ?>
-                        <tr class="<?php echo $isCurrent ? 'table-active-row' : ''; ?>">
-                            <td class="ps-4">
-                                <div class="d-flex align-items-center">
-                                    <div class="session-device-icon <?php echo $isCurrent ? 'current' : ''; ?> me-3">
-                                        <i class="bi <?php echo htmlspecialchars($uaInfo['icon']); ?>"></i>
-                                    </div>
-                                    <div>
-                                        <div class="fw-semibold text-white d-flex align-items-center gap-2">
-                                            <?php echo htmlspecialchars($uaInfo['browser']); ?>
-                                            <?php if ($isCurrent): ?>
-                                                <span class="badge bg-success bg-opacity-15 text-success border border-success border-opacity-10 py-1 px-2 rounded-2 small" style="font-size: 0.7rem;">
-                                                    This Device
-                                                </span>
-                                            <?php endif; ?>
-                                        </div>
-                                        <div class="text-secondary small"><?php echo htmlspecialchars($uaInfo['os']); ?></div>
-                                    </div>
+        <div class="data-list" style="--data-cols: 4">
+            <div class="data-list-head">
+                <div>Device &amp; Browser</div>
+                <div>IP Address</div>
+                <div>Last Activity</div>
+                <div class="data-cell-actions">Actions</div>
+            </div>
+            <?php foreach ($sessions as $session):
+                $uaInfo = parseUserAgent($session['user_agent']);
+                $isCurrent = ($session['session_id'] === $currentSessionId);
+            ?>
+                <div class="data-row<?php echo $isCurrent ? ' is-current' : ''; ?>">
+                    <div class="data-cell" data-label="Device &amp; Browser">
+                        <div class="d-flex align-items-center">
+                            <div class="session-device-icon <?php echo $isCurrent ? 'current' : ''; ?> me-3">
+                                <i class="bi <?php echo htmlspecialchars($uaInfo['icon']); ?>"></i>
+                            </div>
+                            <div>
+                                <div class="fw-semibold text-white d-flex align-items-center gap-2">
+                                    <?php echo htmlspecialchars($uaInfo['browser']); ?>
+                                    <?php if ($isCurrent): ?>
+                                        <span class="badge bg-success bg-opacity-15 text-success border border-success border-opacity-10 py-1 px-2 rounded-2 small" style="font-size: 0.7rem;">
+                                            This Device
+                                        </span>
+                                    <?php endif; ?>
                                 </div>
-                            </td>
-                            <td class="text-secondary font-monospace"><?php echo htmlspecialchars($session['ip_address']); ?></td>
-                            <td>
-                                <div class="text-white" title="<?php echo htmlspecialchars($session['last_activity']); ?>">
-                                    <?php echo getRelativeTime($session['last_activity']); ?>
-                                </div>
-                                <div class="text-secondary small font-monospace" style="font-size: 0.75rem;">
-                                    <?php echo date('Y-m-d H:i:s', strtotime($session['last_activity'])); ?>
-                                </div>
-                            </td>
-                            <td class="text-end pe-4">
-                                <form action="<?php echo $baseUrl; ?>/profile/sessions/terminate" method="POST" onsubmit="return confirm('Are you sure you want to terminate this login session? <?php echo $isCurrent ? 'You will be logged out of this device immediately.' : 'The device will be logged out immediately.'; ?>');">
-                                    <?php echo CSRF::input(); ?>
-                                    <input type="hidden" name="session_id" value="<?php echo htmlspecialchars($session['session_id']); ?>">
-                                    <button type="submit" class="btn btn-sm <?php echo $isCurrent ? 'btn-outline-danger' : 'btn-outline-warning'; ?>" title="<?php echo $isCurrent ? 'Log Out' : 'Revoke Session'; ?>">
-                                        <i class="bi <?php echo $isCurrent ? 'bi-box-arrow-right' : 'bi-x-lg'; ?>"></i>
-                                        <span class="d-none d-md-inline ms-1"><?php echo $isCurrent ? 'Log Out' : 'Revoke'; ?></span>
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+                                <div class="text-secondary small"><?php echo htmlspecialchars($uaInfo['os']); ?></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="data-cell text-secondary font-monospace" data-label="IP Address"><?php echo htmlspecialchars($session['ip_address']); ?></div>
+                    <div class="data-cell" data-label="Last Activity">
+                        <div class="text-white" title="<?php echo htmlspecialchars($session['last_activity']); ?>">
+                            <?php echo getRelativeTime($session['last_activity']); ?>
+                        </div>
+                        <div class="text-secondary small font-monospace" style="font-size: 0.75rem;">
+                            <?php echo date('Y-m-d H:i:s', strtotime($session['last_activity'])); ?>
+                        </div>
+                    </div>
+                    <div class="data-cell data-cell-actions" data-label="Actions">
+                        <form action="<?php echo $baseUrl; ?>/profile/sessions/terminate" method="POST" onsubmit="return confirm('Are you sure you want to terminate this login session? <?php echo $isCurrent ? 'You will be logged out of this device immediately.' : 'The device will be logged out immediately.'; ?>');">
+                            <?php echo CSRF::input(); ?>
+                            <input type="hidden" name="session_id" value="<?php echo htmlspecialchars($session['session_id']); ?>">
+                            <button type="submit" class="btn btn-sm <?php echo $isCurrent ? 'btn-outline-danger' : 'btn-outline-warning'; ?>" title="<?php echo $isCurrent ? 'Log Out' : 'Revoke Session'; ?>">
+                                <i class="bi <?php echo $isCurrent ? 'bi-box-arrow-right' : 'bi-x-lg'; ?>"></i>
+                                <span class="d-none d-md-inline ms-1"><?php echo $isCurrent ? 'Log Out' : 'Revoke'; ?></span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            <?php endforeach; ?>
         </div>
     </div>
 </div>
-
-<style>
-/* Custom style for the current session row to highlight it */
-.table-active-row {
-    background-color: rgba(99, 102, 241, 0.05) !important;
-}
-[data-bs-theme="light"] .table-active-row {
-    background-color: rgba(99, 102, 241, 0.03) !important;
-}
-</style>
 
 <?php require dirname(__DIR__) . '/footer.php'; ?>

@@ -134,55 +134,45 @@ require dirname(__DIR__) . '/header.php';
                                 </form>
                             </div>
 
-                            <div class="table-responsive">
-                                <table class="table table-custom align-middle mb-0">
-                                    <thead>
-                                        <tr class="text-secondary small border-bottom border-secondary border-opacity-10" style="font-size: 0.75rem;">
-                                            <th class="pb-3 ps-0">IP Address</th>
-                                            <th class="pb-3">Rule Type</th>
-                                            <th class="pb-3">Created At</th>
-                                            <th class="pb-3 text-end pe-0">Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php if (count($rules) === 0): ?>
-                                            <tr>
-                                                <td colspan="4" class="text-center py-4 text-white-50 small">
-                                                    No IP rules found matching search / filter.
-                                                </td>
-                                            </tr>
-                                        <?php else: ?>
-                                            <?php foreach ($rules as $rule): ?>
-                                                <tr class="small border-bottom border-secondary border-opacity-5">
-                                                    <td class="font-monospace text-white fw-medium ps-0 py-3">
-                                                        <?php echo htmlspecialchars($rule['ip_address']); ?>
-                                                    </td>
-                                                    <td class="py-3">
-                                                        <?php if ($rule['type'] === 'whitelist'): ?>
-                                                            <span class="badge bg-success bg-opacity-15 text-success border border-success border-opacity-20 px-2 py-0.5 rounded">Whitelist</span>
-                                                        <?php else: ?>
-                                                            <span class="badge bg-danger bg-opacity-15 text-danger border border-danger border-opacity-20 px-2 py-0.5 rounded">Blacklist</span>
-                                                        <?php endif; ?>
-                                                    </td>
-                                                    <td class="text-white-50 py-3">
-                                                        <?php echo htmlspecialchars($rule['created_at']); ?>
-                                                    </td>
-                                                    <td class="text-end pe-0 py-3">
-                                                        <form action="<?php echo $baseUrl; ?>/settings/security/ip/delete" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this IP rule?');">
-                                                            <?php echo \App\Helpers\CSRF::input(); ?>
-                                                            <input type="hidden" name="id" value="<?php echo $rule['id']; ?>">
-                                                            <input type="hidden" name="ip_address" value="<?php echo htmlspecialchars($rule['ip_address']); ?>">
-                                                            <input type="hidden" name="type" value="<?php echo $rule['type']; ?>">
-                                                            <button type="submit" class="btn btn-sm btn-outline-danger px-2.5 py-1" title="Delete Rule">
-                                                                <i class="bi bi-trash3-fill me-1"></i> Remove
-                                                            </button>
-                                                        </form>
-                                                    </td>
-                                                </tr>
-                                            <?php endforeach; ?>
-                                        <?php endif; ?>
-                                    </tbody>
-                                </table>
+                            <div class="data-list" style="--data-cols: 4">
+                                <div class="data-list-head">
+                                    <div>IP Address</div>
+                                    <div>Rule Type</div>
+                                    <div>Created At</div>
+                                    <div class="data-cell-actions">Action</div>
+                                </div>
+                                <?php if (count($rules) === 0): ?>
+                                    <div class="data-row is-empty">No IP rules found matching search / filter.</div>
+                                <?php else: ?>
+                                    <?php foreach ($rules as $rule): ?>
+                                        <div class="data-row">
+                                            <div class="data-cell font-monospace text-white fw-medium" data-label="IP Address">
+                                                <?php echo htmlspecialchars($rule['ip_address']); ?>
+                                            </div>
+                                            <div class="data-cell" data-label="Rule Type">
+                                                <?php if ($rule['type'] === 'whitelist'): ?>
+                                                    <span class="badge bg-success bg-opacity-15 text-success border border-success border-opacity-20 px-2 py-0.5 rounded">Whitelist</span>
+                                                <?php else: ?>
+                                                    <span class="badge bg-danger bg-opacity-15 text-danger border border-danger border-opacity-20 px-2 py-0.5 rounded">Blacklist</span>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div class="data-cell text-white-50" data-label="Created At">
+                                                <?php echo htmlspecialchars($rule['created_at']); ?>
+                                            </div>
+                                            <div class="data-cell data-cell-actions" data-label="Action">
+                                                <form action="<?php echo $baseUrl; ?>/settings/security/ip/delete" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this IP rule?');">
+                                                    <?php echo \App\Helpers\CSRF::input(); ?>
+                                                    <input type="hidden" name="id" value="<?php echo $rule['id']; ?>">
+                                                    <input type="hidden" name="ip_address" value="<?php echo htmlspecialchars($rule['ip_address']); ?>">
+                                                    <input type="hidden" name="type" value="<?php echo $rule['type']; ?>">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger px-2.5 py-1" title="Delete Rule">
+                                                        <i class="bi bi-trash3-fill me-1"></i> Remove
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
                             </div>
 
                             <!-- Rules Pagination -->
@@ -218,65 +208,55 @@ require dirname(__DIR__) . '/header.php';
                 <div class="card glass-card border-0 shadow-sm p-4">
                     <h5 class="fw-bold mb-4 text-white"><i class="bi bi-shield-slash-fill text-indigo me-2"></i>Failed Login Attempts & Active Lockouts</h5>
                     
-                    <div class="table-responsive">
-                        <table class="table table-custom align-middle mb-0">
-                            <thead>
-                                <tr class="text-secondary small border-bottom border-secondary border-opacity-10" style="font-size: 0.75rem;">
-                                    <th class="pb-3 ps-0">IP Address</th>
-                                    <th class="pb-3">Username Attempted</th>
-                                    <th class="pb-3">Failures Count</th>
-                                    <th class="pb-3">Status</th>
-                                    <th class="pb-3">Last Failed Attempt</th>
-                                    <th class="pb-3 text-end pe-0">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php if (count($activeAttempts) === 0): ?>
-                                    <tr>
-                                        <td colspan="6" class="text-center py-4 text-white-50 small">
-                                            No active failed login attempts or lockouts found. All systems are operational.
-                                        </td>
-                                    </tr>
-                                <?php else: ?>
-                                    <?php foreach ($activeAttempts as $attempt): ?>
-                                        <?php 
-                                        $isLocked = ($attempt['failed_count'] >= (int)$settings['max_attempts']);
-                                        ?>
-                                        <tr class="small border-bottom border-secondary border-opacity-5">
-                                            <td class="font-monospace text-white fw-medium ps-0 py-3">
-                                                <?php echo htmlspecialchars($attempt['ip_address'] ?: 'N/A'); ?>
-                                            </td>
-                                            <td class="text-white py-3 fw-medium">
-                                                <?php echo htmlspecialchars($attempt['username'] ?: 'N/A'); ?>
-                                            </td>
-                                            <td class="py-3 fw-bold <?php echo $isLocked ? 'text-danger' : 'text-warning'; ?>">
-                                                <?php echo htmlspecialchars($attempt['failed_count']); ?> / <?php echo htmlspecialchars($settings['max_attempts']); ?>
-                                            </td>
-                                            <td class="py-3">
-                                                <?php if ($isLocked): ?>
-                                                    <span class="badge bg-danger bg-opacity-15 text-danger border border-danger border-opacity-20 px-2 py-0.5 rounded">Locked Out</span>
-                                                <?php else: ?>
-                                                    <span class="badge bg-warning bg-opacity-15 text-warning border border-warning border-opacity-20 px-2 py-0.5 rounded">Failed Attempt</span>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td class="text-white-50 py-3">
-                                                <?php echo htmlspecialchars($attempt['last_attempt_at']); ?>
-                                            </td>
-                                            <td class="text-end pe-0 py-3">
-                                                <form action="<?php echo $baseUrl; ?>/settings/security/lockout/clear" method="POST" class="d-inline" onsubmit="return confirm('Clear attempts counter and restore login access for this user/IP?');">
-                                                    <?php echo \App\Helpers\CSRF::input(); ?>
-                                                    <input type="hidden" name="ip_address" value="<?php echo htmlspecialchars($attempt['ip_address']); ?>">
-                                                    <input type="hidden" name="username" value="<?php echo htmlspecialchars($attempt['username']); ?>">
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger px-2.5 py-1" title="Remove Entry & Unlock">
-                                                        <i class="bi bi-trash3-fill me-1"></i> Remove
-                                                    </button>
-                                                </form>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
+                    <div class="data-list" style="--data-cols: 6">
+                        <div class="data-list-head">
+                            <div>IP Address</div>
+                            <div>Username Attempted</div>
+                            <div>Failures Count</div>
+                            <div>Status</div>
+                            <div>Last Failed Attempt</div>
+                            <div class="data-cell-actions">Action</div>
+                        </div>
+                        <?php if (count($activeAttempts) === 0): ?>
+                            <div class="data-row is-empty">No active failed login attempts or lockouts found. All systems are operational.</div>
+                        <?php else: ?>
+                            <?php foreach ($activeAttempts as $attempt): ?>
+                                <?php
+                                $isLocked = ($attempt['failed_count'] >= (int)$settings['max_attempts']);
+                                ?>
+                                <div class="data-row">
+                                    <div class="data-cell font-monospace text-white fw-medium" data-label="IP Address">
+                                        <?php echo htmlspecialchars($attempt['ip_address'] ?: 'N/A'); ?>
+                                    </div>
+                                    <div class="data-cell text-white fw-medium" data-label="Username Attempted">
+                                        <?php echo htmlspecialchars($attempt['username'] ?: 'N/A'); ?>
+                                    </div>
+                                    <div class="data-cell fw-bold <?php echo $isLocked ? 'text-danger' : 'text-warning'; ?>" data-label="Failures Count">
+                                        <?php echo htmlspecialchars($attempt['failed_count']); ?> / <?php echo htmlspecialchars($settings['max_attempts']); ?>
+                                    </div>
+                                    <div class="data-cell" data-label="Status">
+                                        <?php if ($isLocked): ?>
+                                            <span class="badge bg-danger bg-opacity-15 text-danger border border-danger border-opacity-20 px-2 py-0.5 rounded">Locked Out</span>
+                                        <?php else: ?>
+                                            <span class="badge bg-warning bg-opacity-15 text-warning border border-warning border-opacity-20 px-2 py-0.5 rounded">Failed Attempt</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="data-cell text-white-50" data-label="Last Failed Attempt">
+                                        <?php echo htmlspecialchars($attempt['last_attempt_at']); ?>
+                                    </div>
+                                    <div class="data-cell data-cell-actions" data-label="Action">
+                                        <form action="<?php echo $baseUrl; ?>/settings/security/lockout/clear" method="POST" class="d-inline" onsubmit="return confirm('Clear attempts counter and restore login access for this user/IP?');">
+                                            <?php echo \App\Helpers\CSRF::input(); ?>
+                                            <input type="hidden" name="ip_address" value="<?php echo htmlspecialchars($attempt['ip_address']); ?>">
+                                            <input type="hidden" name="username" value="<?php echo htmlspecialchars($attempt['username']); ?>">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger px-2.5 py-1" title="Remove Entry & Unlock">
+                                                <i class="bi bi-trash3-fill me-1"></i> Remove
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>

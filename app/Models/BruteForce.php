@@ -78,12 +78,28 @@ class BruteForce {
         $stmt = $db->prepare("
             SELECT COUNT(*) 
             FROM bruteforce 
-            WHERE (ip_address = :ip OR username = :username) 
+            WHERE ip_address = :ip
+              AND username = :username
               AND type = 'failed_attempt' 
               AND created_at >= DATE_SUB(NOW(), INTERVAL :minutes MINUTE)
         ");
         $stmt->bindValue(':ip', $ip);
         $stmt->bindValue(':username', $username);
+        $stmt->bindValue(':minutes', $sinceMinutes, PDO::PARAM_INT);
+        $stmt->execute();
+        return (int)$stmt->fetchColumn();
+    }
+
+    public static function getFailedAttemptsForIp(string $ip, int $sinceMinutes): int {
+        $db = Database::connect();
+        $stmt = $db->prepare("
+            SELECT COUNT(*) 
+            FROM bruteforce 
+            WHERE ip_address = :ip
+              AND type = 'failed_attempt' 
+              AND created_at >= DATE_SUB(NOW(), INTERVAL :minutes MINUTE)
+        ");
+        $stmt->bindValue(':ip', $ip);
         $stmt->bindValue(':minutes', $sinceMinutes, PDO::PARAM_INT);
         $stmt->execute();
         return (int)$stmt->fetchColumn();
@@ -103,10 +119,15 @@ class BruteForce {
         return $stmt->execute(['username' => $username, 'ip' => $ip]);
     }
 
-    public static function getLockoutCount(string $username): int {
+    public static function getLockoutCount(string $username, ?string $ip = null): int {
         $db = Database::connect();
-        $stmt = $db->prepare("SELECT COUNT(*) FROM bruteforce WHERE username = :username AND type = 'lockout'");
-        $stmt->execute(['username' => $username]);
+        if ($ip !== null && $ip !== '') {
+            $stmt = $db->prepare("SELECT COUNT(*) FROM bruteforce WHERE username = :username AND ip_address = :ip AND type = 'lockout'");
+            $stmt->execute(['username' => $username, 'ip' => $ip]);
+        } else {
+            $stmt = $db->prepare("SELECT COUNT(*) FROM bruteforce WHERE username = :username AND type = 'lockout'");
+            $stmt->execute(['username' => $username]);
+        }
         return (int)$stmt->fetchColumn();
     }
 

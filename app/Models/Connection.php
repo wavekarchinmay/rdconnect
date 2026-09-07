@@ -11,11 +11,7 @@ class Connection {
      * Encrypt a password before saving to the DB.
      */
     public static function encryptPassword(string $password): string {
-        $config = require dirname(__DIR__, 2) . '/config/app.php';
-        $key = hash('sha256', $config['app_key']);
-        $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-        $encrypted = openssl_encrypt($password, 'aes-256-cbc', $key, 0, $iv);
-        return base64_encode($encrypted . '::' . $iv);
+        return \App\Helpers\Crypto::encrypt($password);
     }
 
     /**
@@ -23,12 +19,11 @@ class Connection {
      */
     public static function decryptPassword(?string $encryptedString): string {
         if (!$encryptedString) return '';
-        $config = require dirname(__DIR__, 2) . '/config/app.php';
-        $key = hash('sha256', $config['app_key']);
-        $data = base64_decode($encryptedString);
-        if (strpos($data, '::') === false) return '';
-        list($encrypted_data, $iv) = explode('::', $data, 2);
-        return openssl_decrypt($encrypted_data, 'aes-256-cbc', $key, 0, $iv) ?: '';
+        $plain = \App\Helpers\Crypto::decrypt($encryptedString);
+        if ($plain !== '') {
+            return $plain;
+        }
+        return \App\Helpers\Crypto::decryptLegacy($encryptedString, \App\Helpers\AppKey::get());
     }
 
     public static function findByRid(string $rid) {
@@ -97,7 +92,7 @@ class Connection {
     public static function all(): array {
         $db = Database::connect();
         $stmt = $db->query("
-            SELECT c.rid, c.secure_id, c.group_gid, c.name, c.protocol, c.host, c.port, c.username, c.password, c.rdc_connection_id, c.allow_sharing, c.enabled, c.sftp_enable, c.sftp_host, c.sftp_port, c.sftp_username, c.sftp_password, c.sftp_directory, c.created_at, c.updated_at, g.name as group_name 
+            SELECT c.rid, c.secure_id, c.group_gid, c.name, c.protocol, c.host, c.port, c.username, c.rdc_connection_id, c.allow_sharing, c.enabled, c.sftp_enable, c.sftp_host, c.sftp_port, c.sftp_username, c.sftp_directory, c.created_at, c.updated_at, g.name as group_name 
             FROM remote_connections c
             LEFT JOIN connection_groups g ON c.group_gid = g.gid
             ORDER BY c.name ASC
@@ -105,10 +100,16 @@ class Connection {
         return $stmt->fetchAll();
     }
 
+    public static function allSecrets(): array {
+        $db = Database::connect();
+        $stmt = $db->query("SELECT rid, password, sftp_password FROM remote_connections");
+        return $stmt->fetchAll();
+    }
+
     public static function paginate(int $offset, int $limit): array {
         $db = Database::connect();
         $stmt = $db->prepare("
-            SELECT c.rid, c.secure_id, c.group_gid, c.name, c.protocol, c.host, c.port, c.username, c.password, c.rdc_connection_id, c.allow_sharing, c.enabled, c.sftp_enable, c.sftp_host, c.sftp_port, c.sftp_username, c.sftp_password, c.sftp_directory, c.created_at, c.updated_at, g.name as group_name 
+            SELECT c.rid, c.secure_id, c.group_gid, c.name, c.protocol, c.host, c.port, c.username, c.rdc_connection_id, c.allow_sharing, c.enabled, c.sftp_enable, c.sftp_host, c.sftp_port, c.sftp_username, c.sftp_directory, c.created_at, c.updated_at, g.name as group_name 
             FROM remote_connections c
             LEFT JOIN connection_groups g ON c.group_gid = g.gid
             ORDER BY c.name ASC
@@ -131,7 +132,7 @@ class Connection {
         }
 
         $stmt = $db->prepare("
-            SELECT c.rid, c.secure_id, c.group_gid, c.name, c.protocol, c.host, c.port, c.username, c.password, c.rdc_connection_id, c.allow_sharing, c.enabled, c.sftp_enable, c.sftp_host, c.sftp_port, c.sftp_username, c.sftp_password, c.sftp_directory, c.created_at, c.updated_at, g.name as group_name 
+            SELECT c.rid, c.secure_id, c.group_gid, c.name, c.protocol, c.host, c.port, c.username, c.rdc_connection_id, c.allow_sharing, c.enabled, c.sftp_enable, c.sftp_host, c.sftp_port, c.sftp_username, c.sftp_directory, c.created_at, c.updated_at, g.name as group_name 
             FROM remote_connections c
             INNER JOIN user_permissions p ON c.rid = p.connection_rid
             LEFT JOIN connection_groups g ON c.group_gid = g.gid

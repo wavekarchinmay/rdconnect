@@ -14,7 +14,7 @@ class AdminMiddleware {
         if ($role !== 'admin') {
             $config = require dirname(__DIR__, 2) . '/config/app.php';
             Session::flash('error', 'You do not have administrative privileges to access that section.');
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
     }

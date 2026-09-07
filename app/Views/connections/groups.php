@@ -4,81 +4,76 @@ require dirname(__DIR__) . '/header.php';
 use App\Helpers\CSRF;
 ?>
 
-<div class="d-flex align-items-center justify-content-between mb-4">
-    <div>
-        <p class="text-secondary mb-0 small">Create and categorize connection groups to keep your remote terminals organized.</p>
+<div class="page-toolbar mb-4">
+    <div class="page-toolbar-inner">
+        <p class="page-toolbar-text small mb-0">Create and categorize connection groups to keep your remote terminals organized.</p>
+        <div class="page-toolbar-actions">
+            <button type="button" class="btn btn-premium d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#addGroupModal">
+                <i class="bi bi-plus-lg"></i>Add Group
+            </button>
+        </div>
     </div>
-    <button type="button" class="btn btn-premium d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#addGroupModal">
-        <i class="bi bi-plus-lg"></i>Add Group
-    </button>
 </div>
 
 <div class="card glass-card">
     <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-custom align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th class="ps-4">Group Name</th>
-                        <th>Description</th>
-                        <th>Connections</th>
-                        <th>Created Date</th>
-                        <th class="text-end pe-4">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (empty($groups)): ?>
-                        <tr>
-                            <td colspan="5" class="text-center py-5 text-secondary">
-                                <i class="bi bi-tags-fill fs-2 mb-2 d-block"></i>
-                                No connection groups configured.
-                            </td>
-                        </tr>
-                    <?php else: ?>
-                        <?php foreach ($groups as $group): ?>
-                            <tr>
-                                <td class="ps-4 fw-semibold text-white">
-                                    <span class="d-flex align-items-center gap-2">
-                                        <i class="bi bi-folder-fill text-info"></i>
-                                        <?php echo htmlspecialchars($group['name']); ?>
-                                    </span>
-                                </td>
-                                <td class="text-secondary small">
-                                    <?php echo htmlspecialchars($group['description'] ?: 'No description provided'); ?>
-                                </td>
-                                <td>
-                                    <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-10">
-                                        <?php echo $counts[$group['gid']] ?? 0; ?> terminals
-                                    </span>
-                                </td>
-                                <td class="text-secondary small font-monospace">
-                                    <?php echo date('Y-m-d H:i', strtotime($group['created_at'])); ?>
-                                </td>
-                                <td class="text-end pe-4">
-                                    <div class="d-flex justify-content-end gap-2">
-                                        <button type="button" 
-                                                class="btn btn-sm btn-outline-info edit-group-btn" 
-                                                data-gid="<?php echo $group['gid']; ?>"
-                                                data-name="<?php echo htmlspecialchars($group['name']); ?>"
-                                                data-description="<?php echo htmlspecialchars($group['description'] ?? ''); ?>"
-                                                data-bs-toggle="modal" 
-                                                data-bs-target="#editGroupModal"
-                                                title="Edit Group">
-                                            <i class="bi bi-pencil-fill"></i>
-                                        </button>
-                                        <a href="<?php echo $baseUrl; ?>/connections/groups/delete/<?php echo $group['gid']; ?>?csrf_token=<?php echo CSRF::generate(); ?>" 
-                                           class="btn btn-sm btn-outline-danger" 
-                                           title="Delete Group"
-                                           onclick="return confirm('Are you sure you want to delete this group? Connections within this group will be set to No Group.');">
-                                            <i class="bi bi-trash-fill"></i>
-                                        </a>
-                                    </div>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-                </tbody>
-            </table>
+        <div class="data-list" style="--data-cols: 5">
+            <div class="data-list-head">
+                <div>Group Name</div>
+                <div>Description</div>
+                <div>Connections</div>
+                <div>Created Date</div>
+                <div class="data-cell-actions">Actions</div>
+            </div>
+            <?php if (empty($groups)): ?>
+                <div class="data-row is-empty">
+                    <i class="bi bi-tags-fill fs-2 mb-2 d-block"></i>
+                    No connection groups configured.
+                </div>
+            <?php else: ?>
+                <?php foreach ($groups as $group): ?>
+                    <div class="data-row">
+                        <div class="data-cell fw-semibold text-white" data-label="Group Name">
+                            <span class="d-flex align-items-center gap-2">
+                                <i class="bi bi-folder-fill text-info"></i>
+                                <?php echo htmlspecialchars($group['name']); ?>
+                            </span>
+                        </div>
+                        <div class="data-cell text-secondary small" data-label="Description">
+                            <?php echo htmlspecialchars($group['description'] ?: 'No description provided'); ?>
+                        </div>
+                        <div class="data-cell" data-label="Connections">
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-10">
+                                <?php echo $counts[$group['gid']] ?? 0; ?> terminals
+                            </span>
+                        </div>
+                        <div class="data-cell text-secondary small font-monospace" data-label="Created Date">
+                            <?php echo date('Y-m-d H:i', strtotime($group['created_at'])); ?>
+                        </div>
+                        <div class="data-cell data-cell-actions" data-label="Actions">
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-info edit-group-btn"
+                                        data-gid="<?php echo $group['gid']; ?>"
+                                        data-name="<?php echo htmlspecialchars($group['name']); ?>"
+                                        data-description="<?php echo htmlspecialchars($group['description'] ?? ''); ?>"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#editGroupModal"
+                                        title="Edit Group">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </button>
+                                <form action="<?php echo htmlspecialchars($baseUrl); ?>/connections/groups/delete/<?php echo htmlspecialchars($group['gid']); ?>" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this group? Connections within this group will be set to No Group.');">
+                                    <?php echo CSRF::input(); ?>
+                                    <input type="hidden" name="id" value="<?php echo htmlspecialchars($group['gid']); ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Group">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </div>
         <?php echo \App\Helpers\Pagination::render($total, $limit, $page); ?>
     </div>

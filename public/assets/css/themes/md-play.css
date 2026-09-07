@@ -1,0 +1,134 @@
+[data-ui-pack="md-play"] {
+    --accent-indigo: #01875f;
+    --accent-purple: #34a853;
+    --accent-glow-rgb: 1,135,95;
+    --panel-bg: #1e1f20;
+    --panel-border: #3c4043;
+    --text-primary: #e3e3e3;
+    --text-secondary: #c4c7c5;
+    --card-shadow: 0 4px 16px rgba(0,0,0,.3);
+    --bg-gradient-dark: #131314;
+    --pack-radius: 16px;
+    --pack-font: Roboto, Inter, system-ui, sans-serif;
+    --pack-sidebar-bg: #131314;
+    --pack-nav-active-bg: #003d29;
+    --pack-nav-active-fg: #6ddab0;
+    --pack-bar: #131314;
+}
+[data-ui-pack="md-play"][data-bs-theme="light"] {
+    --panel-bg: #fffbfe;
+    --panel-border: #c4c7c5;
+    --text-primary: #1a1c1e;
+    --text-secondary: #44474e;
+    --card-shadow: 0 4px 16px rgba(0,0,0,.06);
+    --bg-gradient-dark: #f7f2fa;
+    --pack-sidebar-bg: #e8f5e9;
+    --pack-bar: #fffbfe;
+    --accent-indigo: #01875f;
+    --accent-purple: #34a853;
+}
+[data-ui-pack="md-play"] body {
+    font-family: Roboto, Inter, system-ui, sans-serif;
+    background: #131314 !important;
+    color: var(--text-primary);
+}
+[data-ui-pack="md-play"][data-bs-theme="light"] body {
+    background: #f7f2fa !important;
+}
+[data-ui-pack="md-play"] #sidebar {
+    background: var(--pack-sidebar-bg);
+    border-right: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    
+}
+[data-ui-pack="md-play"] .sidebar-brand {
+    background: none;
+    -webkit-text-fill-color: #6ddab0;
+    color: #6ddab0;
+    filter: none;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+[data-ui-pack="md-play"] .nav-link-custom {
+    border-left: 0;
+    border-radius: 28px;
+    margin: 0.2rem 0.8rem;
+    
+}
+[data-ui-pack="md-play"] .nav-link-custom.active {
+    background: var(--pack-nav-active-bg) !important;
+    color: var(--pack-nav-active-fg) !important;
+    box-shadow: none;
+    border-left: 0;
+    transform: none;
+}
+[data-ui-pack="md-play"] .nav-link-custom.active i { color: var(--pack-nav-active-fg) !important; }
+[data-ui-pack="md-play"] .top-navbar {
+    background: var(--pack-bar);
+    border-bottom: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    
+}
+[data-ui-pack="md-play"] .glass-card,
+[data-ui-pack="md-play"] .login-card,
+[data-ui-pack="md-play"] .tfa-card,
+[data-ui-pack="md-play"] .setup-card {
+    background: var(--panel-bg);
+    border: none;
+    border-radius: var(--pack-radius);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+[data-ui-pack="md-play"] .btn-premium,
+[data-ui-pack="md-play"] .btn-login,
+[data-ui-pack="md-play"] .btn-tfa,
+[data-ui-pack="md-play"] .btn-setup,
+[data-ui-pack="md-play"] .btn-primary {
+    background: #01875f !important;
+    border: 0 !important;
+    border-radius: 20px !important;
+    color: #fff !important;
+    box-shadow: none;
+}
+[data-ui-pack="md-play"] .nav-tab-custom,
+[data-ui-pack="md-play"] .chrome-mode-switch button {
+    background: rgba(255,255,255,.06) !important;
+    border: 1px solid var(--panel-border) !important;
+    border-radius: 20px !important;
+    color: var(--text-secondary) !important;
+    -webkit-text-fill-color: var(--text-secondary) !important;
+    box-shadow: none !important;
+}
+[data-ui-pack="md-play"] .nav-tab-custom.active,
+[data-ui-pack="md-play"] .nav-tab-custom.active i,
+[data-ui-pack="md-play"] .chrome-mode-switch button.is-active {
+    background: #01875f !important;
+    border: 0 !important;
+    border-radius: 20px !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    box-shadow: none !important;
+}
+[data-ui-pack="md-play"] .form-control-custom,
+[data-ui-pack="md-play"] .form-select-custom,
+[data-ui-pack="md-play"] .form-control,
+[data-ui-pack="md-play"] .form-select {
+    border-radius: 12px !important;
+    background: #2d2f31 !important;
+    border: 1px solid #44474e !important;
+    color: var(--text-primary) !important;
+}
+[data-ui-pack="md-play"] .user-profile-badge {
+    background: #2d2f31;
+    border-radius: var(--pack-radius);
+}
+[data-ui-pack="md-play"] .theme-circle-btn {
+    border-radius: 16px;
+}
+[data-ui-pack="md-play"] body.login-pack,
+[data-ui-pack="md-play"] .login-wrap {
+    background: #131314 !important;
+}

@@ -6,6 +6,9 @@ namespace App\Controllers;
 use App\Helpers\Session;
 use App\Helpers\Database;
 use App\Helpers\DatabaseSchema;
+use App\Helpers\GuacamoleProxy;
+use App\Helpers\Backup;
+use App\Helpers\AppKey;
 use PDO;
 use Exception;
 
@@ -23,14 +26,62 @@ class SetupController {
         require dirname(__DIR__, 2) . "/app/Views/{$name}.php";
     }
 
+    private function failSetup(string $baseUrl, string $message, array $viewData = []): void {
+        Session::flash('error', $message);
+        if (!empty($viewData['showOverwritePrompt'])) {
+            Session::set('setup_show_overwrite', 1);
+        }
+        if (\App\Helpers\Http::wantsJson() && empty($viewData['showCodeManual'])) {
+            $payload = [
+                'status' => 'error',
+                'message' => $message,
+                'redirect' => null,
+            ];
+            if (!empty($viewData['showOverwritePrompt'])) {
+                $payload['reload'] = true;
+                $payload['redirect'] = rtrim($baseUrl, '/') . '/setup';
+            }
+            \App\Helpers\Http::json($payload, 422);
+        }
+        $this->view('setup', array_merge(['baseUrl' => $baseUrl], $viewData));
+    }
+
+    private function requestHost(): string {
+        $host = (string)($_SERVER['HTTP_HOST'] ?? 'localhost');
+        if (strpos($host, ':') !== false) {
+            $host = explode(':', $host, 2)[0];
+        }
+        return $host !== '' ? $host : 'localhost';
+    }
+
+    private function updateAppSuperuser(string $username): void {
+        $path = dirname(__DIR__, 2) . '/config/app.php';
+        if (!is_file($path) || !is_writable($path)) {
+            return;
+        }
+        $src = file_get_contents($path);
+        if ($src === false) {
+            return;
+        }
+        $repl = "'superuser' => '" . addcslashes($username, "'\\") . "'";
+        $new = preg_replace("/'superuser'\\s*=>\\s*'[^']*'/", $repl, $src, 1);
+        if (is_string($new) && $new !== $src) {
+            file_put_contents($path, $new);
+        }
+    }
+
     /**
      * Display the setup wizard page.
      */
     public function show() {
         $config = require dirname(__DIR__, 2) . '/config/app.php';
+        $showOverwrite = (bool)Session::get('setup_show_overwrite', false);
+        if ($showOverwrite) {
+            Session::remove('setup_show_overwrite');
+        }
         $this->view('setup', [
             'baseUrl' => $config['url'],
-            'showOverwritePrompt' => false
+            'showOverwritePrompt' => $showOverwrite
         ]);
     }
 
@@ -48,40 +99,71 @@ class SetupController {
         $dbUser = trim($_POST['db_user'] ?? 'root');
         $dbPass = $_POST['db_pass'] ?? '';
         $dbAction = $_POST['db_action'] ?? '';
-        $appDomain = trim($_POST['app_domain'] ?? 'rdconnect.com');
+        $appDomain = trim($_POST['app_domain'] ?? '');
+        if ($appDomain === '') {
+            $appDomain = $this->requestHost();
+        }
 
         $guacSkip = isset($_POST['guac_skip']) && $_POST['guac_skip'] === '1';
-        $guacApiUrl = trim($_POST['guac_api_url'] ?? 'http://192.168.2.111:8080/guacamole');
-        $guacApiUser = trim($_POST['guac_api_user'] ?? 'guacadmin');
-        $guacApiPass = $_POST['guac_api_pass'] ?? 'guacadmin';
+        $guacApiUrl = trim($_POST['guac_api_url'] ?? '');
+        $guacApiUser = trim($_POST['guac_api_user'] ?? '');
+        $guacApiPass = $_POST['guac_api_pass'] ?? '';
+        if ($guacApiUrl === '') {
+            $guacApiUrl = 'http://127.0.0.1:8080/guacamole';
+        }
 
         $adminEmail = trim($_POST['admin_email'] ?? '');
         $adminPass = $_POST['admin_pass'] ?? '';
         $adminPassConfirm = $_POST['admin_pass_confirm'] ?? '';
 
+        $hasBackup = isset($_POST['restore_backup']) && $_POST['restore_backup'] === '1';
+        $backup = null;
+        $backupKey = '';
+        $backupSections = [];
+        if ($hasBackup) {
+            $backupFile = $_FILES['backup_file'] ?? [];
+            if (($backupFile['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                $this->failSetup($baseUrl, 'Please upload a backup file to restore.');
+                return;
+            }
+            try {
+                $backupKey = AppKey::parseInput((string)($_POST['backup_app_key'] ?? ''));
+                $backup = Backup::parseFile((string)$backupFile['tmp_name']);
+                Backup::verifyKey($backup, $backupKey);
+                $backupSections = Backup::normalizeSections($_POST['backup_sections'] ?? []);
+                if (!$backupSections) {
+                    throw new Exception('Select at least one backup section to restore.');
+                }
+            } catch (Exception $e) {
+                $this->failSetup($baseUrl, $e->getMessage());
+                return;
+            }
+        }
+        $restoreUsers = $hasBackup && in_array('users', $backupSections, true);
+        $restoreGuac = $hasBackup && in_array('guacamole', $backupSections, true);
+        $restoreSecurity = $hasBackup && in_array('security', $backupSections, true);
+
         // 1. Basic validation
-        if (empty($adminEmail) || empty($adminPass) || empty($adminPassConfirm)) {
-            Session::flash('error', 'All administrator fields are required.');
-            $this->view('setup', ['baseUrl' => $baseUrl]);
+        if (!$restoreUsers) {
+            if (empty($adminEmail) || empty($adminPass) || empty($adminPassConfirm)) {
+                $this->failSetup($baseUrl, 'All administrator fields are required.');
+                return;
+            }
+        }
+        if ($adminEmail !== '' && !filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
+            $this->failSetup($baseUrl, 'Please provide a valid administrator email address.');
             return;
         }
-
-        if (!filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
-            Session::flash('error', 'Please provide a valid administrator email address.');
-            $this->view('setup', ['baseUrl' => $baseUrl]);
-            return;
-        }
-
-        if ($adminPass !== $adminPassConfirm) {
-            Session::flash('error', 'Administrator passwords do not match.');
-            $this->view('setup', ['baseUrl' => $baseUrl]);
-            return;
-        }
-
-        if (strlen($adminPass) < 6) {
-            Session::flash('error', 'Administrator password must be at least 6 characters long.');
-            $this->view('setup', ['baseUrl' => $baseUrl]);
-            return;
+        if ($adminPass !== '' || $adminPassConfirm !== '') {
+            if ($adminPass !== $adminPassConfirm) {
+                $this->failSetup($baseUrl, 'Administrator passwords do not match.');
+                return;
+            }
+            $passwordError = \App\Helpers\Security::validatePassword($adminPass);
+            if ($passwordError !== null) {
+                $this->failSetup($baseUrl, $passwordError);
+                return;
+            }
         }
 
         $pdo = null;
@@ -120,9 +202,7 @@ class SetupController {
 
             // 3. Handle Table Existence & Overwrite Warning
             if ($hasTables && !in_array($dbAction, ['use_existing', 'overwrite', 'merge'])) {
-                Session::flash('error', 'The target database already contains tables. Please select how you want to proceed.');
-                $this->view('setup', [
-                    'baseUrl' => $baseUrl,
+                $this->failSetup($baseUrl, 'The target database already contains tables. Please select how you want to proceed.', [
                     'showOverwritePrompt' => true
                 ]);
                 return;
@@ -168,6 +248,17 @@ class SetupController {
             $usePublicSubfolder = isset($_POST['use_public_subfolder']) ? (int)$_POST['use_public_subfolder'] : 1;
 
             // Build Database Configuration Code
+            $canonicalHost = '';
+            $allowedHosts = [];
+            $appDomainHost = strtolower($appDomain);
+            if (strpos($appDomainHost, ':') !== false) {
+                $appDomainHost = explode(':', $appDomainHost, 2)[0];
+            }
+            if ($appDomainHost !== '' && preg_match('/^[A-Za-z0-9.-]+$/', $appDomainHost) && !filter_var($appDomainHost, FILTER_VALIDATE_IP)) {
+                $canonicalHost = $appDomainHost;
+                $allowedHosts[] = $appDomainHost;
+            }
+
             $dbConfigData = [
                 'host' => $dbHost,
                 'port' => $dbPort,
@@ -175,6 +266,9 @@ class SetupController {
                 'username' => $dbUser,
                 'password' => $dbPass,
                 'use_public_subfolder' => $usePublicSubfolder,
+                'canonical_host' => $canonicalHost,
+                'allowed_hosts' => $allowedHosts,
+                'trusted_proxies' => [],
                 'charset' => 'utf8mb4',
                 'options' => [
                     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
@@ -208,9 +302,7 @@ class SetupController {
             $generatedRdconnect .= "            'enable-full-window-drag' => 'true',\n";
             $generatedRdconnect .= "            'enable-desktop-composition' => 'true',\n";
             $generatedRdconnect .= "            'enable-menu-animations' => 'true',\n";
-            $generatedRdconnect .= "            'enable-drive' => 'true',\n";
-            $generatedRdconnect .= "            'drive-path' => '/tmp',\n";
-            $generatedRdconnect .= "            'create-drive-path' => 'true',\n";
+            $generatedRdconnect .= "            'enable-drive' => 'false',\n";
             $generatedRdconnect .= "        ],\n";
             $generatedRdconnect .= "        'vnc' => [\n";
             $generatedRdconnect .= "            'port' => 5900,\n";
@@ -222,61 +314,12 @@ class SetupController {
             $generatedRdconnect .= "];\n";
 
             // Build .htaccess Content
-            $parsed = parse_url($guacApiUrl);
-            $scheme = isset($parsed['scheme']) ? strtolower($parsed['scheme']) : 'http';
-            $host = $parsed['host'] ?? '127.0.0.1';
-            $port = isset($parsed['port']) ? ':' . $parsed['port'] : '';
-            $path = isset($parsed['path']) ? '/' . trim($parsed['path'], '/') : '/guacamole';
-            $wsScheme = ($scheme === 'https') ? 'wss' : 'ws';
-            $httpScheme = ($scheme === 'https') ? 'https' : 'http';
-
-            $generatedHtaccess = "# URL rewrite rules to point all requests to the public front controller.\n\n";
-            $generatedHtaccess .= "<IfModule mod_headers.c>\n";
-            $generatedHtaccess .= "    # Strip Cookie header for rdservice proxy requests to allow multiple simultaneous connections\n";
-            $generatedHtaccess .= "    SetEnvIf Request_URI \"rdservice\" IS_RDSERVICE\n";
-            $generatedHtaccess .= "    RequestHeader unset Cookie env=IS_RDSERVICE\n";
-            $generatedHtaccess .= "</IfModule>\n\n";
-            $generatedHtaccess .= "<IfModule mod_rewrite.c>\n";
-            $generatedHtaccess .= "    RewriteEngine On\n\n";
-            $generatedHtaccess .= "    # Proxy WebSocket connections (requires mod_proxy_wstunnel)\n";
-            $generatedHtaccess .= "    RewriteCond %{HTTP:Upgrade} =websocket [NC]\n";
-            $generatedHtaccess .= "    RewriteRule ^rdservice$ {$wsScheme}://{$host}{$port}{$path}/ [P,L]\n";
-            $generatedHtaccess .= "    RewriteCond %{HTTP:Upgrade} =websocket [NC]\n";
-            $generatedHtaccess .= "    RewriteRule ^rdservice/(.*)$ {$wsScheme}://{$host}{$port}{$path}/\$1 [P,L]\n\n";
-            $generatedHtaccess .= "    # Proxy HTTP connections (fallback)\n";
-            $generatedHtaccess .= "    RewriteRule ^rdservice$ {$httpScheme}://{$host}{$port}{$path}/ [P,L]\n";
-            $generatedHtaccess .= "    RewriteRule ^rdservice/(.*)$ {$httpScheme}://{$host}{$port}{$path}/\$1 [P,L]\n\n";
-            $generatedHtaccess .= "    # Direct empty root path to the front controller\n";
-            $generatedHtaccess .= "    RewriteRule ^$ public/index.php [L]\n\n";
-            $generatedHtaccess .= "    # Exclude existing files and folders (e.g. assets) from rewriting\n";
-            $generatedHtaccess .= "    RewriteCond %{REQUEST_FILENAME} !-f\n";
-            $generatedHtaccess .= "    RewriteCond %{REQUEST_FILENAME} !-d\n\n";
-            $generatedHtaccess .= "    # Rewrite other requests to public/index.php?route=path\n";
-            $generatedHtaccess .= "    RewriteRule ^(.*)$ public/index.php?route=\$1 [L,QSA]\n";
-            $generatedHtaccess .= "</IfModule>\n";
-
-            $generatedPublicHtaccess = "# URL rewrite rules for accessing pages via the public directory.\n\n";
-            $generatedPublicHtaccess .= "<IfModule mod_headers.c>\n";
-            $generatedPublicHtaccess .= "    # Strip Cookie header for rdservice proxy requests to allow multiple simultaneous connections\n";
-            $generatedPublicHtaccess .= "    SetEnvIf Request_URI \"rdservice\" IS_RDSERVICE\n";
-            $generatedPublicHtaccess .= "    RequestHeader unset Cookie env=IS_RDSERVICE\n";
-            $generatedPublicHtaccess .= "</IfModule>\n\n";
-            $generatedPublicHtaccess .= "<IfModule mod_rewrite.c>\n";
-            $generatedPublicHtaccess .= "    RewriteEngine On\n\n";
-            $generatedPublicHtaccess .= "    # Proxy WebSocket connections (requires mod_proxy_wstunnel)\n";
-            $generatedPublicHtaccess .= "    RewriteCond %{HTTP:Upgrade} =websocket [NC]\n";
-            $generatedPublicHtaccess .= "    RewriteRule ^rdservice$ {$wsScheme}://{$host}{$port}{$path}/ [P,L]\n";
-            $generatedPublicHtaccess .= "    RewriteCond %{HTTP:Upgrade} =websocket [NC]\n";
-            $generatedPublicHtaccess .= "    RewriteRule ^rdservice/(.*)$ {$wsScheme}://{$host}{$port}{$path}/\$1 [P,L]\n\n";
-            $generatedPublicHtaccess .= "    # Proxy HTTP connections (fallback)\n";
-            $generatedPublicHtaccess .= "    RewriteRule ^rdservice$ {$httpScheme}://{$host}{$port}{$path}/ [P,L]\n";
-            $generatedPublicHtaccess .= "    RewriteRule ^rdservice/(.*)$ {$httpScheme}://{$host}{$port}{$path}/\$1 [P,L]\n\n";
-            $generatedPublicHtaccess .= "    # Exclude existing files and folders\n";
-            $generatedPublicHtaccess .= "    RewriteCond %{REQUEST_FILENAME} !-f\n";
-            $generatedPublicHtaccess .= "    RewriteCond %{REQUEST_FILENAME} !-d\n\n";
-            $generatedPublicHtaccess .= "    # Forward everything else to index.php\n";
-            $generatedPublicHtaccess .= "    RewriteRule ^(.*)$ index.php?route=\$1 [L,QSA]\n";
-            $generatedPublicHtaccess .= "</IfModule>\n";
+            if (!$guacSkip && GuacamoleProxy::parseApiBaseUrl($guacApiUrl) === null) {
+                throw new Exception('Guacamole API URL is invalid.');
+            }
+            $renderedHtaccess = GuacamoleProxy::renderHtaccess($guacApiUrl);
+            $generatedHtaccess = $renderedHtaccess['root'] ?? '';
+            $generatedPublicHtaccess = $renderedHtaccess['public'] ?? '';
 
             // 6. Check directory writability
             $configDir = dirname(__DIR__, 2) . '/config';
@@ -291,9 +334,7 @@ class SetupController {
             $htaccessWritable = (is_writable($htaccessPath) || !file_exists($htaccessPath) || is_writable(dirname($htaccessPath))) && $publicHtaccessWritable;
 
             if (!$configWritable || !$htaccessWritable) {
-                Session::flash('error', 'The config directory or root/public .htaccess is not writable. Please perform the manual steps below.');
-                $this->view('setup', [
-                    'baseUrl' => $baseUrl,
+                $this->failSetup($baseUrl, 'The config directory or root/public .htaccess is not writable. Please perform the manual steps below.', [
                     'showOverwritePrompt' => ($dbAction !== ''),
                     'showCodeManual' => true,
                     'generatedDatabase' => $generatedDatabase,
@@ -349,23 +390,31 @@ class SetupController {
                 DatabaseSchema::addForeignKeys($pdo);
             }
 
+            if ($hasBackup && $backup) {
+                $importSections = $backupSections;
+                Backup::import($backup, $importSections, $pdo, $backupKey, [
+                    'api_base_url' => (!$guacSkip && trim((string)($_POST['guac_api_url'] ?? '')) !== '') ? $guacApiUrl : '',
+                    'api_username' => $guacApiUser,
+                    'api_password' => $guacApiPass,
+                ]);
+                if ($restoreUsers) {
+                    $userCount = (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
+                    if ($userCount === 0) {
+                        throw new Exception('The backup did not contain user accounts. Provide superadmin credentials or include users in the backup.');
+                    }
+                }
+            }
+
             // 8. Seed/Upsert Superadmin User safely
             $adminUsername = $_POST['admin_username'] ?? 'admin';
             $adminUsername = preg_replace('/[^a-zA-Z0-9_-]/', '', $adminUsername);
             if (empty($adminUsername)) {
                 $adminUsername = 'admin';
             }
-
-            // Check if superadmin already exists by username or UID to prevent violating foreign key constraints on logs/etc
-            $checkStmt = $pdo->prepare("SELECT uid FROM users WHERE username = :username");
-            $checkStmt->execute(['username' => $adminUsername]);
-            $existingUid = $checkStmt->fetchColumn();
-
-            if (!$existingUid) {
-                $checkStmt2 = $pdo->prepare("SELECT uid FROM users WHERE uid = 'adminusr'");
-                $checkStmt2->execute();
-                if ($checkStmt2->fetch()) {
-                    $existingUid = 'adminusr';
+            if ($restoreUsers) {
+                $fromBackup = Backup::firstAdminUsername($backup);
+                if ($fromBackup !== '') {
+                    $adminUsername = $fromBackup;
                 }
             }
 
@@ -381,99 +430,119 @@ class SetupController {
                 'priv_export_logs' => 1
             ];
             $adminPermissionsJson = json_encode($perms);
-            $adminHash = password_hash($adminPass, PASSWORD_DEFAULT);
 
-            if ($existingUid) {
-                // Update existing user to be the superadmin
-                $stmt = $pdo->prepare("
-                    UPDATE users 
-                    SET username = :username, 
-                        email = :email, 
-                        password_hash = :password_hash, 
-                        role = 'admin', 
-                        status = 'active', 
-                        permissions = :permissions, 
-                        max_simultaneous_connections = 100, 
-                        allow_file_transfer = 1 
-                    WHERE uid = :uid
-                ");
-                $stmt->execute([
-                    'username' => $adminUsername,
-                    'email' => $adminEmail,
-                    'password_hash' => $adminHash,
-                    'permissions' => $adminPermissionsJson,
-                    'uid' => $existingUid
-                ]);
-            } else {
-                // Insert a brand new superadmin user
-                $adminUid = 'adminusr';
-                $adminSecureId = bin2hex(random_bytes(16));
-                $stmt = $pdo->prepare("
-                    INSERT INTO users (uid, secure_id, username, email, password_hash, role, status, 
-                        permissions, max_simultaneous_connections, allow_file_transfer) 
-                    VALUES (:uid, :secure_id, :username, :email, :password_hash, 'admin', 'active', 
-                        :permissions, 100, 1)
-                ");
-                $stmt->execute([
-                    'uid' => $adminUid,
-                    'secure_id' => $adminSecureId,
-                    'username' => $adminUsername,
-                    'email' => $adminEmail,
-                    'password_hash' => $adminHash,
-                    'permissions' => $adminPermissionsJson
-                ]);
+            if (!$restoreUsers || $adminPass !== '') {
+                $checkStmt = $pdo->prepare("SELECT uid FROM users WHERE username = :username");
+                $checkStmt->execute(['username' => $adminUsername]);
+                $existingUid = $checkStmt->fetchColumn();
+
+                if (!$existingUid) {
+                    $checkStmt2 = $pdo->prepare("SELECT uid FROM users WHERE uid = 'adminusr'");
+                    $checkStmt2->execute();
+                    if ($checkStmt2->fetch()) {
+                        $existingUid = 'adminusr';
+                    }
+                }
+
+                if ($adminPass === '') {
+                    throw new Exception('Administrator password is required.');
+                }
+                $adminHash = password_hash($adminPass, PASSWORD_DEFAULT);
+
+                if ($existingUid) {
+                    $stmt = $pdo->prepare("
+                        UPDATE users
+                        SET username = :username,
+                            email = :email,
+                            password_hash = :password_hash,
+                            role = 'admin',
+                            status = 'active',
+                            permissions = :permissions,
+                            max_simultaneous_connections = 100,
+                            allow_file_transfer = 1
+                        WHERE uid = :uid
+                    ");
+                    $stmt->execute([
+                        'username' => $adminUsername,
+                        'email' => $adminEmail !== '' ? $adminEmail : 'admin@localhost',
+                        'password_hash' => $adminHash,
+                        'permissions' => $adminPermissionsJson,
+                        'uid' => $existingUid
+                    ]);
+                } else {
+                    $adminUid = 'adminusr';
+                    $adminSecureId = bin2hex(random_bytes(16));
+                    $stmt = $pdo->prepare("
+                        INSERT INTO users (uid, secure_id, username, email, password_hash, role, status,
+                            permissions, max_simultaneous_connections, allow_file_transfer)
+                        VALUES (:uid, :secure_id, :username, :email, :password_hash, 'admin', 'active',
+                            :permissions, 100, 1)
+                    ");
+                    $stmt->execute([
+                        'uid' => $adminUid,
+                        'secure_id' => $adminSecureId,
+                        'username' => $adminUsername,
+                        'email' => $adminEmail !== '' ? $adminEmail : 'admin@localhost',
+                        'password_hash' => $adminHash,
+                        'permissions' => $adminPermissionsJson
+                    ]);
+                }
             }
 
-            // Seed global 2FA setting
-            $pdo->exec("DELETE FROM settings WHERE `key` = 'twofactor_global'");
-            $pdo->exec("INSERT INTO settings (`key`, `value`) VALUES ('twofactor_global', '0')");
+            if (!$restoreUsers && !$restoreSecurity) {
+                $pdo->exec("DELETE FROM settings WHERE `key` = 'twofactor_global'");
+                $pdo->exec("INSERT INTO settings (`key`, `value`) VALUES ('twofactor_global', '0')");
+            }
 
-            // Seed app domain setting
             $pdo->exec("DELETE FROM settings WHERE `key` = 'app_domain'");
             $stmt = $pdo->prepare("INSERT INTO settings (`key`, `value`) VALUES ('app_domain', :value)");
             $stmt->execute(['value' => $appDomain]);
 
-            // Seed default brute force settings
-            $bruteforceDefaults = [
-                'bruteforce_enabled' => '1',
-                'bruteforce_max_attempts' => '5',
-                'bruteforce_lockout_duration' => '15',
-                'bruteforce_max_lockouts' => '3',
-                'bypass_2fa_whitelisted_ip' => '1'
-            ];
-            foreach ($bruteforceDefaults as $key => $val) {
-                $pdo->exec("DELETE FROM settings WHERE `key` = '{$key}'");
-                $stmt = $pdo->prepare("INSERT INTO settings (`key`, `value`) VALUES (:key, :value)");
-                $stmt->execute(['key' => $key, 'value' => $val]);
+            if (!$restoreSecurity) {
+                $bruteforceDefaults = [
+                    'bruteforce_enabled' => '1',
+                    'bruteforce_max_attempts' => '5',
+                    'bruteforce_lockout_duration' => '15',
+                    'bruteforce_max_lockouts' => '3',
+                    'bypass_2fa_whitelisted_ip' => '0'
+                ];
+                foreach ($bruteforceDefaults as $key => $val) {
+                    $pdo->exec("DELETE FROM settings WHERE `key` = '{$key}'");
+                    $stmt = $pdo->prepare("INSERT INTO settings (`key`, `value`) VALUES (:key, :value)");
+                    $stmt->execute(['key' => $key, 'value' => $val]);
+                }
             }
 
             // 9. Write the files
             if (file_put_contents($databasePath, $generatedDatabase) === false) {
                 throw new Exception("Failed to write config/database.php");
             }
-            if (file_put_contents($rdconnectPath, $generatedRdconnect) === false) {
-                throw new Exception("Failed to write config/rdconnect.php");
-            }
-            
-            // Generate app.php from template _app.php
-            $appTemplatePath = $configDir . '/_app.php';
-            if (file_exists($appTemplatePath)) {
-                $appTemplate = file_get_contents($appTemplatePath);
-                $generatedApp = str_replace('{{SUPERUSER}}', addcslashes($adminUsername, "'\\"), $appTemplate);
-                if (file_put_contents($appPath, $generatedApp) === false) {
-                    throw new Exception("Failed to write config/app.php");
+            @chmod($databasePath, 0640);
+            if (!$restoreGuac) {
+                if (file_put_contents($rdconnectPath, $generatedRdconnect) === false) {
+                    throw new Exception("Failed to write config/rdconnect.php");
                 }
+                @chmod($rdconnectPath, 0640);
             }
 
-            if (file_put_contents($htaccessPath, $generatedHtaccess) === false) {
-                throw new Exception("Failed to write root .htaccess");
+            $this->updateAppSuperuser($adminUsername);
+
+            $htaccessUrl = $guacApiUrl;
+            if ($restoreGuac && is_file($rdconnectPath)) {
+                $writtenGuac = require $rdconnectPath;
+                if (!empty($writtenGuac['api_base_url'])) {
+                    $htaccessUrl = $writtenGuac['api_base_url'];
+                }
             }
-            if (file_put_contents($publicHtaccessPath, $generatedPublicHtaccess) === false) {
-                throw new Exception("Failed to write public/.htaccess");
+            if (!GuacamoleProxy::writeHtaccess($htaccessUrl)) {
+                throw new Exception("Failed to write root or public .htaccess");
             }
 
             // 10. Success! Render setup complete view
             Session::flash('success', 'Setup completed successfully! Please login with your superadmin credentials.');
+            if (\App\Helpers\Http::wantsJson()) {
+                \App\Helpers\Http::redirect(rtrim($baseUrl, '/') . '/login');
+            }
             $this->view('setup', [
                 'baseUrl' => $baseUrl,
                 'setupCompleted' => true
@@ -481,9 +550,7 @@ class SetupController {
             return;
 
         } catch (Exception $e) {
-            Session::flash('error', $e->getMessage());
-            $this->view('setup', [
-                'baseUrl' => $baseUrl,
+            $this->failSetup($baseUrl, $e->getMessage(), [
                 'showOverwritePrompt' => (isset($hasTables) && $hasTables)
             ]);
             return;

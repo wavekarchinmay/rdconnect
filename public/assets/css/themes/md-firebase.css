@@ -1,0 +1,134 @@
+[data-ui-pack="md-firebase"] {
+    --accent-indigo: #ffca28;
+    --accent-purple: #ffa000;
+    --accent-glow-rgb: 255,202,40;
+    --panel-bg: #2c2c2c;
+    --panel-border: #3e3e3e;
+    --text-primary: #eceff1;
+    --text-secondary: #9e9e9e;
+    --card-shadow: 0 8px 16px rgba(0,0,0,.4);
+    --bg-gradient-dark: #121212;
+    --pack-radius: 8px;
+    --pack-font: Roboto, Inter, system-ui, sans-serif;
+    --pack-sidebar-bg: #1e1e1e;
+    --pack-nav-active-bg: rgba(255,202,40,.16);
+    --pack-nav-active-fg: #ffca28;
+    --pack-bar: #1e1e1e;
+}
+[data-ui-pack="md-firebase"][data-bs-theme="light"] {
+    --panel-bg: #fff;
+    --panel-border: #eceff1;
+    --text-primary: #212121;
+    --text-secondary: #616161;
+    --card-shadow: 0 2px 8px rgba(0,0,0,.08);
+    --bg-gradient-dark: #fafafa;
+    --pack-sidebar-bg: #fff3e0;
+    --pack-bar: #ffca28;
+    --accent-indigo: #f57c00;
+    --accent-purple: #ffca28;
+}
+[data-ui-pack="md-firebase"] body {
+    font-family: Roboto, Inter, system-ui, sans-serif;
+    background: #121212 !important;
+    color: var(--text-primary);
+}
+[data-ui-pack="md-firebase"][data-bs-theme="light"] body {
+    background: #fafafa !important;
+}
+[data-ui-pack="md-firebase"] #sidebar {
+    background: var(--pack-sidebar-bg);
+    border-right: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    
+}
+[data-ui-pack="md-firebase"] .sidebar-brand {
+    background: none;
+    -webkit-text-fill-color: #ffca28;
+    color: #ffca28;
+    filter: none;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+[data-ui-pack="md-firebase"] .nav-link-custom {
+    border-left: 0;
+    border-radius: 8px;
+    margin: 0.2rem 0.6rem;
+    
+}
+[data-ui-pack="md-firebase"] .nav-link-custom.active {
+    background: var(--pack-nav-active-bg) !important;
+    color: var(--pack-nav-active-fg) !important;
+    box-shadow: none;
+    border-left: 0;
+    transform: none;
+}
+[data-ui-pack="md-firebase"] .nav-link-custom.active i { color: var(--pack-nav-active-fg) !important; }
+[data-ui-pack="md-firebase"] .top-navbar {
+    background: var(--pack-bar);
+    border-bottom: 1px solid #3e3e3e;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    
+}
+[data-ui-pack="md-firebase"] .glass-card,
+[data-ui-pack="md-firebase"] .login-card,
+[data-ui-pack="md-firebase"] .tfa-card,
+[data-ui-pack="md-firebase"] .setup-card {
+    background: var(--panel-bg);
+    border: 1px solid #3e3e3e;
+    border-radius: var(--pack-radius);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+[data-ui-pack="md-firebase"] .btn-premium,
+[data-ui-pack="md-firebase"] .btn-login,
+[data-ui-pack="md-firebase"] .btn-tfa,
+[data-ui-pack="md-firebase"] .btn-setup,
+[data-ui-pack="md-firebase"] .btn-primary {
+    background: #ffca28 !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    color: #212121 !important;
+    box-shadow: 0 2px 6px rgba(255,202,40,.3);
+}
+[data-ui-pack="md-firebase"] .nav-tab-custom,
+[data-ui-pack="md-firebase"] .chrome-mode-switch button {
+    background: rgba(255,255,255,.06) !important;
+    border: 1px solid var(--panel-border) !important;
+    border-radius: 4px !important;
+    color: var(--text-secondary) !important;
+    -webkit-text-fill-color: var(--text-secondary) !important;
+    box-shadow: none !important;
+}
+[data-ui-pack="md-firebase"] .nav-tab-custom.active,
+[data-ui-pack="md-firebase"] .nav-tab-custom.active i,
+[data-ui-pack="md-firebase"] .chrome-mode-switch button.is-active {
+    background: #ffca28 !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    color: #212121 !important;
+    -webkit-text-fill-color: #212121 !important;
+    box-shadow: 0 2px 6px rgba(255,202,40,.3);
+}
+[data-ui-pack="md-firebase"] .form-control-custom,
+[data-ui-pack="md-firebase"] .form-select-custom,
+[data-ui-pack="md-firebase"] .form-control,
+[data-ui-pack="md-firebase"] .form-select {
+    border-radius: 4px !important;
+    background: #1e1e1e !important;
+    border: 1px solid #3e3e3e !important;
+    color: var(--text-primary) !important;
+}
+[data-ui-pack="md-firebase"] .user-profile-badge {
+    background: #2c2c2c;
+    border-radius: var(--pack-radius);
+}
+[data-ui-pack="md-firebase"] .theme-circle-btn {
+    border-radius: 4px;
+}
+[data-ui-pack="md-firebase"] body.login-pack,
+[data-ui-pack="md-firebase"] .login-wrap {
+    background: #121212 !important;
+}

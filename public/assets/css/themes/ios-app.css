@@ -1,0 +1,134 @@
+[data-ui-pack="ios-app"] {
+    --accent-indigo: #0a84ff;
+    --accent-purple: #30d158;
+    --accent-glow-rgb: 10,132,255;
+    --panel-bg: #1c1c1e;
+    --panel-border: rgba(255,255,255,.1);
+    --text-primary: #fff;
+    --text-secondary: #8e8e93;
+    --card-shadow: 0 8px 24px rgba(0,0,0,.35);
+    --bg-gradient-dark: #000;
+    --pack-radius: 14px;
+    --pack-font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif;
+    --pack-sidebar-bg: #000;
+    --pack-nav-active-bg: #1c1c1e;
+    --pack-nav-active-fg: #0a84ff;
+    --pack-bar: rgba(22,22,24,.9);
+}
+[data-ui-pack="ios-app"][data-bs-theme="light"] {
+    --panel-bg: #fff;
+    --panel-border: rgba(60,60,67,.12);
+    --text-primary: #000;
+    --text-secondary: #6c6c70;
+    --card-shadow: 0 8px 24px rgba(0,0,0,.06);
+    --bg-gradient-dark: #f2f2f7;
+    --pack-sidebar-bg: #fff;
+    --pack-bar: rgba(255,255,255,.9);
+    --accent-indigo: #007aff;
+    --accent-purple: #34c759;
+}
+[data-ui-pack="ios-app"] body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif;
+    background: #000 !important;
+    color: var(--text-primary);
+}
+[data-ui-pack="ios-app"][data-bs-theme="light"] body {
+    background: #f2f2f7 !important;
+}
+[data-ui-pack="ios-app"] #sidebar {
+    background: var(--pack-sidebar-bg);
+    border-right: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    
+}
+[data-ui-pack="ios-app"] .sidebar-brand {
+    background: none;
+    -webkit-text-fill-color: #fff;
+    color: #fff;
+    filter: none;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+[data-ui-pack="ios-app"] .nav-link-custom {
+    border-left: 0;
+    border-radius: 12px;
+    margin: 0.15rem 0.6rem;
+    
+}
+[data-ui-pack="ios-app"] .nav-link-custom.active {
+    background: var(--pack-nav-active-bg) !important;
+    color: var(--pack-nav-active-fg) !important;
+    box-shadow: none;
+    border-left: 0;
+    transform: none;
+}
+[data-ui-pack="ios-app"] .nav-link-custom.active i { color: var(--pack-nav-active-fg) !important; }
+[data-ui-pack="ios-app"] .top-navbar {
+    background: var(--pack-bar);
+    border-bottom: none;
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    
+}
+[data-ui-pack="ios-app"] .glass-card,
+[data-ui-pack="ios-app"] .login-card,
+[data-ui-pack="ios-app"] .tfa-card,
+[data-ui-pack="ios-app"] .setup-card {
+    background: var(--panel-bg);
+    border: none;
+    border-radius: var(--pack-radius);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+[data-ui-pack="ios-app"] .btn-premium,
+[data-ui-pack="ios-app"] .btn-login,
+[data-ui-pack="ios-app"] .btn-tfa,
+[data-ui-pack="ios-app"] .btn-setup,
+[data-ui-pack="ios-app"] .btn-primary {
+    background: #0a84ff !important;
+    border: 0 !important;
+    border-radius: 14px !important;
+    color: #fff !important;
+    box-shadow: none;
+}
+[data-ui-pack="ios-app"] .nav-tab-custom,
+[data-ui-pack="ios-app"] .chrome-mode-switch button {
+    background: rgba(255,255,255,.06) !important;
+    border: 1px solid var(--panel-border) !important;
+    border-radius: 14px !important;
+    color: var(--text-secondary) !important;
+    -webkit-text-fill-color: var(--text-secondary) !important;
+    box-shadow: none !important;
+}
+[data-ui-pack="ios-app"] .nav-tab-custom.active,
+[data-ui-pack="ios-app"] .nav-tab-custom.active i,
+[data-ui-pack="ios-app"] .chrome-mode-switch button.is-active {
+    background: #0a84ff !important;
+    border: 0 !important;
+    border-radius: 14px !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    box-shadow: none !important;
+}
+[data-ui-pack="ios-app"] .form-control-custom,
+[data-ui-pack="ios-app"] .form-select-custom,
+[data-ui-pack="ios-app"] .form-control,
+[data-ui-pack="ios-app"] .form-select {
+    border-radius: 12px !important;
+    background: #2c2c2e !important;
+    border: 0 !important;
+    color: var(--text-primary) !important;
+}
+[data-ui-pack="ios-app"] .user-profile-badge {
+    background: #1c1c1e;
+    border-radius: var(--pack-radius);
+}
+[data-ui-pack="ios-app"] .theme-circle-btn {
+    border-radius: 14px;
+}
+[data-ui-pack="ios-app"] body.login-pack,
+[data-ui-pack="ios-app"] .login-wrap {
+    background: #000 !important;
+}

@@ -10,16 +10,18 @@ class Session {
             
             // Isolate CLI sessions to prevent permission conflicts with web server (Apache)
             if (PHP_SAPI === 'cli') {
-                session_id('cli-' . md5(uniqid('', true)));
+                session_id('cli-' . bin2hex(random_bytes(16)));
                 $cliSessionDir = dirname(__DIR__, 2) . '/storage/sessions_cli';
                 if (!is_dir($cliSessionDir)) {
-                    @mkdir($cliSessionDir, 0777, true);
+                    @mkdir($cliSessionDir, 0700, true);
                 }
                 if (is_dir($cliSessionDir) && is_writable($cliSessionDir)) {
                     session_save_path($cliSessionDir);
                 }
             } else {
-                // Set secure session cookie parameters for web requests
+                @ini_set('session.use_strict_mode', '1');
+                @ini_set('session.use_only_cookies', '1');
+                @ini_set('session.cookie_httponly', '1');
                 self::session_secure_cookie_params($config);
             }
             
@@ -27,13 +29,31 @@ class Session {
         }
     }
 
+    public static function setPersistentCookie(string $name, string $value, int $ttlSeconds): void {
+        $config = require dirname(__DIR__, 2) . '/config/app.php';
+        $secure = !empty($config['https_required']) || Security::isHttps();
+        $options = [
+            'expires' => time() + $ttlSeconds,
+            'path' => '/',
+            'domain' => '',
+            'secure' => $secure,
+            'httponly' => true,
+            'samesite' => 'Strict',
+        ];
+        if (PHP_VERSION_ID >= 70300) {
+            setcookie($name, $value, $options);
+            return;
+        }
+        setcookie($name, $value, $options['expires'], '/; samesite=Strict', '', $secure, true);
+    }
+
     private static function session_secure_cookie_params(array $config) {
         $lifetime = $config['session_lifetime'] ?? 7200;
         $path = '/';
         $domain = '';
-        $secure = $config['https_required'] ?? false;
+        $secure = !empty($config['https_required']) || Security::isHttps();
         $httponly = true;
-        $samesite = 'Lax'; // Lax offers good protection while allowing standard navigation
+        $samesite = 'Strict';
 
         if (PHP_VERSION_ID >= 70300) {
             session_set_cookie_params([
@@ -115,9 +135,13 @@ class Session {
     }
 
     /**
-     * Resolve the client IP address, checking standard proxy headers.
+     * Resolve the client IP. Forwarded headers are trusted only from configured proxies.
      */
     public static function getClientIp(): string {
+        $remote = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        if (!Security::isTrustedProxy($remote)) {
+            return $remote;
+        }
         if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
             $ips = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
             $ip = trim($ips[0]);
@@ -128,9 +152,6 @@ class Session {
         if (!empty($_SERVER['HTTP_X_REAL_IP']) && filter_var($_SERVER['HTTP_X_REAL_IP'], FILTER_VALIDATE_IP)) {
             return $_SERVER['HTTP_X_REAL_IP'];
         }
-        if (!empty($_SERVER['HTTP_CLIENT_IP']) && filter_var($_SERVER['HTTP_CLIENT_IP'], FILTER_VALIDATE_IP)) {
-            return $_SERVER['HTTP_CLIENT_IP'];
-        }
-        return $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        return $remote;
     }
 }

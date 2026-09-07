@@ -26,6 +26,7 @@ class DatabaseSchema {
                   `remember_token` VARCHAR(255) NULL,
                   `max_simultaneous_connections` INT DEFAULT 1,
                   `allow_file_transfer` TINYINT(1) DEFAULT 1,
+                  `must_change_password` TINYINT(1) NOT NULL DEFAULT 0,
                   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
@@ -196,6 +197,7 @@ class DatabaseSchema {
                 'remember_token' => 'VARCHAR(255) NULL',
                 'max_simultaneous_connections' => 'INT DEFAULT 1',
                 'allow_file_transfer' => 'TINYINT(1) DEFAULT 1',
+                'must_change_password' => 'TINYINT(1) NOT NULL DEFAULT 0',
                 'created_at' => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
                 'updated_at' => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'
             ],

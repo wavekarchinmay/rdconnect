@@ -29,6 +29,16 @@ class ConnectionController {
         require dirname(__DIR__, 2) . "/app/Views/{$name}.php";
     }
 
+    private function protocolPorts(): array {
+        $rdConfigPath = dirname(__DIR__, 2) . '/config/rdconnect.php';
+        $rd = file_exists($rdConfigPath) ? require $rdConfigPath : [];
+        return [
+            'rdp' => (int)($rd['defaults']['rdp']['port'] ?? 3389),
+            'vnc' => (int)($rd['defaults']['vnc']['port'] ?? 5900),
+            'ssh' => (int)($rd['defaults']['ssh']['port'] ?? 22),
+        ];
+    }
+
     public function index() {
         AdminMiddleware::handle();
         $pag = \App\Helpers\Pagination::getLimitAndOffset('connections', 15);
@@ -52,7 +62,7 @@ class ConnectionController {
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_add_connection'])) {
             Session::flash('error', 'You are not authorized to add connections.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
 
@@ -61,7 +71,8 @@ class ConnectionController {
         $this->view('connections/create', [
             'pageTitle' => 'Add Connection',
             'groups' => $groups,
-            'users' => $users
+            'users' => $users,
+            'protocolPorts' => $this->protocolPorts()
         ]);
     }
 
@@ -73,14 +84,14 @@ class ConnectionController {
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_add_connection'])) {
             Session::flash('error', 'You are not authorized to add connections.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
 
         $data = [
             'group_gid' => $_POST['group_gid'] ?? null,
             'name' => trim($_POST['name'] ?? ''),
-            'protocol' => $_POST['protocol'] ?? '',
+            'protocol' => \App\Helpers\Security::protocol($_POST['protocol'] ?? ''),
             'host' => trim($_POST['host'] ?? ''),
             'port' => trim($_POST['port'] ?? ''),
             'username' => trim($_POST['username'] ?? ''),
@@ -102,8 +113,13 @@ class ConnectionController {
 
         // Basic Validation
         if (empty($data['name']) || empty($data['protocol']) || empty($data['host']) || empty($data['port'])) {
-            Session::flash('error', 'All connection parameters (Name, Protocol, Host, Port) are required.');
-            header('Location: ' . $config['url'] . '/connections/add');
+            Session::flash('error', 'All connection parameters (Name, Protocol, Host, Port) are required. Protocol must be RDP, VNC, or SSH.');
+            \App\Helpers\Http::redirect($config['url'] . '/connections/add');
+            exit;
+        }
+        if (!\App\Helpers\Security::validateHostname($data['host'])) {
+            Session::flash('error', 'Host must be a valid hostname or IP address.');
+            \App\Helpers\Http::redirect($config['url'] . '/connections/add');
             exit;
         }
 
@@ -133,14 +149,14 @@ class ConnectionController {
             );
 
             if ($syncSuccess) {
-                Session::flash('success', 'Connection created and provisioned in RDConnect.');
+                Session::flash('success', 'Connection created and provisioned in Guacamole.');
             } else {
                 Session::flash('warning', 'Connection created locally, but remote sync failed: ' . $syncError);
             }
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
         } catch (Exception $e) {
             Session::flash('error', 'Error creating connection: ' . $e->getMessage());
-            header('Location: ' . $config['url'] . '/connections/add');
+            \App\Helpers\Http::redirect($config['url'] . '/connections/add');
         }
         exit;
     }
@@ -153,7 +169,7 @@ class ConnectionController {
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_edit_connection'])) {
             Session::flash('error', 'You are not authorized to edit connections.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
         
@@ -162,7 +178,7 @@ class ConnectionController {
 
         if (!$connection) {
             Session::flash('error', 'Connection not found.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
 
@@ -177,7 +193,8 @@ class ConnectionController {
             'connection' => $connection,
             'groups' => $groups,
             'users' => $users,
-            'assignedUsers' => $assignedUsers
+            'assignedUsers' => $assignedUsers,
+            'protocolPorts' => $this->protocolPorts()
         ]);
     }
 
@@ -189,7 +206,7 @@ class ConnectionController {
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_edit_connection'])) {
             Session::flash('error', 'You are not authorized to edit connections.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
 
@@ -198,17 +215,19 @@ class ConnectionController {
 
         if (!$connection) {
             Session::flash('error', 'Connection not found.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
 
         $rid = $connection['rid'];
         $secureId = $connection['secure_id'];
+        $protocol = \App\Helpers\Security::protocol($_POST['protocol'] ?? '');
+        $host = trim($_POST['host'] ?? '');
         $data = [
             'group_gid' => $_POST['group_gid'] ?? null,
             'name' => trim($_POST['name'] ?? ''),
-            'protocol' => $_POST['protocol'] ?? '',
-            'host' => trim($_POST['host'] ?? ''),
+            'protocol' => $protocol,
+            'host' => $host,
             'port' => trim($_POST['port'] ?? ''),
             'username' => trim($_POST['username'] ?? ''),
             'allow_sharing' => isset($_POST['allow_sharing']) ? 1 : 0,
@@ -238,8 +257,13 @@ class ConnectionController {
         }
 
         if (empty($data['name']) || empty($data['protocol']) || empty($data['host']) || empty($data['port'])) {
-            Session::flash('error', 'All connection parameters are required.');
-            header('Location: ' . $config['url'] . "/connections/edit/{$rid}");
+            Session::flash('error', 'All connection parameters are required. Protocol must be RDP, VNC, or SSH.');
+            \App\Helpers\Http::redirect($config['url'] . "/connections/edit/{$rid}");
+            exit;
+        }
+        if (!\App\Helpers\Security::validateHostname($data['host'])) {
+            Session::flash('error', 'Host must be a valid hostname or IP address.');
+            \App\Helpers\Http::redirect($config['url'] . "/connections/edit/{$rid}");
             exit;
         }
 
@@ -307,10 +331,10 @@ class ConnectionController {
             } else {
                 Session::flash('warning', 'Connection details updated locally, but remote sync failed: ' . $syncError);
             }
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
         } catch (Exception $e) {
             Session::flash('error', 'Error updating connection: ' . $e->getMessage());
-            header('Location: ' . $config['url'] . "/connections/edit/{$rid}");
+            \App\Helpers\Http::redirect($config['url'] . "/connections/edit/{$rid}");
         }
         exit;
     }
@@ -323,22 +347,16 @@ class ConnectionController {
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_delete_connection'])) {
             Session::flash('error', 'You are not authorized to delete connections.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
         
-        if (!CSRF::verify($_GET['csrf_token'] ?? null)) {
-            Session::flash('error', 'Invalid or expired CSRF token.');
-            header('Location: ' . $config['url'] . '/connections');
-            exit;
-        }
-        
-        $rid = $_GET['id'] ?? '';
+        $rid = $_POST['id'] ?? $_GET['id'] ?? '';
         $connection = Connection::findByRid($rid);
 
         if (!$connection) {
             Session::flash('error', 'Connection not found.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
 
@@ -360,7 +378,7 @@ class ConnectionController {
             Session::flash('error', 'Error deleting connection: ' . $e->getMessage());
         }
         
-        header('Location: ' . $config['url'] . '/connections');
+        \App\Helpers\Http::redirect($config['url'] . '/connections');
         exit;
     }
 
@@ -374,16 +392,16 @@ class ConnectionController {
 
         if (Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the default admin user is authorized to toggle connection status.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
         
-        $rid = $_GET['id'] ?? '';
+        $rid = $_POST['id'] ?? $_GET['id'] ?? '';
         $connection = Connection::findByRid($rid);
 
         if (!$connection) {
             Session::flash('error', 'Connection not found.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
 
@@ -433,7 +451,7 @@ class ConnectionController {
             Session::flash('error', 'Error toggling connection: ' . $e->getMessage());
         }
 
-        header('Location: ' . $config['url'] . '/connections');
+        \App\Helpers\Http::redirect($config['url'] . '/connections');
         exit;
     }
 
@@ -449,7 +467,7 @@ class ConnectionController {
 
         if (!$connection) {
             Session::flash('error', 'Connection not found.');
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
 
@@ -457,7 +475,7 @@ class ConnectionController {
         if (isset($connection['enabled']) && $connection['enabled'] == 0) {
             if (Session::get('user_name') !== $superuser) {
                 Session::flash('error', 'This connection is currently disabled.');
-                header('Location: ' . $config['url'] . '/dashboard');
+                \App\Helpers\Http::redirect($config['url'] . '/dashboard');
                 exit;
             }
         }
@@ -484,14 +502,11 @@ class ConnectionController {
             ]);
         } catch (Exception $e) {
             Session::flash('error', 'Unable to launch remote session: ' . $e->getMessage());
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
     }
 
-    /**
-     * Serves connection viewer.
-     */
     public function viewer() {
         $this->launch();
     }
@@ -507,7 +522,7 @@ class ConnectionController {
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_manage_groups'])) {
             Session::flash('error', 'You are not authorized to manage connection groups.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
 
@@ -541,7 +556,7 @@ class ConnectionController {
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_manage_groups'])) {
             Session::flash('error', 'You are not authorized to manage connection groups.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
 
@@ -550,7 +565,7 @@ class ConnectionController {
 
         if (empty($name)) {
             Session::flash('error', 'Group Name is required.');
-            header('Location: ' . $config['url'] . '/connections/groups');
+            \App\Helpers\Http::redirect($config['url'] . '/connections/groups');
             exit;
         }
 
@@ -569,7 +584,7 @@ class ConnectionController {
             Session::flash('error', 'Error creating group: ' . $e->getMessage());
         }
 
-        header('Location: ' . $config['url'] . '/connections/groups');
+        \App\Helpers\Http::redirect($config['url'] . '/connections/groups');
         exit;
     }
 
@@ -584,7 +599,7 @@ class ConnectionController {
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_manage_groups'])) {
             Session::flash('error', 'You are not authorized to manage connection groups.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
 
@@ -594,7 +609,7 @@ class ConnectionController {
 
         if (empty($gid) || empty($name)) {
             Session::flash('error', 'Group GID and Name are required.');
-            header('Location: ' . $config['url'] . '/connections/groups');
+            \App\Helpers\Http::redirect($config['url'] . '/connections/groups');
             exit;
         }
 
@@ -613,7 +628,7 @@ class ConnectionController {
             Session::flash('error', 'Error updating group: ' . $e->getMessage());
         }
 
-        header('Location: ' . $config['url'] . '/connections/groups');
+        \App\Helpers\Http::redirect($config['url'] . '/connections/groups');
         exit;
     }
 
@@ -628,22 +643,16 @@ class ConnectionController {
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_manage_groups'])) {
             Session::flash('error', 'You are not authorized to manage connection groups.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
 
-        if (!CSRF::verify($_GET['csrf_token'] ?? null)) {
-            Session::flash('error', 'Invalid or expired CSRF token.');
-            header('Location: ' . $config['url'] . '/connections/groups');
-            exit;
-        }
-
-        $gid = $_GET['id'] ?? '';
+        $gid = $_POST['id'] ?? $_GET['id'] ?? '';
         $group = ConnectionGroup::findByGid($gid);
 
         if (!$group) {
             Session::flash('error', 'Group not found.');
-            header('Location: ' . $config['url'] . '/connections/groups');
+            \App\Helpers\Http::redirect($config['url'] . '/connections/groups');
             exit;
         }
 
@@ -662,7 +671,7 @@ class ConnectionController {
             Session::flash('error', 'Error deleting group: ' . $e->getMessage());
         }
 
-        header('Location: ' . $config['url'] . '/connections/groups');
+        \App\Helpers\Http::redirect($config['url'] . '/connections/groups');
         exit;
     }
 
@@ -677,7 +686,7 @@ class ConnectionController {
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_sync_connection'])) {
             Session::flash('error', 'You are not authorized to sync connections.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
 
@@ -762,7 +771,7 @@ class ConnectionController {
             Session::flash('error', 'Synchronization failed: ' . $e->getMessage());
         }
 
-        header('Location: ' . $config['url'] . '/connections');
+        \App\Helpers\Http::redirect($config['url'] . '/connections');
         if (PHP_SAPI !== 'cli') {
             exit;
         }
@@ -772,22 +781,23 @@ class ConnectionController {
      * Manually syncs/provisions a single connection profile in remote Guacamole.
      */
     public function syncOne() {
+        AdminMiddleware::handle();
         $config = require dirname(__DIR__, 2) . '/config/app.php';
         $superuser = $config['superuser'] ?? 'admin';
 
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_sync_connection'])) {
             Session::flash('error', 'You are not authorized to sync connections.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
 
-        $rid = $_GET['id'] ?? '';
+        $rid = $_POST['id'] ?? $_GET['id'] ?? '';
         $connection = Connection::findByRid($rid);
 
         if (!$connection) {
             Session::flash('error', 'Connection profile not found.');
-            header('Location: ' . $config['url'] . '/connections');
+            \App\Helpers\Http::redirect($config['url'] . '/connections');
             exit;
         }
 
@@ -806,7 +816,7 @@ class ConnectionController {
             Session::flash('error', "Synchronization failed for {$connection['name']}: " . $e->getMessage());
         }
 
-        header('Location: ' . $config['url'] . '/connections');
+        \App\Helpers\Http::redirect($config['url'] . '/connections');
         exit;
     }
 
@@ -851,7 +861,8 @@ class ConnectionController {
                 echo json_encode(['status' => 'disconnected']);
             }
         } catch (Exception $e) {
-            echo json_encode(['status' => 'unknown', 'error' => $e->getMessage()]);
+            error_log('Connection status check failed: ' . $e->getMessage());
+            echo json_encode(['status' => 'unknown']);
         }
         exit;
     }

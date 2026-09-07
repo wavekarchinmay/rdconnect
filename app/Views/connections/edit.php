@@ -3,6 +3,7 @@
 require dirname(__DIR__) . '/header.php';
 use App\Helpers\CSRF;
 $superuser = $config['superuser'] ?? 'admin';
+$protocolPorts = $protocolPorts ?? ['rdp' => 3389, 'vnc' => 5900, 'ssh' => 22];
 ?>
 
 <div class="row justify-content-center">
@@ -77,14 +78,14 @@ $superuser = $config['superuser'] ?? 'admin';
                             </select>
                         </div>
 
-                        <!-- Screen Sharing Option -->
+                        <!-- Concurrent sessions (Guacamole max-connections) -->
                         <div class="col-md-12">
                             <div class="form-check form-switch form-section-card p-3 ms-0">
                                 <input class="form-check-input ms-0 me-2" type="checkbox" id="allow_sharing" name="allow_sharing" value="1" <?php echo !empty($connection['allow_sharing']) ? 'checked' : ''; ?>>
                                 <label class="form-check-label small fw-medium" for="allow_sharing">
-                                    <i class="bi bi-share-fill me-1 text-primary"></i>Enable Multi-Browser Screen Sharing
+                                    <i class="bi bi-people-fill me-1 text-primary"></i>Allow concurrent sessions
                                 </label>
-                                <div class="text-secondary small ms-4 mt-1" style="font-size: 0.75rem;">Allows multiple browser tabs/users to view and control this connection simultaneously without conflict.</div>
+                                <div class="text-secondary small ms-4 mt-1" style="font-size: 0.75rem;">Lets more than one user or browser tab connect to this profile at the same time (Guacamole max-connections). This is not a Guacamole sharing profile.</div>
                             </div>
                         </div>
 
@@ -108,7 +109,7 @@ $superuser = $config['superuser'] ?? 'admin';
                                 <label class="form-check-label small fw-medium" for="sftp_enable">
                                     <i class="bi bi-folder-symlink-fill me-1 text-info"></i>Enable SFTP File Transfer
                                 </label>
-                                <div class="text-secondary small ms-4 mt-1" style="font-size: 0.75rem;">Allows uploading files via drag-and-drop through an SSH/SFTP side-channel server tunnel. (Required for VNC/SSH drag-and-drop)</div>
+                                <div class="text-secondary small ms-4 mt-1" style="font-size: 0.75rem;">Enables Guacamole SFTP (Ctrl+Alt+Shift devices menu). Required for VNC/SSH file transfer; optional alongside the RDP virtual drive.</div>
                             </div>
                         </div>
 
@@ -214,11 +215,7 @@ document.addEventListener("DOMContentLoaded", function() {
     const protocol = document.getElementById("protocol");
     const port = document.getElementById("port");
 
-    const ports = {
-        rdp: 3389,
-        vnc: 5900,
-        ssh: 22
-    };
+    const ports = <?php echo json_encode($protocolPorts); ?>;
 
     protocol.addEventListener("change", function() {
         const selected = this.value;

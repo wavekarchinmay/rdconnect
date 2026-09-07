@@ -1,0 +1,134 @@
+[data-ui-pack="tw-vercel"] {
+    --accent-indigo: #fff;
+    --accent-purple: #a1a1aa;
+    --accent-glow-rgb: 255,255,255;
+    --panel-bg: #0a0a0a;
+    --panel-border: rgba(255,255,255,.12);
+    --text-primary: #fafafa;
+    --text-secondary: #a1a1aa;
+    --card-shadow: none;
+    --bg-gradient-dark: #000;
+    --pack-radius: 0px;
+    --pack-font: Inter, ui-sans-serif, system-ui, sans-serif;
+    --pack-sidebar-bg: #000;
+    --pack-nav-active-bg: #fff;
+    --pack-nav-active-fg: #000;
+    --pack-bar: #000;
+}
+[data-ui-pack="tw-vercel"][data-bs-theme="light"] {
+    --panel-bg: #fff;
+    --panel-border: #e5e5e5;
+    --text-primary: #0a0a0a;
+    --text-secondary: #737373;
+    --card-shadow: none;
+    --bg-gradient-dark: #fff;
+    --pack-sidebar-bg: #fff;
+    --pack-bar: #fff;
+    --accent-indigo: #171717;
+    --accent-purple: #525252;
+}
+[data-ui-pack="tw-vercel"] body {
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    background: #000 !important;
+    color: var(--text-primary);
+}
+[data-ui-pack="tw-vercel"][data-bs-theme="light"] body {
+    background: #fafafa !important;
+}
+[data-ui-pack="tw-vercel"] #sidebar {
+    background: var(--pack-sidebar-bg);
+    border-right: 1px solid rgba(255,255,255,.1);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    width:210px;min-width:210px;
+}
+[data-ui-pack="tw-vercel"] .sidebar-brand {
+    background: none;
+    -webkit-text-fill-color: #fff;
+    color: #fff;
+    filter: none;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+}
+[data-ui-pack="tw-vercel"] .nav-link-custom {
+    border-left: 0;
+    border-radius: 0;
+    margin: 0;
+    padding:0.7rem 1rem;
+}
+[data-ui-pack="tw-vercel"] .nav-link-custom.active {
+    background: var(--pack-nav-active-bg) !important;
+    color: var(--pack-nav-active-fg) !important;
+    box-shadow: none;
+    border-left: 0;
+    transform: none;
+}
+[data-ui-pack="tw-vercel"] .nav-link-custom.active i { color: var(--pack-nav-active-fg) !important; }
+[data-ui-pack="tw-vercel"] .top-navbar {
+    background: var(--pack-bar);
+    border-bottom: 1px solid rgba(255,255,255,.1);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    
+}
+[data-ui-pack="tw-vercel"] .glass-card,
+[data-ui-pack="tw-vercel"] .login-card,
+[data-ui-pack="tw-vercel"] .tfa-card,
+[data-ui-pack="tw-vercel"] .setup-card {
+    background: var(--panel-bg);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: var(--pack-radius);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+[data-ui-pack="tw-vercel"] .btn-premium,
+[data-ui-pack="tw-vercel"] .btn-login,
+[data-ui-pack="tw-vercel"] .btn-tfa,
+[data-ui-pack="tw-vercel"] .btn-setup,
+[data-ui-pack="tw-vercel"] .btn-primary {
+    background: #fff !important;
+    border: 0 !important;
+    border-radius: 0px !important;
+    color: #000 !important;
+    box-shadow: none;
+}
+[data-ui-pack="tw-vercel"] .nav-tab-custom,
+[data-ui-pack="tw-vercel"] .chrome-mode-switch button {
+    background: #111 !important;
+    border: 1px solid #333 !important;
+    border-radius: 0 !important;
+    color: var(--text-secondary) !important;
+    -webkit-text-fill-color: var(--text-secondary) !important;
+    box-shadow: none !important;
+}
+[data-ui-pack="tw-vercel"] .nav-tab-custom.active,
+[data-ui-pack="tw-vercel"] .nav-tab-custom.active i,
+[data-ui-pack="tw-vercel"] .chrome-mode-switch button.is-active {
+    background: #fff !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    color: #000 !important;
+    -webkit-text-fill-color: #000 !important;
+    box-shadow: none !important;
+}
+[data-ui-pack="tw-vercel"] .form-control-custom,
+[data-ui-pack="tw-vercel"] .form-select-custom,
+[data-ui-pack="tw-vercel"] .form-control,
+[data-ui-pack="tw-vercel"] .form-select {
+    border-radius: 0px !important;
+    background: #111 !important;
+    border: 1px solid #333 !important;
+    color: var(--text-primary) !important;
+}
+[data-ui-pack="tw-vercel"] .user-profile-badge {
+    background: #111;
+    border-radius: var(--pack-radius);
+}
+[data-ui-pack="tw-vercel"] .theme-circle-btn {
+    border-radius: 0;
+}
+[data-ui-pack="tw-vercel"] body.login-pack,
+[data-ui-pack="tw-vercel"] .login-wrap {
+    background: #000 !important;
+}

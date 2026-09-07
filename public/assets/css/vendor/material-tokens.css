@@ -1,0 +1,32 @@
+/* Material Design 3 tokens */
+:root {
+    --md-sys-primary: #1a73e8;
+    --md-sys-on-primary: #ffffff;
+    --md-sys-surface: #f8f9fa;
+    --md-sys-on-surface: #202124;
+    --md-sys-outline: #dadce0;
+    --md-sys-radius: 12px;
+    --md-elevation-1: 0 1px 2px rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+    --md-elevation-2: 0 1px 3px rgba(60, 64, 67, 0.3), 0 4px 8px 3px rgba(60, 64, 67, 0.15);
+}
+@font-face {
+    font-family: 'Roboto';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(../../fonts/roboto-400.woff2) format('woff2');
+}
+@font-face {
+    font-family: 'Roboto';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(../../fonts/roboto-500.woff2) format('woff2');
+}
+@font-face {
+    font-family: 'Roboto';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(../../fonts/roboto-700.woff2) format('woff2');
+}

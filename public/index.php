@@ -43,8 +43,8 @@ function handleGlobalError($exception) {
 
     http_response_code(500);
 
-    $isDev = true;
-    $baseUrl = 'http://localhost/rdclient';
+    $isDev = false;
+    $baseUrl = '/';
     try {
         $appFile = dirname(__DIR__) . '/config/app.php';
         if (file_exists($appFile)) {
@@ -61,6 +61,19 @@ function handleGlobalError($exception) {
     $file = $exception->getFile();
     $line = $exception->getLine();
     $trace = $exception->getTraceAsString();
+
+    try {
+        if (\App\Helpers\Http::wantsJson()) {
+            $safe = $isDev ? $message : 'An unexpected error occurred. Please try again.';
+            \App\Helpers\Http::json([
+                'status' => 'error',
+                'message' => $safe,
+                'redirect' => null,
+            ], 500);
+        }
+    } catch (\Throwable $e) {
+        // Fall through to HTML error page
+    }
 
     require dirname(__DIR__) . '/app/Views/error.php';
     exit;
@@ -99,6 +112,14 @@ use App\Helpers\Session;
 use App\Helpers\CSRF;
 
 Session::start();
+\App\Helpers\Security::sendHeaders();
+if (file_exists(dirname(__DIR__) . '/config/database.php')) {
+    try {
+        \App\Helpers\AppKey::bootstrap();
+    } catch (\Exception $e) {
+        error_log('AppKey bootstrap: ' . $e->getMessage());
+    }
+}
 
 // 3. Robust Path Resolver
 $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -117,22 +138,47 @@ if (str_starts_with($requestUri, $scriptPath)) {
 }
 
 $path = '/' . trim($path ?: ($_GET['route'] ?? ''), '/');
+if ($path === '/robots.txt') {
+    \App\Controllers\BrandingController::robots();
+}
 $method = $_SERVER['REQUEST_METHOD'];
+if ($method === 'HEAD') {
+    $method = 'GET';
+}
 
 // Check setup wizard status
 $dbConfigExists = file_exists(dirname(__DIR__) . '/config/database.php');
 
 if (!$dbConfigExists) {
     if ($path !== '/setup' && $path !== '/setup/save') {
-        $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || (!empty($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443)) ? 'https' : 'http';
+        $protocol = 'http';
+        $httpsOn = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (!empty($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
+        $forwardedProto = strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+        $cfVisitor = (string)($_SERVER['HTTP_CF_VISITOR'] ?? '');
+        $forwardedHttps = ($forwardedProto === 'https' || strpos($forwardedProto, 'https,') === 0)
+            || ($cfVisitor !== '' && stripos($cfVisitor, '"scheme":"https"') !== false);
+        if ($httpsOn || ($forwardedHttps && !empty($_SERVER['HTTP_CF_RAY']))) {
+            $protocol = 'https';
+        }
         $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
+        if (!preg_match('/^[A-Za-z0-9.:\\[\\]-]+$/', $host)) {
+            $host = 'localhost';
+        }
         $subfolder = ($rootDir === '\\' || $rootDir === '/') ? '' : rtrim(str_replace('\\', '/', $rootDir), '/');
         
-        header('Location: ' . $protocol . '://' . $host . $subfolder . '/setup');
+        \App\Helpers\Http::redirect($protocol . '://' . $host . $subfolder . '/setup');
         exit;
     }
 } else {
     if ($path === '/setup' || $path === '/setup/save') {
+        if (\App\Helpers\Http::wantsJson()) {
+            \App\Helpers\Http::json([
+                'status' => 'error',
+                'message' => 'Setup has already been completed.',
+                'redirect' => null,
+            ], 403);
+        }
         http_response_code(403);
         echo "403 Forbidden - Setup already completed.";
         exit;
@@ -148,7 +194,7 @@ $routes = [
         '/dashboard' => 'App\Controllers\DashboardController@index',
         '/remote-devices' => 'App\Controllers\DashboardController@remoteDevices',
         '/login' => 'App\Controllers\AuthController@showLogin',
-        '/logout' => 'App\Controllers\AuthController@logout',
+
         '/setup' => 'App\Controllers\SetupController@show',
         '/auth/status' => 'App\Controllers\AuthController@status',
         
@@ -156,14 +202,9 @@ $routes = [
         '/connections/add' => 'App\Controllers\ConnectionController@create',
         '/connections/edit' => 'App\Controllers\ConnectionController@edit',
         '/connections/edit/{id}' => 'App\Controllers\ConnectionController@edit',
-        '/connections/toggle/{id}' => 'App\Controllers\ConnectionController@toggle',
-        '/connections/delete' => 'App\Controllers\ConnectionController@destroy',
-        '/connections/delete/{id}' => 'App\Controllers\ConnectionController@destroy',
-        '/connections/sync' => 'App\Controllers\ConnectionController@syncFromGuacamole',
-        '/connections/sync-one/{id}' => 'App\Controllers\ConnectionController@syncOne',
         '/connections/status/{id}' => 'App\Controllers\ConnectionController@status',
         '/connections/groups' => 'App\Controllers\ConnectionController@groups',
-        '/connections/groups/delete/{id}' => 'App\Controllers\ConnectionController@destroyGroup',
+
         '/connections/launch' => 'App\Controllers\ConnectionController@launch',
         '/connections/launch/{id}' => 'App\Controllers\ConnectionController@launch',
         '/viewer' => 'App\Controllers\ConnectionController@viewer',
@@ -173,28 +214,40 @@ $routes = [
         '/users/add' => 'App\Controllers\UserController@create',
         '/users/edit' => 'App\Controllers\UserController@edit',
         '/users/edit/{id}' => 'App\Controllers\UserController@edit',
-        '/users/delete' => 'App\Controllers\UserController@destroy',
-        '/users/delete/{id}' => 'App\Controllers\UserController@destroy',
+
         
         '/logs/activity' => 'App\Controllers\DashboardController@activityLogs',
         '/logs/session' => 'App\Controllers\DashboardController@sessionLogs',
         '/logs/export' => 'App\Controllers\DashboardController@exportLogsWizard',
         '/profile/sessions' => 'App\Controllers\DashboardController@activeLoginSessions',
         '/profile/twofactor' => 'App\Controllers\AuthController@showProfileTwoFactor',
+        '/profile/password' => 'App\Controllers\AuthController@showChangePassword',
         '/login/twofactor' => 'App\Controllers\AuthController@showTwoFactor',
         '/settings/security' => 'App\Controllers\DashboardController@showSecuritySettings',
         '/settings/guacamole' => 'App\Controllers\DashboardController@showGuacamoleSettings',
+        '/settings/branding' => 'App\Controllers\BrandingController@show',
+        '/settings/backup' => 'App\Controllers\BackupController@show',
     ],
     'POST' => [
         '/login' => 'App\Controllers\AuthController@login',
         '/login/twofactor' => 'App\Controllers\AuthController@verifyTwoFactor',
+        '/profile/password' => 'App\Controllers\AuthController@saveChangePassword',
         '/profile/twofactor/setup' => 'App\Controllers\AuthController@setupProfileTwoFactor',
         '/profile/twofactor/disable' => 'App\Controllers\AuthController@disableProfileTwoFactor',
         '/profile/twofactor/reset' => 'App\Controllers\AuthController@resetProfileTwoFactor',
         '/users/twofactor/toggle' => 'App\Controllers\UserController@toggleGlobal2FA',
         '/users/twofactor/reset/{id}' => 'App\Controllers\UserController@reset2FA',
+        '/logout' => 'App\Controllers\AuthController@logout',
         '/setup/save' => 'App\Controllers\SetupController@save',
         '/connections/add' => 'App\Controllers\ConnectionController@store',
+        '/connections/toggle/{id}' => 'App\Controllers\ConnectionController@toggle',
+        '/connections/delete' => 'App\Controllers\ConnectionController@destroy',
+        '/connections/delete/{id}' => 'App\Controllers\ConnectionController@destroy',
+        '/connections/sync' => 'App\Controllers\ConnectionController@syncFromGuacamole',
+        '/connections/sync-one/{id}' => 'App\Controllers\ConnectionController@syncOne',
+        '/connections/groups/delete/{id}' => 'App\Controllers\ConnectionController@destroyGroup',
+        '/users/delete' => 'App\Controllers\UserController@destroy',
+        '/users/delete/{id}' => 'App\Controllers\UserController@destroy',
         '/connections/edit' => 'App\Controllers\ConnectionController@update',
         '/connections/edit/{id}' => 'App\Controllers\ConnectionController@update',
         '/connections/groups/add' => 'App\Controllers\ConnectionController@storeGroup',
@@ -213,6 +266,9 @@ $routes = [
         '/settings/security/ip/delete' => 'App\Controllers\DashboardController@deleteIpRule',
         '/settings/security/lockout/clear' => 'App\Controllers\DashboardController@clearLockout',
         '/settings/guacamole/save' => 'App\Controllers\DashboardController@saveGuacamoleSettings',
+        '/settings/branding' => 'App\Controllers\BrandingController@save',
+        '/settings/backup/export' => 'App\Controllers\BackupController@export',
+        '/settings/backup/import' => 'App\Controllers\BackupController@import',
     ]
 ];
 
@@ -222,6 +278,9 @@ if (!isset($routes[$method][$path]) && isset($_GET['route'])) {
 }
 
 // Router dispatch
+if (!isset($routes[$method])) {
+    $routes[$method] = [];
+}
 foreach ($routes[$method] as $routePattern => $handler) {
     // Generate regex pattern replacing {param} with alphanumeric/dash/underscore captures
     $pattern = '@^' . preg_replace('/\{[a-zA-Z0-9_]+\}/', '([a-zA-Z0-9_-]+)', $routePattern) . '$@';
@@ -257,7 +316,10 @@ $debugInfo = [
     'method' => $_SERVER['REQUEST_METHOD'] ?? null,
     'route_param' => $_GET['route'] ?? null,
 ];
-@file_put_contents(dirname(__DIR__) . '/storage/logs/404_debug.log', json_encode($debugInfo, JSON_PRETTY_PRINT) . "\n", FILE_APPEND);
+$appConfigForLog = @include dirname(__DIR__) . '/config/app.php';
+if (is_array($appConfigForLog) && ($appConfigForLog['env'] ?? '') === 'development') {
+    @file_put_contents(dirname(__DIR__) . '/storage/logs/404_debug.log', json_encode($debugInfo, JSON_PRETTY_PRINT) . "\n", FILE_APPEND);
+}
 
 http_response_code(404);
 $pageTitle = "404 Not Found";

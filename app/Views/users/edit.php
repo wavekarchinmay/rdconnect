@@ -88,6 +88,28 @@ $superuser = $config['superuser'] ?? 'admin';
                             <div class="form-text text-secondary small">Controls how many remote connection sessions this user can run simultaneously.</div>
                         </div>
 
+                        <div class="col-12">
+                            <div class="form-check form-switch form-switch-custom">
+                                <input class="form-check-input" type="checkbox" id="allow_file_transfer" name="allow_file_transfer" value="1" <?php echo (!isset($user['allow_file_transfer']) || $user['allow_file_transfer']) ? 'checked' : ''; ?>>
+                                <label class="form-check-label text-white small fw-medium" for="allow_file_transfer">Allow file transfer in the viewer</label>
+                            </div>
+                            <div class="form-text text-secondary small">Shows the viewer upload overlay. Actual transfer uses Guacamole RDP drive or SFTP (Ctrl+Alt+Shift menu).</div>
+                        </div>
+
+                        <?php $passwordChangePending = !empty($user['must_change_password']); ?>
+                        <div class="col-12 mt-3">
+                            <div class="form-check form-switch form-switch-custom">
+                                <input class="form-check-input" type="checkbox" id="must_change_password" name="must_change_password" value="1"
+                                    <?php echo $passwordChangePending ? 'checked disabled' : ''; ?>>
+                                <label class="form-check-label text-white small fw-medium" for="must_change_password">Require password change at next login</label>
+                            </div>
+                            <?php if ($passwordChangePending): ?>
+                                <div class="form-text text-warning small">Waiting for this user to change their password. The option is locked until they complete that, then you can tick it again.</div>
+                            <?php else: ?>
+                                <div class="form-text text-secondary small">At next login they must set a new password. After they do, this turns off so you can request it again later.</div>
+                            <?php endif; ?>
+                        </div>
+
                         <!-- Two-Factor Authentication Enforcement -->
                         <?php if (App\Helpers\Session::get('user_name') === $superuser && $user['username'] !== $superuser): ?>
                         <?php 
@@ -98,7 +120,7 @@ $superuser = $config['superuser'] ?? 'admin';
                                 <input class="form-check-input" type="checkbox" id="twofactor_enforced" name="twofactor_enforced" value="1" <?php echo $is2FaEnforced ? 'checked' : ''; ?>>
                                 <label class="form-check-label text-white small fw-medium" for="twofactor_enforced">Enforce Two-Factor Authentication (2FA)</label>
                             </div>
-                            <div class="form-text text-secondary small">When enabled, the user will be forced to complete 2FA setup upon their next login.</div>
+                            <div class="form-text text-secondary small">When enabled, this user must complete 2FA setup at next login. This no longer depends on the global 2FA switch.</div>
                         </div>
                         <?php endif; ?>
 

@@ -12,6 +12,9 @@ use App\Models\User;
 use App\Models\SessionLog;
 use App\Models\ActivityLog;
 use App\Models\UserSession;
+use App\Helpers\GuacamoleProxy;
+use App\Services\RDConnectService;
+use App\Services\RDConnectPanelManager;
 
 class DashboardController {
     public function __construct() {
@@ -79,7 +82,7 @@ class DashboardController {
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_view_activity_logs'])) {
             Session::flash('error', 'You are not authorized to view activity logs.');
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
         
@@ -104,7 +107,7 @@ class DashboardController {
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_view_session_history'])) {
             Session::flash('error', 'You are not authorized to view Remote Desktop Session History.');
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
 
@@ -219,14 +222,14 @@ class DashboardController {
             // If they terminated their own current session, log them out
             if ($targetSessionId === session_id()) {
                 Session::destroy();
-                header('Location: ' . $config['url'] . '/login');
+                \App\Helpers\Http::redirect($config['url'] . '/login');
                 exit;
             }
             
             Session::flash('success', 'The specified login session was terminated.');
         }
 
-        header('Location: ' . $config['url'] . '/profile/sessions');
+        \App\Helpers\Http::redirect($config['url'] . '/profile/sessions');
         exit;
     }
 
@@ -238,7 +241,7 @@ class DashboardController {
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_disconnect_session'])) {
             Session::flash('error', 'You are not authorized to disconnect remote sessions.');
-            header('Location: ' . $config['url'] . '/logs/session');
+            \App\Helpers\Http::redirect($config['url'] . '/logs/session');
             exit;
         }
         
@@ -247,13 +250,13 @@ class DashboardController {
         
         if (!\App\Helpers\CSRF::verify($csrfToken)) {
             Session::flash('error', 'CSRF verification failed.');
-            header('Location: ' . $config['url'] . '/logs/session');
+            \App\Helpers\Http::redirect($config['url'] . '/logs/session');
             exit;
         }
 
         if (empty($activeId)) {
             Session::flash('error', 'Invalid session identifier.');
-            header('Location: ' . $config['url'] . '/logs/session');
+            \App\Helpers\Http::redirect($config['url'] . '/logs/session');
             exit;
         }
 
@@ -282,7 +285,7 @@ class DashboardController {
             Session::flash('error', 'Failed to disconnect session: ' . $e->getMessage());
         }
 
-        header('Location: ' . $config['url'] . '/logs/session');
+        \App\Helpers\Http::redirect($config['url'] . '/logs/session');
         exit;
     }
 
@@ -294,7 +297,7 @@ class DashboardController {
         $user = User::findByUid(Session::get('user_id'));
         if (Session::get('user_name') !== $superuser && (!$user || !$user['priv_disconnect_session'])) {
             Session::flash('error', 'You are not authorized to disconnect remote sessions.');
-            header('Location: ' . $config['url'] . '/logs/session');
+            \App\Helpers\Http::redirect($config['url'] . '/logs/session');
             exit;
         }
         
@@ -302,7 +305,7 @@ class DashboardController {
         
         if (!\App\Helpers\CSRF::verify($csrfToken)) {
             Session::flash('error', 'CSRF verification failed.');
-            header('Location: ' . $config['url'] . '/logs/session');
+            \App\Helpers\Http::redirect($config['url'] . '/logs/session');
             exit;
         }
 
@@ -328,7 +331,7 @@ class DashboardController {
             Session::flash('error', 'Failed to disconnect all sessions: ' . $e->getMessage());
         }
 
-        header('Location: ' . $config['url'] . '/logs/session');
+        \App\Helpers\Http::redirect($config['url'] . '/logs/session');
         exit;
     }
 
@@ -343,7 +346,7 @@ class DashboardController {
 
         if (!$hasExportAccess) {
             Session::flash('error', 'You are not authorized to export logs.');
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
 
@@ -369,7 +372,7 @@ class DashboardController {
 
         if (!$hasExportAccess) {
             Session::flash('error', 'You are not authorized to export logs.');
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
 
@@ -380,7 +383,7 @@ class DashboardController {
         $csrfToken = $_POST['csrf_token'] ?? '';
         if (!\App\Helpers\CSRF::verify($csrfToken)) {
             Session::flash('error', 'CSRF verification failed.');
-            header('Location: ' . $config['url'] . '/logs/export');
+            \App\Helpers\Http::redirect($config['url'] . '/logs/export');
             exit;
         }
 
@@ -392,7 +395,7 @@ class DashboardController {
         // Check format
         if ($format !== 'csv' && $format !== 'pdf') {
             Session::flash('error', 'Invalid export format.');
-            header('Location: ' . $config['url'] . '/logs/export');
+            \App\Helpers\Http::redirect($config['url'] . '/logs/export');
             exit;
         }
 
@@ -400,13 +403,13 @@ class DashboardController {
         if ($logType === 'login' || $logType === 'activity') {
             if (!$hasActivityAccess) {
                 Session::flash('error', 'You are not authorized to export activity/login logs.');
-                header('Location: ' . $config['url'] . '/logs/export');
+                \App\Helpers\Http::redirect($config['url'] . '/logs/export');
                 exit;
             }
         } elseif ($logType === 'session') {
             if (!$hasSessionsAccess) {
                 Session::flash('error', 'You are not authorized to export session history.');
-                header('Location: ' . $config['url'] . '/logs/export');
+                \App\Helpers\Http::redirect($config['url'] . '/logs/export');
                 exit;
             }
         } elseif ($logType === 'bruteforce') {
@@ -414,12 +417,12 @@ class DashboardController {
         } elseif ($logType === 'all') {
             if (!$hasActivityAccess || !$hasSessionsAccess) {
                 Session::flash('error', 'You must have both activity and session privileges to export all logs.');
-                header('Location: ' . $config['url'] . '/logs/export');
+                \App\Helpers\Http::redirect($config['url'] . '/logs/export');
                 exit;
             }
         } else {
             Session::flash('error', 'Invalid log type selected.');
-            header('Location: ' . $config['url'] . '/logs/export');
+            \App\Helpers\Http::redirect($config['url'] . '/logs/export');
             exit;
         }
 
@@ -571,7 +574,7 @@ class DashboardController {
             $zip = new \ZipArchive();
             if ($zip->open($zipFilePath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
                 Session::flash('error', 'Failed to create ZIP file.');
-                header('Location: ' . $config['url'] . '/logs/export');
+                \App\Helpers\Http::redirect($config['url'] . '/logs/export');
                 exit;
             }
 
@@ -745,7 +748,7 @@ class DashboardController {
         $superuser = $config['superuser'] ?? 'admin';
         if (Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the superadmin is authorized to manage security settings.');
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
 
@@ -797,7 +800,7 @@ class DashboardController {
         $superuser = $config['superuser'] ?? 'admin';
         if (Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the superadmin is authorized to manage security settings.');
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
 
@@ -809,7 +812,7 @@ class DashboardController {
 
         if ($maxAttempts < 1 || $lockoutDuration < 1 || $maxLockouts < 1) {
             Session::flash('error', 'All settings values must be positive integers.');
-            header('Location: ' . $config['url'] . '/settings/security');
+            \App\Helpers\Http::redirect($config['url'] . '/settings/security');
             exit;
         }
 
@@ -827,7 +830,7 @@ class DashboardController {
         );
 
         Session::flash('success', 'Security settings saved successfully.');
-        header('Location: ' . $config['url'] . '/settings/security');
+        \App\Helpers\Http::redirect($config['url'] . '/settings/security');
         exit;
     }
 
@@ -837,7 +840,7 @@ class DashboardController {
         $superuser = $config['superuser'] ?? 'admin';
         if (Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the superadmin is authorized to manage security settings.');
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
 
@@ -846,7 +849,7 @@ class DashboardController {
 
         if (empty($ip) || !filter_var($ip, FILTER_VALIDATE_IP)) {
             Session::flash('error', 'Please provide a valid IP address.');
-            header('Location: ' . $config['url'] . '/settings/security');
+            \App\Helpers\Http::redirect($config['url'] . '/settings/security');
             exit;
         }
 
@@ -868,7 +871,7 @@ class DashboardController {
         );
 
         Session::flash('success', "IP address {$ip} successfully added to {$type}.");
-        header('Location: ' . $config['url'] . '/settings/security');
+        \App\Helpers\Http::redirect($config['url'] . '/settings/security');
         exit;
     }
 
@@ -878,7 +881,7 @@ class DashboardController {
         $superuser = $config['superuser'] ?? 'admin';
         if (Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the superadmin is authorized to manage security settings.');
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
 
@@ -901,7 +904,7 @@ class DashboardController {
             Session::flash('error', 'Invalid rule identification.');
         }
 
-        header('Location: ' . $config['url'] . '/settings/security');
+        \App\Helpers\Http::redirect($config['url'] . '/settings/security');
         exit;
     }
 
@@ -911,7 +914,7 @@ class DashboardController {
         $superuser = $config['superuser'] ?? 'admin';
         if (Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the superadmin is authorized to manage security settings.');
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
 
@@ -920,7 +923,7 @@ class DashboardController {
 
         if (empty($ip) && empty($username)) {
             Session::flash('error', 'Must specify IP address or Username to unlock.');
-            header('Location: ' . $config['url'] . '/settings/security');
+            \App\Helpers\Http::redirect($config['url'] . '/settings/security');
             exit;
         }
 
@@ -938,7 +941,7 @@ class DashboardController {
         );
 
         Session::flash('success', "Successfully unlocked access for {$target}.");
-        header('Location: ' . $config['url'] . '/settings/security');
+        \App\Helpers\Http::redirect($config['url'] . '/settings/security');
         exit;
     }
 
@@ -948,7 +951,7 @@ class DashboardController {
         $superuser = $config['superuser'] ?? 'admin';
         if (Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the superadmin is authorized to manage Guacamole settings.');
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
 
@@ -956,7 +959,7 @@ class DashboardController {
         $guacConfig = file_exists($rdConfigPath) ? require $rdConfigPath : [];
 
         $this->view('settings/guacamole', [
-            'pageTitle' => 'Guacamole Settings Wizard',
+            'pageTitle' => 'Guacamole Settings',
             'guacConfig' => $guacConfig
         ]);
     }
@@ -967,7 +970,7 @@ class DashboardController {
         $superuser = $config['superuser'] ?? 'admin';
         if (Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the superadmin is authorized to manage Guacamole settings.');
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
 
@@ -980,13 +983,25 @@ class DashboardController {
 
         // Extract settings from POST
         $apiBaseUrl = trim($_POST['api_base_url'] ?? 'http://127.0.0.1:8080/guacamole');
+        if (GuacamoleProxy::parseApiBaseUrl($apiBaseUrl) === null) {
+            Session::flash('error', 'Guacamole API URL is invalid. Use http(s)://host[:port]/path with no credentials or special characters.');
+            \App\Helpers\Http::redirect($config['url'] . '/settings/guacamole');
+            exit;
+        }
         $useProxy = isset($_POST['use_proxy']) && $_POST['use_proxy'] === '1';
 
         // RDP Settings
         $rdpPort = isset($_POST['rdp_port']) ? (int)$_POST['rdp_port'] : 3389;
+        if ($rdpPort < 1 || $rdpPort > 65535) {
+            $rdpPort = 3389;
+        }
         $rdpIgnoreCert = isset($_POST['rdp_ignore_cert']) && $_POST['rdp_ignore_cert'] === '1' ? 'true' : 'false';
+        $rdpSecurity = trim($_POST['rdp_security'] ?? 'any');
+        if (!in_array($rdpSecurity, ['any', 'nla', 'nla-ext', 'tls', 'vmconnect', 'rdp'], true)) {
+            $rdpSecurity = 'any';
+        }
         $rdpResizeMethod = trim($_POST['rdp_resize_method'] ?? 'reconnect');
-        if (!in_array($rdpResizeMethod, ['reconnect', 'display-update', ''])) {
+        if (!in_array($rdpResizeMethod, ['reconnect', 'display-update', ''], true)) {
             $rdpResizeMethod = 'reconnect';
         }
         $rdpEnableWallpaper = isset($_POST['rdp_enable_wallpaper']) && $_POST['rdp_enable_wallpaper'] === '1' ? 'true' : 'false';
@@ -996,11 +1011,18 @@ class DashboardController {
         $rdpEnableDesktopComposition = isset($_POST['rdp_enable_desktop_composition']) && $_POST['rdp_enable_desktop_composition'] === '1' ? 'true' : 'false';
         $rdpEnableMenuAnimations = isset($_POST['rdp_enable_menu_animations']) && $_POST['rdp_enable_menu_animations'] === '1' ? 'true' : 'false';
         $rdpEnableDrive = isset($_POST['rdp_enable_drive']) && $_POST['rdp_enable_drive'] === '1' ? 'true' : 'false';
-        $rdpDrivePath = trim($_POST['rdp_drive_path'] ?? '/tmp');
+        $rdpDrivePath = trim($_POST['rdp_drive_path'] ?? '');
         $rdpCreateDrivePath = isset($_POST['rdp_create_drive_path']) && $_POST['rdp_create_drive_path'] === '1' ? 'true' : 'false';
+        if ($rdpEnableDrive === 'true' && !\App\Helpers\Security::validateDrivePath($rdpDrivePath)) {
+            Session::flash('error', 'Drive path must be under /var/lib/guacamole/drives when RDP drive redirection is enabled.');
+            \App\Helpers\Http::redirect($config['url'] . '/settings/guacamole');
+            exit;
+        }
 
-        // Add additional RDP settings (depth, lossless, caching)
         $rdpColorDepth = isset($_POST['rdp_color_depth']) ? (int)$_POST['rdp_color_depth'] : 16;
+        if (!in_array($rdpColorDepth, [8, 16, 24, 32], true)) {
+            $rdpColorDepth = 16;
+        }
         $rdpForceLossless = isset($_POST['rdp_force_lossless']) && $_POST['rdp_force_lossless'] === '1' ? 'true' : 'false';
         $rdpDisableBitmapCaching = isset($_POST['rdp_disable_bitmap_caching']) && $_POST['rdp_disable_bitmap_caching'] === '1' ? 'true' : 'false';
         $rdpDisableOffscreenCaching = isset($_POST['rdp_disable_offscreen_caching']) && $_POST['rdp_disable_offscreen_caching'] === '1' ? 'true' : 'false';
@@ -1008,100 +1030,146 @@ class DashboardController {
 
         // VNC Settings
         $vncPort = isset($_POST['vnc_port']) ? (int)$_POST['vnc_port'] : 5900;
+        if ($vncPort < 1 || $vncPort > 65535) {
+            $vncPort = 5900;
+        }
         $vncReadOnly = isset($_POST['vnc_read_only']) && $_POST['vnc_read_only'] === '1' ? 'true' : 'false';
         $vncColorDepth = isset($_POST['vnc_color_depth']) ? (int)$_POST['vnc_color_depth'] : 16;
+        if (!in_array($vncColorDepth, [8, 16, 24, 32], true)) {
+            $vncColorDepth = 16;
+        }
 
         // SSH Settings
         $sshPort = isset($_POST['ssh_port']) ? (int)$_POST['ssh_port'] : 22;
-        $sshColorScheme = trim($_POST['ssh_color_scheme'] ?? 'black-on-white');
-        if (!in_array($sshColorScheme, ['black-on-white', 'white-on-black', 'gray-on-black', 'green-on-black'])) {
-            $sshColorScheme = 'black-on-white';
+        if ($sshPort < 1 || $sshPort > 65535) {
+            $sshPort = 22;
         }
+        $sshColorScheme = GuacamoleProxy::normalizeColorScheme(trim($_POST['ssh_color_scheme'] ?? 'gray-black'));
         $sshFontName = trim($_POST['ssh_font_name'] ?? 'monospace');
+        if ($sshFontName === '') {
+            $sshFontName = 'monospace';
+        }
         $sshFontSize = isset($_POST['ssh_font_size']) ? (int)$_POST['ssh_font_size'] : 12;
         if ($sshFontSize < 6 || $sshFontSize > 72) {
             $sshFontSize = 12;
         }
         $sshBackspace = isset($_POST['ssh_backspace']) ? (int)$_POST['ssh_backspace'] : 127;
+        if (!in_array($sshBackspace, [8, 127], true)) {
+            $sshBackspace = 127;
+        }
         $sshTerminalType = trim($_POST['ssh_terminal_type'] ?? 'xterm');
+        if ($sshTerminalType === '') {
+            $sshTerminalType = 'xterm';
+        }
 
-        // Construct new config structure
+        $rdpDefaults = [
+            'port' => (string)$rdpPort,
+            'ignore-cert' => $rdpIgnoreCert,
+            'security' => $rdpSecurity,
+            'enable-wallpaper' => $rdpEnableWallpaper,
+            'enable-theming' => $rdpEnableTheming,
+            'enable-font-smoothing' => $rdpEnableFontSmoothing,
+            'enable-full-window-drag' => $rdpEnableFullWindowDrag,
+            'enable-desktop-composition' => $rdpEnableDesktopComposition,
+            'enable-menu-animations' => $rdpEnableMenuAnimations,
+            'enable-drive' => $rdpEnableDrive,
+            'color-depth' => (string)$rdpColorDepth,
+            'force-lossless' => $rdpForceLossless,
+            'disable-bitmap-caching' => $rdpDisableBitmapCaching,
+            'disable-offscreen-caching' => $rdpDisableOffscreenCaching,
+            'disable-glyph-caching' => $rdpDisableGlyphCaching,
+        ];
+        if ($rdpResizeMethod !== '') {
+            $rdpDefaults['resize-method'] = $rdpResizeMethod;
+        }
+        if ($rdpEnableDrive === 'true') {
+            $rdpDefaults['drive-path'] = $rdpDrivePath;
+            $rdpDefaults['create-drive-path'] = $rdpCreateDrivePath;
+        }
+
         $newConfig = [
             'api_base_url' => $apiBaseUrl,
             'use_proxy' => $useProxy,
             'api_username' => $apiUsername,
             'api_password' => $apiPassword,
+            'ssl_verify' => array_key_exists('ssl_verify', $existingConfig) ? (bool)$existingConfig['ssl_verify'] : true,
             'defaults' => [
-                'rdp' => [
-                    'port' => $rdpPort,
-                    'ignore-cert' => $rdpIgnoreCert,
-                    'security' => 'any',
-                    'resize-method' => $rdpResizeMethod,
-                    'enable-wallpaper' => $rdpEnableWallpaper,
-                    'enable-theming' => $rdpEnableTheming,
-                    'enable-font-smoothing' => $rdpEnableFontSmoothing,
-                    'enable-full-window-drag' => $rdpEnableFullWindowDrag,
-                    'enable-desktop-composition' => $rdpEnableDesktopComposition,
-                    'enable-menu-animations' => $rdpEnableMenuAnimations,
-                    'enable-drive' => $rdpEnableDrive,
-                    'drive-path' => $rdpDrivePath,
-                    'create-drive-path' => $rdpCreateDrivePath,
-                    'color-depth' => $rdpColorDepth,
-                    'force-lossless' => $rdpForceLossless,
-                    'disable-bitmap-caching' => $rdpDisableBitmapCaching,
-                    'disable-offscreen-caching' => $rdpDisableOffscreenCaching,
-                    'disable-glyph-caching' => $rdpDisableGlyphCaching,
-                ],
+                'rdp' => $rdpDefaults,
                 'vnc' => [
-                    'port' => $vncPort,
+                    'port' => (string)$vncPort,
                     'read-only' => $vncReadOnly,
-                    'color-depth' => $vncColorDepth,
+                    'color-depth' => (string)$vncColorDepth,
                 ],
                 'ssh' => [
-                    'port' => $sshPort,
+                    'port' => (string)$sshPort,
                     'color-scheme' => $sshColorScheme,
                     'font-name' => $sshFontName,
-                    'font-size' => $sshFontSize,
-                    'backspace' => $sshBackspace,
+                    'font-size' => (string)$sshFontSize,
+                    'backspace' => (string)$sshBackspace,
                     'terminal-type' => $sshTerminalType,
                 ]
             ]
         ];
 
-        // Format code
         $generatedCode = "<?php\n// config/rdconnect.php\n\nreturn " . var_export($newConfig, true) . ";\n";
 
         if (file_put_contents($rdConfigPath, $generatedCode) === false) {
             Session::flash('error', 'Failed to save settings. Please check directory write permissions for config/rdconnect.php.');
-            header('Location: ' . $config['url'] . '/settings/guacamole');
+            \App\Helpers\Http::redirect($config['url'] . '/settings/guacamole');
             exit;
         }
+        @chmod($rdConfigPath, 0640);
 
-        // Log to activity log
+        $htaccessOk = GuacamoleProxy::writeHtaccess($apiBaseUrl);
+        $apiTestError = '';
+        try {
+            $rdcService = new RDConnectService($newConfig);
+            $rdcService->loginAdmin();
+        } catch (\Exception $testEx) {
+            $apiTestError = $testEx->getMessage();
+        }
+
         \App\Models\ActivityLog::log(
             Session::get('user_id'),
             'guacamole_settings_updated',
-            "Guacamole connection default settings updated via settings wizard.",
+            "Guacamole connection default settings updated.",
             \App\Helpers\Session::getClientIp()
         );
 
-        // Bulk resync all connections so the new settings apply immediately
+        $syncFailed = [];
         try {
             $connections = \App\Models\Connection::all();
-            $manager = new \App\Services\RDConnectPanelManager();
+            $manager = new RDConnectPanelManager(new RDConnectService($newConfig));
             foreach ($connections as $conn) {
                 try {
                     $manager->syncConnection($conn['rid']);
                 } catch (\Exception $syncEx) {
+                    $syncFailed[] = ($conn['name'] ?? $conn['rid']) . ': ' . $syncEx->getMessage();
                     error_log("Failed to sync connection {$conn['rid']} during settings update: " . $syncEx->getMessage());
                 }
             }
         } catch (\Exception $e) {
             error_log("Failed to bulk sync connections after settings update: " . $e->getMessage());
+            $syncFailed[] = $e->getMessage();
         }
 
-        Session::flash('success', 'Guacamole integration and default connection settings updated successfully and applied to all connections.');
-        header('Location: ' . $config['url'] . '/settings/guacamole');
+        $messages = ['Guacamole settings saved.'];
+        if (!$htaccessOk) {
+            $messages[] = 'Proxy .htaccess could not be updated; check write permissions.';
+        }
+        if ($apiTestError !== '') {
+            $messages[] = 'Guacamole API test failed: ' . $apiTestError;
+        } else {
+            $messages[] = 'Guacamole API login succeeded.';
+        }
+        if (!empty($syncFailed)) {
+            $messages[] = 'Guacamole did not update these connections (RDP will keep old settings until this succeeds): ' . implode('; ', array_slice($syncFailed, 0, 5));
+            Session::flash('error', implode(' ', $messages));
+        } else {
+            $messages[] = 'Defaults were applied to all connections.';
+            Session::flash('success', implode(' ', $messages));
+        }
+        \App\Helpers\Http::redirect($config['url'] . '/settings/guacamole');
         exit;
     }
 }

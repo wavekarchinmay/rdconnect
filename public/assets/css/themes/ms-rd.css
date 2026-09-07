@@ -1,0 +1,299 @@
+/* Microsoft Remote Desktop Android (RD Client) — red connection-center chrome */
+html[data-ui-pack="ms-rd"] {
+    --accent-indigo: #e81123 !important;
+    --accent-purple: #ff4d4d !important;
+    --accent-glow-rgb: 232, 17, 35 !important;
+    --panel-bg: #3a1518 !important;
+    --panel-border: #7a2a30 !important;
+    --text-primary: #fff5f5 !important;
+    --text-secondary: #f0c4c7 !important;
+    --card-shadow: 0 2px 10px rgba(80, 0, 8, 0.45) !important;
+    --bg-gradient-dark: #7a0c16 !important;
+    --pack-radius: 8px;
+    --pack-sidebar-bg: #5c0d14;
+    --pack-nav-active-bg: #e81123;
+    --pack-nav-active-fg: #ffffff;
+    --pack-bar: #c50517;
+}
+
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] {
+    --panel-bg: #ffffff !important;
+    --panel-border: #e8e8e8 !important;
+    --text-primary: #1a1a1a !important;
+    --text-secondary: #5d5d5d !important;
+    --bg-gradient-dark: #ffffff !important;
+    --pack-sidebar-bg: #c50517;
+    --pack-bar: #c50517;
+    --accent-indigo: #c50517 !important;
+    --accent-purple: #e81123 !important;
+    --pack-nav-active-bg: rgba(255, 255, 255, 0.22);
+    --pack-nav-active-fg: #ffffff;
+}
+
+html[data-ui-pack="ms-rd"] body {
+    font-family: 'Segoe UI Variable', 'Segoe UI', Roboto, system-ui, sans-serif !important;
+    background: #8b0a12 !important;
+    background-image: linear-gradient(180deg, #c50517 0%, #8b0a12 38%, #4a070c 100%) !important;
+    color: var(--text-primary) !important;
+}
+
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #1a1a1a !important;
+}
+
+html[data-ui-pack="ms-rd"] #app-container,
+html[data-ui-pack="ms-rd"] #main-content {
+    background: transparent !important;
+}
+
+html[data-ui-pack="ms-rd"] #sidebar {
+    background: #5c0d14 !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar {
+    background: #c50517 !important;
+    border-right: 0 !important;
+}
+
+html[data-ui-pack="ms-rd"] .sidebar-brand,
+html[data-ui-pack="ms-rd"] .sidebar-brand i {
+    background: none !important;
+    -webkit-background-clip: unset !important;
+    -webkit-text-fill-color: #ffffff !important;
+    color: #ffffff !important;
+    filter: none !important;
+    font-weight: 700 !important;
+}
+
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .sidebar-brand,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .sidebar-brand i,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .sidebar-brand .bi {
+    background: none !important;
+    -webkit-background-clip: unset !important;
+    -webkit-text-fill-color: #ffffff !important;
+    color: #ffffff !important;
+    filter: none !important;
+}
+
+html[data-ui-pack="ms-rd"] .nav-link-custom {
+    color: #f7d4d6 !important;
+    border-radius: 6px !important;
+    border-left: 0 !important;
+}
+
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .nav-link-custom,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .nav-link-custom i {
+    color: #ffffff !important;
+}
+
+html[data-ui-pack="ms-rd"] .nav-link-custom.active,
+html[data-ui-pack="ms-rd"] .nav-link-custom.active i,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .nav-link-custom.active,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .nav-link-custom.active i {
+    background: #ffffff !important;
+    color: #c50517 !important;
+    -webkit-text-fill-color: #c50517 !important;
+    box-shadow: none !important;
+    border-left: 0 !important;
+}
+
+html[data-ui-pack="ms-rd"] .top-navbar {
+    background: #c50517 !important;
+    border-bottom: 0 !important;
+    color: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+html[data-ui-pack="ms-rd"] .top-navbar h4,
+html[data-ui-pack="ms-rd"] .top-navbar .fw-bold,
+html[data-ui-pack="ms-rd"] #sidebar-toggle-btn,
+html[data-ui-pack="ms-rd"] .theme-circle-btn,
+html[data-ui-pack="ms-rd"] .theme-circle-btn i {
+    color: #ffffff !important;
+}
+
+html[data-ui-pack="ms-rd"] .glass-card,
+html[data-ui-pack="ms-rd"] .login-card,
+html[data-ui-pack="ms-rd"] .tfa-card,
+html[data-ui-pack="ms-rd"] .setup-card {
+    background: #3a1518 !important;
+    border: 1px solid #7a2a30 !important;
+    border-radius: 8px !important;
+    color: #fff5f5 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .glass-card,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .login-card,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .tfa-card,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .setup-card,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .setup-card {
+    background: #ffffff !important;
+    border: 1px solid #e8e8e8 !important;
+    color: #1a1a1a !important;
+    box-shadow: 0 12px 32px rgba(197, 5, 23, 0.12) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .brand-logo,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .brand-logo i,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .brand-logo,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .setup-card .brand-logo {
+    background: none !important;
+    -webkit-background-clip: unset !important;
+    background-clip: unset !important;
+    -webkit-text-fill-color: #c50517 !important;
+    color: #c50517 !important;
+}
+
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .text-secondary,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-label,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-check-label,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .page-lead,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .text-secondary,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .form-label,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .setup-card .text-secondary {
+    color: #5d5d5d !important;
+}
+
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-control-custom,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-control,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-control-custom:focus,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .form-control-custom,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .form-control-custom:focus {
+    background: #ffffff !important;
+    border-color: #e0e0e0 !important;
+    color: #1a1a1a !important;
+    box-shadow: none !important;
+}
+
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .input-group {
+    background: #ffffff !important;
+    border-color: #e0e0e0 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .input-group-text,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card #toggle-password {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #c50517 !important;
+}
+
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-control-custom::placeholder,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .form-control-custom::placeholder {
+    color: #9a9a9a !important;
+}
+
+html[data-ui-pack="ms-rd"] .btn-premium,
+html[data-ui-pack="ms-rd"] .btn-login,
+html[data-ui-pack="ms-rd"] .btn-tfa,
+html[data-ui-pack="ms-rd"] .btn-setup,
+html[data-ui-pack="ms-rd"] .btn-primary {
+    background: #e81123 !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    color: #ffffff !important;
+}
+html[data-ui-pack="ms-rd"] .nav-tab-custom,
+html[data-ui-pack="ms-rd"] .chrome-mode-switch button {
+    background: rgba(255,255,255,.06) !important;
+    border: 1px solid var(--panel-border) !important;
+    border-radius: 6px !important;
+    color: var(--text-secondary) !important;
+    -webkit-text-fill-color: var(--text-secondary) !important;
+    box-shadow: none !important;
+}
+html[data-ui-pack="ms-rd"] .nav-tab-custom.active,
+html[data-ui-pack="ms-rd"] .nav-tab-custom.active i,
+html[data-ui-pack="ms-rd"] .chrome-mode-switch button.is-active {
+    background: #e81123 !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+html[data-ui-pack="ms-rd"] .form-control-custom,
+html[data-ui-pack="ms-rd"] .form-select-custom,
+html[data-ui-pack="ms-rd"] .form-control,
+html[data-ui-pack="ms-rd"] .form-select {
+    background: #2a1012 !important;
+    border: 1px solid #7a2a30 !important;
+    color: #fff5f5 !important;
+    border-radius: 6px !important;
+}
+
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .form-control-custom,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .form-select-custom,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .form-control,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .form-select {
+    background: #ffffff !important;
+    border: 1px solid #f0c9cc !important;
+    color: #3a0a0e !important;
+}
+
+html[data-ui-pack="ms-rd"] .user-profile-badge,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .user-profile-badge {
+    background: #ffffff !important;
+    border: 0 !important;
+    color: #c50517 !important;
+}
+html[data-ui-pack="ms-rd"] .user-profile-badge .fw-semibold,
+html[data-ui-pack="ms-rd"] .user-profile-badge .text-secondary,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .user-profile-badge .fw-semibold,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .user-profile-badge .text-secondary {
+    color: #c50517 !important;
+}
+html[data-ui-pack="ms-rd"] .user-profile-badge .rounded-circle,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .user-profile-badge .rounded-circle {
+    background: #c50517 !important;
+    color: #ffffff !important;
+}
+html[data-ui-pack="ms-rd"] .user-profile-badge .btn-link,
+html[data-ui-pack="ms-rd"] .user-profile-badge .text-danger,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .user-profile-badge .btn-link,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .user-profile-badge .text-danger {
+    color: #c50517 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar-close-btn {
+    color: #ffffff !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #main-content,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] main.container-fluid {
+    background: #ffffff !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .text-white,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .text-secondary,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .text-white-50 {
+    color: #ffffff !important;
+}
+
+html[data-ui-pack="ms-rd"] body.login-pack {
+    background: #c50517 !important;
+    background-image: linear-gradient(180deg, #e81123 0%, #8b0a12 55%, #4a070c 100%) !important;
+}
+
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack {
+    background: #ffffff !important;
+    background-image: none !important;
+}
+
+html[data-ui-pack="ms-rd"].has-wallpaper body,
+html[data-ui-pack="ms-rd"].has-wallpaper #app-container {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+html[data-ui-pack="ms-rd"] .rdc-wallpaper-scrim {
+    background: rgba(197, 5, 23, var(--rdc-scrim-alpha, 0.42)) !important;
+}

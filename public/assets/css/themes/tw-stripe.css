@@ -1,0 +1,134 @@
+[data-ui-pack="tw-stripe"] {
+    --accent-indigo: #635bff;
+    --accent-purple: #7a73ff;
+    --accent-glow-rgb: 99,91,255;
+    --panel-bg: #1a1a2e;
+    --panel-border: rgba(255,255,255,.08);
+    --text-primary: #f6f9fc;
+    --text-secondary: #adbdcc;
+    --card-shadow: 0 12px 32px rgba(0,0,0,.35);
+    --bg-gradient-dark: #0a2540;
+    --pack-radius: 12px;
+    --pack-font: Inter, ui-sans-serif, system-ui, sans-serif;
+    --pack-sidebar-bg: #0a2540;
+    --pack-nav-active-bg: #635bff;
+    --pack-nav-active-fg: #fff;
+    --pack-bar: #0a2540;
+}
+[data-ui-pack="tw-stripe"][data-bs-theme="light"] {
+    --panel-bg: #fff;
+    --panel-border: #e6ecf1;
+    --text-primary: #0a2540;
+    --text-secondary: #425466;
+    --card-shadow: 0 8px 24px rgba(15,23,42,.06);
+    --bg-gradient-dark: #f6f9fc;
+    --pack-sidebar-bg: #0a2540;
+    --pack-bar: #fff;
+    --accent-indigo: #635bff;
+    --accent-purple: #7a73ff;
+}
+[data-ui-pack="tw-stripe"] body {
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    background: #0a2540 !important;
+    color: var(--text-primary);
+}
+[data-ui-pack="tw-stripe"][data-bs-theme="light"] body {
+    background: #f6f9fc !important;
+}
+[data-ui-pack="tw-stripe"] #sidebar {
+    background: var(--pack-sidebar-bg);
+    border-right: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    
+}
+[data-ui-pack="tw-stripe"] .sidebar-brand {
+    background: none;
+    -webkit-text-fill-color: #fff;
+    color: #fff;
+    filter: none;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+[data-ui-pack="tw-stripe"] .nav-link-custom {
+    border-left: 0;
+    border-radius: 8px;
+    margin: 0.2rem 0.7rem;
+    
+}
+[data-ui-pack="tw-stripe"] .nav-link-custom.active {
+    background: var(--pack-nav-active-bg) !important;
+    color: var(--pack-nav-active-fg) !important;
+    box-shadow: none;
+    border-left: 0;
+    transform: none;
+}
+[data-ui-pack="tw-stripe"] .nav-link-custom.active i { color: var(--pack-nav-active-fg) !important; }
+[data-ui-pack="tw-stripe"] .top-navbar {
+    background: var(--pack-bar);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    
+}
+[data-ui-pack="tw-stripe"] .glass-card,
+[data-ui-pack="tw-stripe"] .login-card,
+[data-ui-pack="tw-stripe"] .tfa-card,
+[data-ui-pack="tw-stripe"] .setup-card {
+    background: var(--panel-bg);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: var(--pack-radius);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+[data-ui-pack="tw-stripe"] .btn-premium,
+[data-ui-pack="tw-stripe"] .btn-login,
+[data-ui-pack="tw-stripe"] .btn-tfa,
+[data-ui-pack="tw-stripe"] .btn-setup,
+[data-ui-pack="tw-stripe"] .btn-primary {
+    background: #635bff !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(99,91,255,.35);
+}
+[data-ui-pack="tw-stripe"] .nav-tab-custom,
+[data-ui-pack="tw-stripe"] .chrome-mode-switch button {
+    background: rgba(255,255,255,.06) !important;
+    border: 1px solid var(--panel-border) !important;
+    border-radius: 8px !important;
+    color: var(--text-secondary) !important;
+    -webkit-text-fill-color: var(--text-secondary) !important;
+    box-shadow: none !important;
+}
+[data-ui-pack="tw-stripe"] .nav-tab-custom.active,
+[data-ui-pack="tw-stripe"] .nav-tab-custom.active i,
+[data-ui-pack="tw-stripe"] .chrome-mode-switch button.is-active {
+    background: #635bff !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    box-shadow: 0 4px 12px rgba(99,91,255,.35);
+}
+[data-ui-pack="tw-stripe"] .form-control-custom,
+[data-ui-pack="tw-stripe"] .form-select-custom,
+[data-ui-pack="tw-stripe"] .form-control,
+[data-ui-pack="tw-stripe"] .form-select {
+    border-radius: 8px !important;
+    background: rgba(255,255,255,.06) !important;
+    border: 1px solid rgba(255,255,255,.12) !important;
+    color: var(--text-primary) !important;
+}
+[data-ui-pack="tw-stripe"] .user-profile-badge {
+    background: rgba(255,255,255,.06);
+    border-radius: var(--pack-radius);
+}
+[data-ui-pack="tw-stripe"] .theme-circle-btn {
+    border-radius: 999px;
+}
+[data-ui-pack="tw-stripe"] body.login-pack,
+[data-ui-pack="tw-stripe"] .login-wrap {
+    background: linear-gradient(180deg,#0a2540,#0f3a66) !important;
+}

@@ -104,16 +104,20 @@ class GoogleAuthenticator
      */
     public function getQRCodeGoogleUrl($name, $secret, $title = null, $params = array())
     {
-        $width = !empty($params['width']) && (int) $params['width'] > 0 ? (int) $params['width'] : 200;
-        $height = !empty($params['height']) && (int) $params['height'] > 0 ? (int) $params['height'] : 200;
-        $level = !empty($params['level']) && array_search($params['level'], array('L', 'M', 'Q', 'H')) !== false ? $params['level'] : 'M';
+        return $this->getOtpAuthUri($name, $secret, $title);
+    }
 
-        $urlencoded = urlencode('otpauth://totp/'.$name.'?secret='.$secret.'');
-        if (isset($title)) {
-            $urlencoded .= urlencode('&issuer='.urlencode($title));
+    /**
+     * otpauth:// URI for local QR rendering. Never send the secret to a third-party image API.
+     */
+    public function getOtpAuthUri($name, $secret, $title = null)
+    {
+        $label = rawurlencode((string)$name);
+        $uri = 'otpauth://totp/' . $label . '?secret=' . rawurlencode((string)$secret) . '&digits=6&period=30';
+        if (!empty($title)) {
+            $uri .= '&issuer=' . rawurlencode((string)$title);
         }
-
-        return "https://api.qrserver.com/v1/create-qr-code/?data=$urlencoded&size=${width}x${height}&ecc=$level";
+        return $uri;
     }
 
     /**

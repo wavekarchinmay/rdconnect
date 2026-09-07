@@ -13,7 +13,7 @@ use App\Helpers\CSRF;
             <div class="card-body p-4">
                 <p class="text-secondary small mb-4">Select the logs, export format, and date range. If date range is left empty, all historical records will be exported.</p>
                 
-                <form action="<?php echo $baseUrl; ?>/logs/export/download" method="POST">
+                <form action="<?php echo $baseUrl; ?>/logs/export/download" method="POST" data-no-ajax>
                     <!-- CSRF Protection -->
                     <?php echo CSRF::input(); ?>
 

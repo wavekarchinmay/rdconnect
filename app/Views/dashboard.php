@@ -170,8 +170,8 @@ require __DIR__ . '/header.php';
                 <div class="premium-icon-wrapper mx-auto mb-4 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; border-radius: 24px; background: linear-gradient(135deg, var(--accent-indigo, #6366f1) 0%, var(--accent-purple, #a855f7) 100%); box-shadow: 0 8px 24px rgba(99, 102, 241, 0.25);">
                     <i class="bi bi-cpu text-white fs-1 animate-pulse" style="color: #ffffff !important;"></i>
                 </div>
-                <h1 class="display-6 fw-bold mb-3 text-white">Welcome to RDConnect</h1>
-                <p class="text-secondary mx-auto mb-4" style="max-width: 600px; font-size: 1.05rem; line-height: 1.65;">
+                <h1 class="display-6 fw-bold mb-3 text-white">Welcome to <?php echo htmlspecialchars(\App\Helpers\Branding::name()); ?></h1>
+                <p class="page-lead mx-auto mb-4" style="max-width: 600px; font-size: 1.05rem; line-height: 1.65;">
                     Your premium gateway for secure, high-performance remote terminal access. Launch and monitor connection sessions with single-click simplicity.
                 </p>
                 <div class="d-flex flex-wrap justify-content-center gap-3">

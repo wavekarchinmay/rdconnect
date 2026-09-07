@@ -1,0 +1,49 @@
+/* Shared motion for non-classic packs. Respect reduced motion. */
+[data-ui-pack]:not([data-ui-pack="classic"]) #sidebar {
+    transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.3s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+[data-ui-pack]:not([data-ui-pack="classic"]) .nav-link-custom {
+    transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+[data-ui-pack]:not([data-ui-pack="classic"]) .nav-link-custom:active {
+    transform: scale(0.97);
+}
+[data-ui-pack]:not([data-ui-pack="classic"]) .glass-card,
+[data-ui-pack]:not([data-ui-pack="classic"]) .login-card,
+[data-ui-pack]:not([data-ui-pack="classic"]) .tfa-card,
+[data-ui-pack]:not([data-ui-pack="classic"]) .setup-card {
+    animation: rdc-pack-rise 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-ui-pack]:not([data-ui-pack="classic"]) .top-navbar {
+    animation: rdc-pack-fade 0.28s ease;
+}
+[data-ui-pack]:not([data-ui-pack="classic"]) .theme-circle-btn,
+[data-ui-pack]:not([data-ui-pack="classic"]) .btn {
+    transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+[data-ui-pack]:not([data-ui-pack="classic"]) .btn:active,
+[data-ui-pack]:not([data-ui-pack="classic"]) .theme-circle-btn:active {
+    transform: scale(0.96);
+}
+
+@keyframes rdc-pack-rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes rdc-pack-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes rdc-glass-sheen {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-ui-pack]:not([data-ui-pack="classic"]) *,
+    [data-ui-pack]:not([data-ui-pack="classic"]) *::before,
+    [data-ui-pack]:not([data-ui-pack="classic"]) *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

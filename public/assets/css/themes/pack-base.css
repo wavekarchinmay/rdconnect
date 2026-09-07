@@ -1,0 +1,82 @@
+/* iOS Safari / Chrome + responsive rules for non-classic packs */
+html[data-ui-pack]:not([data-ui-pack="classic"]) {
+    color-scheme: dark;
+}
+html[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] {
+    color-scheme: light;
+}
+
+[data-ui-pack]:not([data-ui-pack="classic"]) body {
+    min-height: 100%;
+    min-height: 100dvh;
+}
+
+[data-ui-pack]:not([data-ui-pack="classic"]) #sidebar {
+    height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    -webkit-overflow-scrolling: touch;
+}
+[data-ui-pack]:not([data-ui-pack="classic"]) .top-navbar {
+    padding-top: calc(0.75rem + env(safe-area-inset-top));
+    padding-right: calc(1rem + env(safe-area-inset-right));
+}
+[data-ui-pack]:not([data-ui-pack="classic"]) main.container-fluid {
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+}
+[data-ui-pack]:not([data-ui-pack="classic"]) .rdc-toast-stack {
+    top: calc(0.75rem + env(safe-area-inset-top));
+    right: calc(0.75rem + env(safe-area-inset-right));
+}
+
+[data-ui-pack]:not([data-ui-pack="classic"]) .nav-link-custom,
+[data-ui-pack]:not([data-ui-pack="classic"]) .theme-circle-btn,
+[data-ui-pack]:not([data-ui-pack="classic"]) #sidebar-toggle-btn {
+    min-height: 44px;
+}
+
+@media (max-width: 991.98px) {
+    [data-ui-pack]:not([data-ui-pack="classic"]) #sidebar {
+        position: fixed;
+        transform: translateX(-105%);
+        margin-left: 0 !important;
+        z-index: 1040;
+    }
+    [data-ui-pack]:not([data-ui-pack="classic"]) #sidebar.show {
+        transform: translateX(0);
+    }
+}
+
+@media (max-width: 767.98px) {
+    [data-ui-pack]:not([data-ui-pack="classic"]) .form-control,
+    [data-ui-pack]:not([data-ui-pack="classic"]) .form-control-custom,
+    [data-ui-pack]:not([data-ui-pack="classic"]) .form-select,
+    [data-ui-pack]:not([data-ui-pack="classic"]) .form-select-custom {
+        font-size: 16px !important;
+    }
+}
+
+@media (pointer: coarse) {
+    [data-ui-pack]:not([data-ui-pack="classic"]) .nav-link-custom:hover {
+        transform: none;
+    }
+}
+
+[data-ui-pack]:not([data-ui-pack="classic"]) .login-card .form-control-custom,
+[data-ui-pack]:not([data-ui-pack="classic"]) .tfa-card .form-control-custom {
+    color: var(--text-primary) !important;
+}
+
+/* Buttons and RD tiles follow the pack corner radius */
+html[data-ui-pack]:not([data-ui-pack="classic"]) .btn,
+html[data-ui-pack]:not([data-ui-pack="classic"]) .btn-premium,
+html[data-ui-pack]:not([data-ui-pack="classic"]) .btn-login,
+html[data-ui-pack]:not([data-ui-pack="classic"]) .btn-tfa,
+html[data-ui-pack]:not([data-ui-pack="classic"]) .btn-setup,
+html[data-ui-pack]:not([data-ui-pack="classic"]) .btn-primary,
+html[data-ui-pack]:not([data-ui-pack="classic"]) .rd-pc-connect,
+html[data-ui-pack]:not([data-ui-pack="classic"]) .rd-pc-card,
+html[data-ui-pack]:not([data-ui-pack="classic"]) .nav-tab-custom,
+html[data-ui-pack]:not([data-ui-pack="classic"]) .chrome-mode-switch button {
+    border-radius: var(--pack-radius, 10px) !important;
+}

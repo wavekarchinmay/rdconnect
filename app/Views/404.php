@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" <?php echo \App\Helpers\Theme::htmlAttrs(); ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>404 - Page Not Found</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <?php require __DIR__ . '/partials/head-assets.php'; ?>
     <style>
         body {
             background: radial-gradient(circle at center, #1e293b, #0f172a);
@@ -35,6 +34,7 @@
             margin-bottom: 0.5rem;
         }
     </style>
+    <?php require __DIR__ . '/partials/theme-assets.php'; ?>
 </head>
 <body>
     <div class="error-card">
@@ -43,5 +43,6 @@
         <p class="text-secondary mb-4">The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.</p>
         <a href="index.php" class="btn btn-indigo px-4 py-2 text-white" style="background: #6366f1;">Back to Dashboard</a>
     </div>
+<?php require __DIR__ . '/partials/notify.php'; ?>
 </body>
 </html>

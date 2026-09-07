@@ -9,12 +9,27 @@ $baseUrl = $config['url'];
 
 <!-- Global JS Variables -->
 <script>
-    const BASE_URL = "<?php echo $baseUrl; ?>";
+    const BASE_URL = <?php echo json_encode($baseUrl); ?>;
     const CSRF_TOKEN = "<?php echo App\Helpers\CSRF::generate(); ?>";
+    function loginUrlWithReturn() {
+        let path = window.location.pathname || '/dashboard';
+        try {
+            const base = new URL(BASE_URL, window.location.origin);
+            const basePath = (base.pathname || '').replace(/\/$/, '');
+            if (basePath && path.indexOf(basePath) === 0) {
+                path = path.slice(basePath.length) || '/dashboard';
+            }
+        } catch (e) {}
+        if (path.charAt(0) !== '/') {
+            path = '/' + path;
+        }
+        const b64 = btoa(path).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        return BASE_URL + '/login?redirect=' + encodeURIComponent(b64);
+    }
 </script>
 
 <!-- Bootstrap 5 Bundle JS (with Popper) -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<?php echo htmlspecialchars(rtrim($baseUrl, '/')); ?>/assets/js/bootstrap.bundle.min.js"></script>
 
 <!-- Custom Dashboard Logic -->
 <script>
@@ -61,9 +76,6 @@ document.addEventListener("DOMContentLoaded", function() {
                     } else {
                         icon.className = "bi bi-moon-fill";
                     }
-                    
-                    // Reload to update PHP layout rendering consistently
-                    window.location.reload();
                 }
             })
             .catch(error => console.error("Theme toggle request failed:", error));
@@ -85,7 +97,11 @@ document.addEventListener("DOMContentLoaded", function() {
             .then(response => response.json())
             .then(data => {
                 if (data.status === "success") {
-                    window.location.reload();
+                    const applied = data.style || style;
+                    document.documentElement.setAttribute("data-theme-style", applied);
+                    document.querySelectorAll(".btn-style-select").forEach(item => {
+                        item.classList.toggle("active", item.getAttribute("data-style") === applied);
+                    });
                 }
             })
             .catch(error => console.error("Theme style change failed:", error));
@@ -120,7 +136,7 @@ document.addEventListener("DOMContentLoaded", function() {
             .then(response => response.json())
             .then(data => {
                 if (data && data.authenticated === false) {
-                    window.location.href = BASE_URL + "/login";
+                    window.location.href = loginUrlWithReturn();
                 }
             })
             .catch(error => {
@@ -129,5 +145,6 @@ document.addEventListener("DOMContentLoaded", function() {
     }, 5000);
 });
 </script>
+<?php require __DIR__ . '/partials/notify.php'; ?>
 </body>
 </html>

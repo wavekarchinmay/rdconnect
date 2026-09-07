@@ -4,11 +4,13 @@
 namespace App\Services;
 
 use App\Helpers\Database;
+use App\Helpers\GuacamoleProxy;
 use App\Models\User;
 use App\Models\Connection;
 use App\Models\SessionLog;
 use App\Models\ActivityLog;
 use App\Helpers\Session;
+use App\Helpers\CSRF;
 use App\Models\UserSession;
 use Exception;
 use PDO;
@@ -17,8 +19,8 @@ class RDConnectPanelManager {
     private $rdcService;
     private $appConfig;
 
-    public function __construct() {
-        $this->rdcService = new RDConnectService();
+    public function __construct(?RDConnectService $rdcService = null) {
+        $this->rdcService = $rdcService ?: new RDConnectService();
         $this->appConfig = require dirname(__DIR__, 2) . '/config/app.php';
     }
 
@@ -53,19 +55,10 @@ class RDConnectPanelManager {
             if ($rememberMe) {
                 $token = bin2hex(random_bytes(32));
                 User::update($user['uid'], ['remember_token' => $token]);
-                
-                // Save cookie for 30 days
-                setcookie(
-                    'remember_token', 
-                    $token, 
-                    time() + (30 * 24 * 60 * 60), 
-                    '/', 
-                    '', 
-                    $this->appConfig['https_required'] ?? false, 
-                    true
-                );
+                Session::setPersistentCookie('remember_token', $token, 30 * 24 * 60 * 60);
             }
 
+            CSRF::rotate();
             ActivityLog::log($user['uid'], 'login_success', "Logged in successfully", $ipAddress);
             return true;
         }
@@ -87,15 +80,22 @@ class RDConnectPanelManager {
             $user = User::findByRememberToken($token);
             
             if ($user && $user['status'] === 'active') {
+                if (\App\Models\UserTwoFactor::isRequiredForUser($user, $this->appConfig)) {
+                    return false;
+                }
                 Session::regenerate(true);
                 Session::set('user_id', $user['uid']);
                 Session::set('user_name', $user['username']);
                 Session::set('user_role', $user['role']);
                 Session::set('last_activity', time());
+                if (!empty($user['must_change_password'])) {
+                    Session::set('must_change_password', 1);
+                }
                 
                 // Track in database active user sessions
                 UserSession::create($user['uid'], session_id(), \App\Helpers\Session::getClientIp(), $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown');
                 
+                CSRF::rotate();
                 ActivityLog::log($user['uid'], 'login_autologin', "Logged in automatically via remember-me cookie", \App\Helpers\Session::getClientIp());
                 return true;
             }
@@ -116,7 +116,7 @@ class RDConnectPanelManager {
         }
         
         if (isset($_COOKIE['remember_token'])) {
-            setcookie('remember_token', '', time() - 3600, '/');
+            Session::setPersistentCookie('remember_token', '', -3600);
         }
         
         if ($userId !== '') {
@@ -198,16 +198,20 @@ class RDConnectPanelManager {
             throw new Exception("Access Denied: You do not have permission to access this remote connection.");
         }
 
-        // 2. Synchronize Connection in RDConnect if not yet done
+        // 2. Push current protocol defaults into Guacamole (ignore-cert, security, etc.)
+        $this->syncConnection($connectionId);
+        $connection = Connection::findByRid($connectionId);
+        if (!$connection) {
+            throw new Exception("Remote connection configuration not found.");
+        }
         $rdcConnectionId = $connection['rdc_connection_id'];
         if (empty($rdcConnectionId)) {
-            $rdcConnectionId = $this->rdcService->createConnection($connection);
-            Connection::update($connectionId, ['rdc_connection_id' => $rdcConnectionId]);
+            throw new Exception("Remote connection could not be provisioned in Guacamole.");
         }
 
         // 3. Create a unique, isolated RDConnect User dynamic account
         $rdcUsername = "appuser_" . $userId . "_" . $connectionId;
-        $rdcPassword = hash('sha256', $this->appConfig['app_key'] . $userId . "_" . $connectionId . "_" . $rdcConnectionId);
+        $rdcPassword = bin2hex(random_bytes(32));
 
         try {
             // Sync user in RDConnect
@@ -225,7 +229,7 @@ class RDConnectPanelManager {
                     Connection::update($connectionId, ['rdc_connection_id' => $rdcConnectionId]);
                     
                     // Regenerate password with the new connection identifier
-                    $rdcPassword = hash('sha256', $this->appConfig['app_key'] . $userId . "_" . $connectionId . "_" . $rdcConnectionId);
+                    $rdcPassword = bin2hex(random_bytes(32));
                     $this->rdcService->createOrUpdateUser($rdcUsername, $rdcPassword);
                     
                     // Retry granting permission
@@ -251,17 +255,21 @@ class RDConnectPanelManager {
         
         if (!empty($rdcConfig['use_proxy'])) {
             $appConfig = require dirname(__DIR__, 2) . '/config/app.php';
-            $baseUrl = rtrim($appConfig['url'], '/');
-            $rdcUrl = $baseUrl . '/rdservice';
+            $baseUrl = rtrim((string)($appConfig['url'] ?? ''), '/');
+            $basePath = parse_url($baseUrl, PHP_URL_PATH);
+            $basePath = is_string($basePath) ? rtrim($basePath, '/') : '';
+            // Path-only URL keeps the viewer on the same scheme as the page (avoids mixed content behind TLS proxies).
+            $rdcUrl = ($basePath === '' ? '' : $basePath) . '/rdservice';
         } else {
             $rdcUrl = rtrim($rdcConfig['api_base_url'], '/');
         }
         
+        $clientId = GuacamoleProxy::encodeClientIdentifier($rdcConnectionId, $dataSource);
+
         return sprintf(
-            "%s/#/client/c/%s/%s?token=%s",
+            "%s/#/client/%s?token=%s",
             $rdcUrl,
-            $dataSource,
-            $rdcConnectionId,
+            $clientId,
             urlencode($clientToken)
         );
     }

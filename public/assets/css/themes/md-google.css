@@ -1,0 +1,134 @@
+[data-ui-pack="md-google"] {
+    --accent-indigo: #1a73e8;
+    --accent-purple: #174ea6;
+    --accent-glow-rgb: 26,115,232;
+    --panel-bg: #2d2e30;
+    --panel-border: #3c4043;
+    --text-primary: #e8eaed;
+    --text-secondary: #9aa0a6;
+    --card-shadow: 0 1px 2px rgba(0,0,0,.4);
+    --bg-gradient-dark: #202124;
+    --pack-radius: 8px;
+    --pack-font: Roboto, Inter, system-ui, sans-serif;
+    --pack-sidebar-bg: #202124;
+    --pack-nav-active-bg: #394457;
+    --pack-nav-active-fg: #8ab4f8;
+    --pack-bar: #1a73e8;
+}
+[data-ui-pack="md-google"][data-bs-theme="light"] {
+    --panel-bg: #fff;
+    --panel-border: #dadce0;
+    --text-primary: #202124;
+    --text-secondary: #5f6368;
+    --card-shadow: 0 1px 2px rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15);
+    --bg-gradient-dark: #f8f9fa;
+    --pack-sidebar-bg: #fff;
+    --pack-bar: #1a73e8;
+    --accent-indigo: #1a73e8;
+    --accent-purple: #174ea6;
+}
+[data-ui-pack="md-google"] body {
+    font-family: Roboto, Inter, system-ui, sans-serif;
+    background: #202124 !important;
+    color: var(--text-primary);
+}
+[data-ui-pack="md-google"][data-bs-theme="light"] body {
+    background: #f8f9fa !important;
+}
+[data-ui-pack="md-google"] #sidebar {
+    background: var(--pack-sidebar-bg);
+    border-right: 1px solid #3c4043;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    
+}
+[data-ui-pack="md-google"] .sidebar-brand {
+    background: none;
+    -webkit-text-fill-color: #fff;
+    color: #fff;
+    filter: none;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+[data-ui-pack="md-google"] .nav-link-custom {
+    border-left: 4px solid transparent;
+    border-radius: 0 20px 20px 0;
+    margin: 0.1rem 0 0.1rem 0;
+    margin-right:12px;
+}
+[data-ui-pack="md-google"] .nav-link-custom.active {
+    background: var(--pack-nav-active-bg) !important;
+    color: var(--pack-nav-active-fg) !important;
+    box-shadow: none;
+    border-left: 4px solid #8ab4f8;
+    transform: none;
+}
+[data-ui-pack="md-google"] .nav-link-custom.active i { color: var(--pack-nav-active-fg) !important; }
+[data-ui-pack="md-google"] .top-navbar {
+    background: var(--pack-bar);
+    border-bottom: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color:#fff;
+}
+[data-ui-pack="md-google"] .glass-card,
+[data-ui-pack="md-google"] .login-card,
+[data-ui-pack="md-google"] .tfa-card,
+[data-ui-pack="md-google"] .setup-card {
+    background: var(--panel-bg);
+    border: 1px solid #3c4043;
+    border-radius: var(--pack-radius);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+[data-ui-pack="md-google"] .btn-premium,
+[data-ui-pack="md-google"] .btn-login,
+[data-ui-pack="md-google"] .btn-tfa,
+[data-ui-pack="md-google"] .btn-setup,
+[data-ui-pack="md-google"] .btn-primary {
+    background: #1a73e8 !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    color: #fff !important;
+    box-shadow: none;
+}
+[data-ui-pack="md-google"] .nav-tab-custom,
+[data-ui-pack="md-google"] .chrome-mode-switch button {
+    background: rgba(255,255,255,.06) !important;
+    border: 1px solid var(--panel-border) !important;
+    border-radius: 4px !important;
+    color: var(--text-secondary) !important;
+    -webkit-text-fill-color: var(--text-secondary) !important;
+    box-shadow: none !important;
+}
+[data-ui-pack="md-google"] .nav-tab-custom.active,
+[data-ui-pack="md-google"] .nav-tab-custom.active i,
+[data-ui-pack="md-google"] .chrome-mode-switch button.is-active {
+    background: #1a73e8 !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    box-shadow: none !important;
+}
+[data-ui-pack="md-google"] .form-control-custom,
+[data-ui-pack="md-google"] .form-select-custom,
+[data-ui-pack="md-google"] .form-control,
+[data-ui-pack="md-google"] .form-select {
+    border-radius: 4px !important;
+    background: #303134 !important;
+    border: 1px solid #5f6368 !important;
+    color: var(--text-primary) !important;
+}
+[data-ui-pack="md-google"] .user-profile-badge {
+    background: #303134;
+    border-radius: var(--pack-radius);
+}
+[data-ui-pack="md-google"] .theme-circle-btn {
+    border-radius: 50%;
+}
+[data-ui-pack="md-google"] body.login-pack,
+[data-ui-pack="md-google"] .login-wrap {
+    background: #202124 !important;
+}

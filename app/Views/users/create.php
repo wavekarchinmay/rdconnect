@@ -80,6 +80,14 @@ $superuser = $config['superuser'] ?? 'admin';
                             <div class="form-text text-secondary small">Controls how many remote connection sessions this user can run simultaneously.</div>
                         </div>
 
+                        <div class="col-12">
+                            <div class="form-check form-switch form-switch-custom">
+                                <input class="form-check-input" type="checkbox" id="allow_file_transfer" name="allow_file_transfer" value="1" checked>
+                                <label class="form-check-label text-white small fw-medium" for="allow_file_transfer">Allow file transfer in the viewer</label>
+                            </div>
+                            <div class="form-text text-secondary small">Shows the viewer upload overlay. Actual transfer uses Guacamole RDP drive or SFTP (Ctrl+Alt+Shift menu).</div>
+                        </div>
+
                         <!-- Two-Factor Authentication Enforcement -->
                         <?php if (App\Helpers\Session::get('user_name') === $superuser): ?>
                         <div class="col-12 mt-3">

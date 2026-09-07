@@ -1,17 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" <?php echo \App\Helpers\Theme::htmlAttrs(); ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Application Error - RDConnect</title>
-    <!-- Google Fonts - Outfit & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <title>Application Error - <?php echo htmlspecialchars(\App\Helpers\Branding::name()); ?></title>
+    <?php require __DIR__ . '/partials/head-assets.php'; ?>
     <style>
         body {
             background: radial-gradient(circle at center, #1e293b, #0f172a);
@@ -42,6 +35,17 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+        .data-kv {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .data-kv .data-row {
+            display: grid;
+            grid-template-columns: 7.5rem minmax(0, 1fr);
+            gap: 0.35rem 1rem;
+            align-items: start;
+        }
         .trace-panel {
             background: rgba(15, 23, 42, 0.6);
             border: 1px solid rgba(255, 255, 255, 0.05);
@@ -65,6 +69,7 @@
             transform: translateY(-1px);
         }
     </style>
+    <?php require __DIR__ . '/partials/theme-assets.php'; ?>
 </head>
 <body>
     <div class="error-card">
@@ -90,27 +95,23 @@
                 </div>
             </div>
             
-            <div class="table-responsive mb-4">
-                <table class="table table-dark table-borderless mb-0 align-middle" style="background: transparent;">
-                    <tbody>
-                        <tr>
-                            <td class="text-secondary fw-semibold py-1.5 ps-0" style="width: 120px;">Type</td>
-                            <td class="font-monospace text-warning py-1.5"><?php echo htmlspecialchars($class); ?></td>
-                        </tr>
-                        <tr>
-                            <td class="text-secondary fw-semibold py-1.5 ps-0">Message</td>
-                            <td class="fw-medium text-white py-1.5" style="word-break: break-all;"><?php echo htmlspecialchars($message); ?></td>
-                        </tr>
-                        <tr>
-                            <td class="text-secondary fw-semibold py-1.5 ps-0">File</td>
-                            <td class="font-monospace text-info py-1.5" style="word-break: break-all;"><?php echo htmlspecialchars($file); ?></td>
-                        </tr>
-                        <tr>
-                            <td class="text-secondary fw-semibold py-1.5 ps-0">Line</td>
-                            <td class="font-monospace text-info py-1.5"><?php echo htmlspecialchars($line); ?></td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="data-list data-kv mb-4">
+                <div class="data-row">
+                    <div class="data-cell text-secondary fw-semibold">Type</div>
+                    <div class="data-cell font-monospace text-warning"><?php echo htmlspecialchars($class); ?></div>
+                </div>
+                <div class="data-row">
+                    <div class="data-cell text-secondary fw-semibold">Message</div>
+                    <div class="data-cell fw-medium text-white" style="word-break: break-all;"><?php echo htmlspecialchars($message); ?></div>
+                </div>
+                <div class="data-row">
+                    <div class="data-cell text-secondary fw-semibold">File</div>
+                    <div class="data-cell font-monospace text-info" style="word-break: break-all;"><?php echo htmlspecialchars($file); ?></div>
+                </div>
+                <div class="data-row">
+                    <div class="data-cell text-secondary fw-semibold">Line</div>
+                    <div class="data-cell font-monospace text-info"><?php echo htmlspecialchars($line); ?></div>
+                </div>
             </div>
 
             <h6 class="text-secondary fw-semibold mb-2">Stack Trace</h6>
@@ -126,5 +127,6 @@
             </div>
         <?php endif; ?>
     </div>
+<?php require __DIR__ . '/partials/notify.php'; ?>
 </body>
 </html>

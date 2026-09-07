@@ -1,0 +1,134 @@
+[data-ui-pack="tw-github"] {
+    --accent-indigo: #2f81f7;
+    --accent-purple: #58a6ff;
+    --accent-glow-rgb: 47,129,247;
+    --panel-bg: #161b22;
+    --panel-border: #30363d;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --card-shadow: none;
+    --bg-gradient-dark: #0d1117;
+    --pack-radius: 6px;
+    --pack-font: Inter, ui-sans-serif, system-ui, sans-serif;
+    --pack-sidebar-bg: #010409;
+    --pack-nav-active-bg: #21262d;
+    --pack-nav-active-fg: #e6edf3;
+    --pack-bar: #010409;
+}
+[data-ui-pack="tw-github"][data-bs-theme="light"] {
+    --panel-bg: #fff;
+    --panel-border: #d0d7de;
+    --text-primary: #1f2328;
+    --text-secondary: #656d76;
+    --card-shadow: none;
+    --bg-gradient-dark: #f6f8fa;
+    --pack-sidebar-bg: #fff;
+    --pack-bar: #fff;
+    --accent-indigo: #0969da;
+    --accent-purple: #218bff;
+}
+[data-ui-pack="tw-github"] body {
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    background: #0d1117 !important;
+    color: var(--text-primary);
+}
+[data-ui-pack="tw-github"][data-bs-theme="light"] body {
+    background: #f6f8fa !important;
+}
+[data-ui-pack="tw-github"] #sidebar {
+    background: var(--pack-sidebar-bg);
+    border-right: 1px solid #30363d;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    
+}
+[data-ui-pack="tw-github"] .sidebar-brand {
+    background: none;
+    -webkit-text-fill-color: #e6edf3;
+    color: #e6edf3;
+    filter: none;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+[data-ui-pack="tw-github"] .nav-link-custom {
+    border-left: 0;
+    border-radius: 6px;
+    margin: 0.15rem 0.5rem;
+    
+}
+[data-ui-pack="tw-github"] .nav-link-custom.active {
+    background: var(--pack-nav-active-bg) !important;
+    color: var(--pack-nav-active-fg) !important;
+    box-shadow: none;
+    border-left: 0;
+    transform: none;
+}
+[data-ui-pack="tw-github"] .nav-link-custom.active i { color: var(--pack-nav-active-fg) !important; }
+[data-ui-pack="tw-github"] .top-navbar {
+    background: var(--pack-bar);
+    border-bottom: 1px solid #30363d;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    
+}
+[data-ui-pack="tw-github"] .glass-card,
+[data-ui-pack="tw-github"] .login-card,
+[data-ui-pack="tw-github"] .tfa-card,
+[data-ui-pack="tw-github"] .setup-card {
+    background: var(--panel-bg);
+    border: 1px solid #30363d;
+    border-radius: var(--pack-radius);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+[data-ui-pack="tw-github"] .btn-premium,
+[data-ui-pack="tw-github"] .btn-login,
+[data-ui-pack="tw-github"] .btn-tfa,
+[data-ui-pack="tw-github"] .btn-setup,
+[data-ui-pack="tw-github"] .btn-primary {
+    background: #238636 !important;
+    border: 1px solid #3d9148 !important;
+    border-radius: 6px !important;
+    color: #fff !important;
+    box-shadow: none;
+}
+[data-ui-pack="tw-github"] .nav-tab-custom,
+[data-ui-pack="tw-github"] .chrome-mode-switch button {
+    background: #161b22 !important;
+    border: 1px solid #30363d !important;
+    border-radius: 6px !important;
+    color: var(--text-secondary) !important;
+    -webkit-text-fill-color: var(--text-secondary) !important;
+    box-shadow: none !important;
+}
+[data-ui-pack="tw-github"] .nav-tab-custom.active,
+[data-ui-pack="tw-github"] .nav-tab-custom.active i,
+[data-ui-pack="tw-github"] .chrome-mode-switch button.is-active {
+    background: #238636 !important;
+    border: 1px solid #3d9148 !important;
+    border-radius: 6px !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    box-shadow: none !important;
+}
+[data-ui-pack="tw-github"] .form-control-custom,
+[data-ui-pack="tw-github"] .form-select-custom,
+[data-ui-pack="tw-github"] .form-control,
+[data-ui-pack="tw-github"] .form-select {
+    border-radius: 6px !important;
+    background: #0d1117 !important;
+    border: 1px solid #30363d !important;
+    color: var(--text-primary) !important;
+}
+[data-ui-pack="tw-github"] .user-profile-badge {
+    background: #161b22;
+    border-radius: var(--pack-radius);
+}
+[data-ui-pack="tw-github"] .theme-circle-btn {
+    border-radius: 6px;
+}
+[data-ui-pack="tw-github"] body.login-pack,
+[data-ui-pack="tw-github"] .login-wrap {
+    background: #0d1117 !important;
+}

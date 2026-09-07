@@ -1,0 +1,257 @@
+[data-ui-pack="ios-vision"] {
+    --accent-indigo: #9ad1ff;
+    --accent-purple: #ffd6f5;
+    --accent-glow-rgb: 154,209,255;
+    --panel-bg: rgba(255,255,255,.1);
+    --panel-border: rgba(255,255,255,.22);
+    --text-primary: #fff;
+    --text-secondary: #d4d4dc;
+    --card-shadow: 0 24px 80px rgba(0,0,0,.45);
+    --bg-gradient-dark: transparent;
+    --pack-radius: 28px;
+    --pack-font: -apple-system, BlinkMacSystemFont, Inter, sans-serif;
+    --pack-sidebar-bg: rgba(16,18,28,.4);
+    --pack-nav-active-bg: rgba(255,255,255,.2);
+    --pack-nav-active-fg: #fff;
+    --pack-bar: rgba(16,18,28,.28);
+}
+[data-ui-pack="ios-vision"][data-bs-theme="light"] {
+    --panel-bg: rgba(255,255,255,.7);
+    --panel-border: rgba(255,255,255,.55);
+    --text-primary: #1d1d1f;
+    --text-secondary: #6e6e73;
+    --card-shadow: 0 24px 80px rgba(0,0,0,.1);
+    --bg-gradient-dark: transparent;
+    --pack-sidebar-bg: rgba(255,255,255,.45);
+    --pack-bar: rgba(255,255,255,.4);
+    --accent-indigo: #0071e3;
+    --accent-purple: #af52de;
+}
+[data-ui-pack="ios-vision"] body {
+    font-family: -apple-system, BlinkMacSystemFont, Inter, sans-serif;
+    background: radial-gradient(900px 500px at 80% 0%, #4a2a6a 0%, #10141f 40%, #07080c 100%) !important;
+    color: var(--text-primary);
+}
+[data-ui-pack="ios-vision"][data-bs-theme="light"] body {
+    background: radial-gradient(900px 500px at 80% 0%, #e8d9ff 0%, #f2f4f8 50%, #e6e9f0 100%) !important;
+}
+[data-ui-pack="ios-vision"] #sidebar {
+    background: var(--pack-sidebar-bg);
+    border-right: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: saturate(200%) blur(48px);
+    -webkit-backdrop-filter: saturate(200%) blur(48px);
+    margin:10px;height:calc(100dvh - 20px);border-radius:28px;
+}
+[data-ui-pack="ios-vision"] .sidebar-brand {
+    background: none;
+    -webkit-text-fill-color: #fff;
+    color: #fff;
+    filter: none;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+[data-ui-pack="ios-vision"] .nav-link-custom {
+    border-left: 0;
+    border-radius: 16px;
+    margin: 0.2rem 0.8rem;
+    
+}
+[data-ui-pack="ios-vision"] .nav-link-custom.active {
+    background: var(--pack-nav-active-bg) !important;
+    color: var(--pack-nav-active-fg) !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    border-left: 0;
+    transform: none;
+}
+[data-ui-pack="ios-vision"] .nav-link-custom.active i { color: var(--pack-nav-active-fg) !important; }
+[data-ui-pack="ios-vision"] .top-navbar {
+    background: var(--pack-bar);
+    border-bottom: 1px solid rgba(255,255,255,.18);
+    backdrop-filter: saturate(200%) blur(40px);
+    -webkit-backdrop-filter: saturate(200%) blur(40px);
+    margin:10px 10px 0;border-radius:22px;
+}
+[data-ui-pack="ios-vision"] .glass-card,
+[data-ui-pack="ios-vision"] .login-card,
+[data-ui-pack="ios-vision"] .tfa-card,
+[data-ui-pack="ios-vision"] .setup-card {
+    background: var(--panel-bg);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: var(--pack-radius);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: saturate(180%) blur(32px);
+    -webkit-backdrop-filter: saturate(180%) blur(32px);
+}
+[data-ui-pack="ios-vision"] .form-section-card,
+[data-ui-pack="ios-vision"] .user-permission-card,
+[data-ui-pack="ios-vision"] .wizard-group-card {
+    background: var(--panel-bg) !important;
+    border: 1px solid rgba(255,255,255,.2) !important;
+    border-radius: 20px;
+    box-shadow: none;
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+}
+[data-ui-pack="ios-vision"] .rd-pc-card {
+    background: var(--panel-bg) !important;
+    border: 1px solid rgba(255,255,255,.2) !important;
+    border-radius: var(--pack-radius);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: saturate(180%) blur(32px);
+    -webkit-backdrop-filter: saturate(180%) blur(32px);
+}
+[data-ui-pack="ios-vision"] .rd-pc-card .rd-pc-body {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+[data-ui-pack="ios-vision"] .rd-pc-name {
+    color: var(--text-primary) !important;
+    -webkit-text-fill-color: var(--text-primary) !important;
+}
+[data-ui-pack="ios-vision"] .rd-pc-host {
+    color: var(--text-secondary) !important;
+    -webkit-text-fill-color: var(--text-secondary) !important;
+}
+[data-ui-pack="ios-vision"] .btn-premium,
+[data-ui-pack="ios-vision"] .btn-login,
+[data-ui-pack="ios-vision"] .btn-tfa,
+[data-ui-pack="ios-vision"] .btn-setup,
+[data-ui-pack="ios-vision"] .btn-primary,
+[data-ui-pack="ios-vision"] .btn-info,
+[data-ui-pack="ios-vision"] .rd-pc-connect {
+    background: rgba(255,255,255,.2) !important;
+    border: 1px solid rgba(255,255,255,.28) !important;
+    border-radius: 20px !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    box-shadow: 0 12px 32px rgba(0,0,0,.25);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+}
+[data-ui-pack="ios-vision"] .btn-outline-light,
+[data-ui-pack="ios-vision"] .btn-outline-secondary,
+[data-ui-pack="ios-vision"] .btn-outline-info,
+[data-ui-pack="ios-vision"] .btn-outline-warning,
+[data-ui-pack="ios-vision"] .btn-outline-danger,
+[data-ui-pack="ios-vision"] .btn-outline-success,
+[data-ui-pack="ios-vision"] .btn-outline-primary,
+[data-ui-pack="ios-vision"] .btn-warning {
+    background: rgba(255,255,255,.1) !important;
+    border: 1px solid rgba(255,255,255,.24) !important;
+    border-radius: 20px !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    box-shadow: none;
+}
+[data-ui-pack="ios-vision"] .btn-outline-danger {
+    border-color: rgba(255, 69, 58, 0.45) !important;
+    color: #ff6961 !important;
+}
+[data-ui-pack="ios-vision"] .btn-outline-warning,
+[data-ui-pack="ios-vision"] .btn-warning {
+    border-color: rgba(255, 159, 10, 0.45) !important;
+    color: #ffd60a !important;
+}
+[data-ui-pack="ios-vision"] .input-group > .btn,
+[data-ui-pack="ios-vision"] .chrome-clear,
+[data-ui-pack="ios-vision"] #toggle-password,
+[data-ui-pack="ios-vision"] #btn-toggle-password {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+[data-ui-pack="ios-vision"] .nav-tab-custom,
+[data-ui-pack="ios-vision"] .chrome-mode-switch button {
+    background: rgba(255,255,255,.1) !important;
+    border: 1px solid rgba(255,255,255,.24) !important;
+    border-radius: 20px !important;
+    color: var(--text-secondary) !important;
+    -webkit-text-fill-color: var(--text-secondary) !important;
+    box-shadow: none !important;
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+}
+[data-ui-pack="ios-vision"] .nav-tab-custom.active,
+[data-ui-pack="ios-vision"] .nav-tab-custom.active i,
+[data-ui-pack="ios-vision"] .chrome-mode-switch button.is-active {
+    background: rgba(255,255,255,.2) !important;
+    border: 1px solid rgba(255,255,255,.28) !important;
+    border-radius: 20px !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    box-shadow: 0 12px 32px rgba(0,0,0,.25);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+}
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-premium,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-login,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-tfa,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-setup,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-primary,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-info,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .rd-pc-connect {
+    background: rgba(255,255,255,.62) !important;
+    border: 1px solid rgba(0,0,0,.08) !important;
+    color: #1d1d1f !important;
+    -webkit-text-fill-color: #1d1d1f !important;
+    box-shadow: 0 12px 32px rgba(0,0,0,.1);
+}
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-light,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-secondary,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-info,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-warning,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-danger,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-success,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-primary,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-warning {
+    background: rgba(255,255,255,.5) !important;
+    border: 1px solid rgba(0,0,0,.12) !important;
+    color: #1d1d1f !important;
+}
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .nav-tab-custom,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .chrome-mode-switch button {
+    background: rgba(255,255,255,.5) !important;
+    border: 1px solid rgba(0,0,0,.12) !important;
+    color: var(--text-secondary) !important;
+    -webkit-text-fill-color: var(--text-secondary) !important;
+}
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .nav-tab-custom.active,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .nav-tab-custom.active i,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .chrome-mode-switch button.is-active {
+    background: rgba(255,255,255,.62) !important;
+    border: 1px solid rgba(0,0,0,.08) !important;
+    color: #1d1d1f !important;
+    -webkit-text-fill-color: #1d1d1f !important;
+    box-shadow: 0 12px 32px rgba(0,0,0,.1);
+}
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .form-section-card,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .user-permission-card,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .wizard-group-card,
+[data-ui-pack="ios-vision"][data-bs-theme="light"] .rd-pc-card {
+    background: var(--panel-bg) !important;
+    border-color: rgba(255,255,255,.55) !important;
+}
+[data-ui-pack="ios-vision"] .form-control-custom,
+[data-ui-pack="ios-vision"] .form-select-custom,
+[data-ui-pack="ios-vision"] .form-control,
+[data-ui-pack="ios-vision"] .form-select {
+    border-radius: 16px !important;
+    background: rgba(0,0,0,.28) !important;
+    border: 1px solid rgba(255,255,255,.16) !important;
+    color: var(--text-primary) !important;
+}
+[data-ui-pack="ios-vision"] .user-profile-badge {
+    background: rgba(255,255,255,.1);
+    border-radius: var(--pack-radius);
+}
+[data-ui-pack="ios-vision"] .theme-circle-btn {
+    border-radius: 20px;
+}
+[data-ui-pack="ios-vision"] body.login-pack,
+[data-ui-pack="ios-vision"] .login-wrap {
+    background: radial-gradient(900px 500px at 80% 0%, #4a2a6a 0%, #10141f 50%) !important;
+}

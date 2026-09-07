@@ -9,11 +9,15 @@ class RDConnectService {
     private $baseUrl;
     private $adminUser;
     private $adminPass;
-    private $dataSource = 'mysql'; // Default source for RDConnect database provider
+    private $config;
+    private $dataSource = 'mysql'; // Default source for Guacamole database provider
     private $adminToken = null;
 
-    public function __construct() {
-        $config = require dirname(__DIR__, 2) . '/config/rdconnect.php';
+    public function __construct(?array $config = null) {
+        if ($config === null) {
+            $config = require dirname(__DIR__, 2) . '/config/rdconnect.php';
+        }
+        $this->config = $config;
         $this->baseUrl = rtrim($config['api_base_url'], '/');
         $this->adminUser = $config['api_username'];
         $this->adminPass = $config['api_password'];
@@ -40,8 +44,7 @@ class RDConnectService {
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, $allHeaders);
         curl_setopt($ch, CURLOPT_TIMEOUT, 15);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        $this->applyTlsOptions($ch);
 
         $method = strtoupper($method);
         if ($method === 'POST') {
@@ -63,7 +66,7 @@ class RDConnectService {
         curl_close($ch);
 
         if ($response === false) {
-            throw new Exception("RDConnect API connection failed: " . $error);
+            throw new Exception("Guacamole API connection failed: " . $error);
         }
 
         $decoded = json_decode($response, true) ?: [];
@@ -98,8 +101,7 @@ class RDConnectService {
             'Content-Type: application/x-www-form-urlencoded'
         ]);
         curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        $this->applyTlsOptions($ch);
 
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -107,13 +109,13 @@ class RDConnectService {
         curl_close($ch);
 
         if ($response === false) {
-            throw new Exception("RDConnect Admin Login connection failed: " . $error);
+            throw new Exception("Guacamole admin login failed: " . $error);
         }
 
         $decoded = json_decode($response, true);
         if ($httpCode !== 200 || !isset($decoded['authToken'])) {
             $msg = $decoded['message'] ?? 'Invalid admin credentials or endpoint.';
-            throw new Exception("RDConnect Authentication Failed: " . $msg);
+            throw new Exception("Guacamole authentication failed: " . $msg);
         }
 
         $this->adminToken = $decoded['authToken'];
@@ -122,162 +124,145 @@ class RDConnectService {
     }
 
     /**
-     * Create connection in RDConnect and return its identifier.
+     * Build a Guacamole connection payload from a local connection row plus protocol defaults.
      */
-    public function createConnection(array $connectionData): string {
-        $this->loginAdmin();
+    private function buildConnectionBody(array $connectionData): array {
+        $protocol = $connectionData['protocol'];
+        $defaults = [];
+        if (isset($this->config['defaults'][$protocol]) && is_array($this->config['defaults'][$protocol])) {
+            $defaults = $this->config['defaults'][$protocol];
+        }
 
-        $maxConns = !empty($connectionData['allow_sharing']) ? '100' : '1';
-        $body = [
+        $parameters = [];
+        foreach ($defaults as $key => $value) {
+            if ($key === 'resize-method' && ($value === '' || $value === null)) {
+                continue;
+            }
+            $parameters[$key] = $value;
+        }
+
+        $parameters['hostname'] = $connectionData['host'];
+        $parameters['port'] = (string)$connectionData['port'];
+
+        if (!empty($connectionData['username'])) {
+            $parameters['username'] = $connectionData['username'];
+        }
+        if (!empty($connectionData['password_decrypted'])) {
+            $parameters['password'] = $connectionData['password_decrypted'];
+        }
+
+        if ($protocol === 'rdp') {
+            if (!isset($parameters['ignore-cert'])) {
+                $parameters['ignore-cert'] = 'true';
+            }
+            if (!isset($parameters['security'])) {
+                $parameters['security'] = 'any';
+            }
+            $driveOn = isset($parameters['enable-drive']) && in_array((string)$parameters['enable-drive'], ['true', '1'], true);
+            if (!$driveOn) {
+                $parameters['enable-drive'] = 'false';
+                unset($parameters['drive-path'], $parameters['create-drive-path']);
+            }
+        } else {
+            unset(
+                $parameters['ignore-cert'],
+                $parameters['security'],
+                $parameters['enable-drive'],
+                $parameters['drive-path'],
+                $parameters['create-drive-path'],
+                $parameters['enable-wallpaper'],
+                $parameters['enable-theming'],
+                $parameters['enable-font-smoothing'],
+                $parameters['enable-full-window-drag'],
+                $parameters['enable-desktop-composition'],
+                $parameters['enable-menu-animations'],
+                $parameters['force-lossless'],
+                $parameters['disable-bitmap-caching'],
+                $parameters['disable-offscreen-caching'],
+                $parameters['disable-glyph-caching'],
+                $parameters['resize-method']
+            );
+        }
+
+        if (!empty($connectionData['sftp_enable'])) {
+            $parameters['enable-sftp'] = 'true';
+            if (!empty($connectionData['sftp_host'])) {
+                $parameters['sftp-hostname'] = $connectionData['sftp_host'];
+            }
+            if (!empty($connectionData['sftp_port'])) {
+                $parameters['sftp-port'] = (string)$connectionData['sftp_port'];
+            }
+            if (!empty($connectionData['sftp_username'])) {
+                $parameters['sftp-username'] = $connectionData['sftp_username'];
+            }
+            if (!empty($connectionData['sftp_password_decrypted'])) {
+                $parameters['sftp-password'] = $connectionData['sftp_password_decrypted'];
+            }
+            if (!empty($connectionData['sftp_directory'])) {
+                $parameters['sftp-directory'] = $connectionData['sftp_directory'];
+            }
+        } else {
+            $parameters['enable-sftp'] = 'false';
+            unset(
+                $parameters['sftp-hostname'],
+                $parameters['sftp-port'],
+                $parameters['sftp-username'],
+                $parameters['sftp-password'],
+                $parameters['sftp-directory']
+            );
+        }
+
+        foreach ($parameters as $k => $v) {
+            if ($k === 'resize-method' && ($v === '' || $v === null)) {
+                unset($parameters[$k]);
+                continue;
+            }
+            if (is_bool($v)) {
+                $parameters[$k] = $v ? 'true' : 'false';
+            } else {
+                $parameters[$k] = (string)$v;
+            }
+        }
+
+        $maxConns = !empty($connectionData['allow_sharing']) ? '5' : '1';
+        return [
             'parentIdentifier' => 'ROOT',
             'name' => $connectionData['name'],
-            'protocol' => $connectionData['protocol'],
-            'parameters' => [
-                'hostname' => $connectionData['host'],
-                'port' => (string)$connectionData['port']
-            ],
+            'protocol' => $protocol,
+            'parameters' => $parameters,
             'attributes' => [
                 'max-connections' => $maxConns,
                 'max-connections-per-user' => $maxConns
             ]
         ];
+    }
 
-        if (!empty($connectionData['username'])) {
-            $body['parameters']['username'] = $connectionData['username'];
-        }
-        if (!empty($connectionData['password_decrypted'])) {
-            $body['parameters']['password'] = $connectionData['password_decrypted'];
-        }
-
-        if (!empty($connectionData['sftp_enable'])) {
-            $body['parameters']['enable-sftp'] = 'true';
-            if (!empty($connectionData['sftp_host'])) {
-                $body['parameters']['sftp-hostname'] = $connectionData['sftp_host'];
-            }
-            if (!empty($connectionData['sftp_port'])) {
-                $body['parameters']['sftp-port'] = (string)$connectionData['sftp_port'];
-            }
-            if (!empty($connectionData['sftp_username'])) {
-                $body['parameters']['sftp-username'] = $connectionData['sftp_username'];
-            }
-            if (!empty($connectionData['sftp_password_decrypted'])) {
-                $body['parameters']['sftp-password'] = $connectionData['sftp_password_decrypted'];
-            }
-            if (!empty($connectionData['sftp_directory'])) {
-                $body['parameters']['sftp-directory'] = $connectionData['sftp_directory'];
-            }
-        }
-
-        $config = require dirname(__DIR__, 2) . '/config/rdconnect.php';
-        $protocol = $connectionData['protocol'];
-        if (isset($config['defaults'][$protocol])) {
-            $body['parameters'] = array_merge($config['defaults'][$protocol], $body['parameters']);
-        }
-
-        // Enforce safe defaults for RDP if not explicitly specified
-        if ($protocol === 'rdp') {
-            if (!isset($body['parameters']['ignore-cert'])) {
-                $body['parameters']['ignore-cert'] = 'true';
-            }
-            if (!isset($body['parameters']['security'])) {
-                $body['parameters']['security'] = 'any';
-            }
-        }
-
-        // Ensure all parameters are strings as expected by Guacamole API
-        foreach ($body['parameters'] as $k => $v) {
-            if (is_bool($v)) {
-                $body['parameters'][$k] = $v ? 'true' : 'false';
-            } else {
-                $body['parameters'][$k] = (string)$v;
-            }
-        }
-
+    /**
+     * Create connection in Guacamole and return its identifier.
+     */
+    public function createConnection(array $connectionData): string {
+        $this->loginAdmin();
+        $body = $this->buildConnectionBody($connectionData);
         $res = $this->request('POST', "/api/session/data/{$this->dataSource}/connections", $body);
-        
+
         if ($res['code'] !== 200 || !isset($res['body']['identifier'])) {
-            throw new Exception("Failed to create connection in RDConnect: " . ($res['body']['message'] ?? 'Unknown Error'));
+            throw new Exception("Failed to create connection in Guacamole: " . ($res['body']['message'] ?? 'Unknown Error'));
         }
 
         return $res['body']['identifier'];
     }
 
     /**
-     * Update connection in RDConnect.
+     * Update connection in Guacamole.
      */
     public function updateConnection(string $rdcConnectionId, array $connectionData) {
         $this->loginAdmin();
-
-        $maxConns = !empty($connectionData['allow_sharing']) ? '100' : '1';
-        $body = [
-            'parentIdentifier' => 'ROOT',
-            'name' => $connectionData['name'],
-            'protocol' => $connectionData['protocol'],
-            'parameters' => [
-                'hostname' => $connectionData['host'],
-                'port' => (string)$connectionData['port']
-            ],
-            'attributes' => [
-                'max-connections' => $maxConns,
-                'max-connections-per-user' => $maxConns
-            ]
-        ];
-
-        if (!empty($connectionData['username'])) {
-            $body['parameters']['username'] = $connectionData['username'];
-        }
-        if (!empty($connectionData['password_decrypted'])) {
-            $body['parameters']['password'] = $connectionData['password_decrypted'];
-        }
-
-        if (!empty($connectionData['sftp_enable'])) {
-            $body['parameters']['enable-sftp'] = 'true';
-            if (!empty($connectionData['sftp_host'])) {
-                $body['parameters']['sftp-hostname'] = $connectionData['sftp_host'];
-            }
-            if (!empty($connectionData['sftp_port'])) {
-                $body['parameters']['sftp-port'] = (string)$connectionData['sftp_port'];
-            }
-            if (!empty($connectionData['sftp_username'])) {
-                $body['parameters']['sftp-username'] = $connectionData['sftp_username'];
-            }
-            if (!empty($connectionData['sftp_password_decrypted'])) {
-                $body['parameters']['sftp-password'] = $connectionData['sftp_password_decrypted'];
-            }
-            if (!empty($connectionData['sftp_directory'])) {
-                $body['parameters']['sftp-directory'] = $connectionData['sftp_directory'];
-            }
-        }
-
-        $config = require dirname(__DIR__, 2) . '/config/rdconnect.php';
-        $protocol = $connectionData['protocol'];
-        if (isset($config['defaults'][$protocol])) {
-            $body['parameters'] = array_merge($config['defaults'][$protocol], $body['parameters']);
-        }
-
-        // Enforce safe defaults for RDP if not explicitly specified
-        if ($protocol === 'rdp') {
-            if (!isset($body['parameters']['ignore-cert'])) {
-                $body['parameters']['ignore-cert'] = 'true';
-            }
-            if (!isset($body['parameters']['security'])) {
-                $body['parameters']['security'] = 'any';
-            }
-        }
-
-        // Ensure all parameters are strings as expected by Guacamole API
-        foreach ($body['parameters'] as $k => $v) {
-            if (is_bool($v)) {
-                $body['parameters'][$k] = $v ? 'true' : 'false';
-            } else {
-                $body['parameters'][$k] = (string)$v;
-            }
-        }
-
+        $body = $this->buildConnectionBody($connectionData);
+        $body['identifier'] = $rdcConnectionId;
         $res = $this->request('PUT', "/api/session/data/{$this->dataSource}/connections/{$rdcConnectionId}", $body);
 
         if ($res['code'] !== 204 && $res['code'] !== 200) {
-            throw new Exception("Failed to update connection in RDConnect: " . ($res['body']['message'] ?? 'Unknown Error'));
+            throw new Exception("Failed to update connection in Guacamole: " . ($res['body']['message'] ?? 'Unknown Error'));
         }
     }
 
@@ -289,7 +274,7 @@ class RDConnectService {
         $res = $this->request('DELETE', "/api/session/data/{$this->dataSource}/connections/{$rdcConnectionId}");
 
         if ($res['code'] !== 204 && $res['code'] !== 200) {
-            throw new Exception("Failed to delete connection from RDConnect: " . ($res['body']['message'] ?? 'Unknown Error'));
+            throw new Exception("Failed to delete connection from Guacamole: " . ($res['body']['message'] ?? 'Unknown Error'));
         }
     }
 
@@ -312,13 +297,13 @@ class RDConnectService {
             // Update password
             $updateRes = $this->request('PUT', "/api/session/data/{$this->dataSource}/users/{$username}", $body);
             if ($updateRes['code'] !== 204 && $updateRes['code'] !== 200) {
-                throw new Exception("Failed to update RDConnect user: " . ($updateRes['body']['message'] ?? 'Unknown Error'));
+                throw new Exception("Failed to update Guacamole user: " . ($updateRes['body']['message'] ?? 'Unknown Error'));
             }
         } else {
             // Create user
             $createRes = $this->request('POST', "/api/session/data/{$this->dataSource}/users", $body);
             if ($createRes['code'] !== 200 && $createRes['code'] !== 204) {
-                throw new Exception("Failed to create RDConnect user: " . ($createRes['body']['message'] ?? 'Unknown Error'));
+                throw new Exception("Failed to create Guacamole user: " . ($createRes['body']['message'] ?? 'Unknown Error'));
             }
         }
     }
@@ -364,8 +349,7 @@ class RDConnectService {
             'Content-Type: application/x-www-form-urlencoded'
         ]);
         curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        $this->applyTlsOptions($ch);
 
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -373,12 +357,12 @@ class RDConnectService {
         curl_close($ch);
 
         if ($response === false) {
-            throw new Exception("RDConnect Client Token connection failed: " . $error);
+            throw new Exception("Guacamole client token request failed: " . $error);
         }
 
         $decoded = json_decode($response, true);
         if ($httpCode !== 200 || !isset($decoded['authToken'])) {
-            throw new Exception("RDConnect Client Authentication Failed: " . ($decoded['message'] ?? 'Unknown error'));
+            throw new Exception("Guacamole client authentication failed: " . ($decoded['message'] ?? 'Unknown error'));
         }
 
         return $decoded['authToken'];
@@ -462,5 +446,16 @@ class RDConnectService {
 
     public function getDataSource(): string {
         return $this->dataSource;
+    }
+
+    private function applyTlsOptions($ch): void {
+        $verify = !empty($this->config['ssl_verify']);
+        if (stripos((string)$this->baseUrl, 'https://') === 0) {
+            $verify = ($this->config['ssl_verify'] ?? true) !== false;
+        } else {
+            $verify = false;
+        }
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, $verify);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, $verify ? 2 : 0);
     }
 }

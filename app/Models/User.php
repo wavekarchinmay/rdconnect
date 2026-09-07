@@ -14,10 +14,8 @@ class User {
         
         $perms = [];
         if (!empty($user['permissions'])) {
-            $perms = json_decode($user['permissions'], true) ?: [];
-            if (!is_array($perms)) {
-                $perms = unserialize($user['permissions']) ?: [];
-            }
+            $decoded = json_decode($user['permissions'], true);
+            $perms = is_array($decoded) ? $decoded : [];
         }
         
         $privColumns = [
@@ -67,37 +65,49 @@ class User {
 
     public static function findByUid(string $uid) {
         $db = Database::connect();
-        $stmt = $db->prepare("SELECT uid, secure_id, username, email, password_hash, role, status, permissions, remember_token, max_simultaneous_connections, allow_file_transfer, created_at, updated_at FROM users WHERE uid = :uid LIMIT 1");
+        $stmt = $db->prepare("SELECT uid, secure_id, username, email, password_hash, role, status, permissions, remember_token, max_simultaneous_connections, allow_file_transfer, must_change_password, created_at, updated_at FROM users WHERE uid = :uid LIMIT 1");
         $stmt->execute(['uid' => $uid]);
         return self::unserializePermissions($stmt->fetch() ?: null);
     }
 
     public static function findBySecureId(string $secureId) {
         $db = Database::connect();
-        $stmt = $db->prepare("SELECT uid, secure_id, username, email, password_hash, role, status, permissions, remember_token, max_simultaneous_connections, allow_file_transfer, created_at, updated_at FROM users WHERE secure_id = :secure_id LIMIT 1");
+        $stmt = $db->prepare("SELECT uid, secure_id, username, email, password_hash, role, status, permissions, remember_token, max_simultaneous_connections, allow_file_transfer, must_change_password, created_at, updated_at FROM users WHERE secure_id = :secure_id LIMIT 1");
         $stmt->execute(['secure_id' => $secureId]);
         return self::unserializePermissions($stmt->fetch() ?: null);
     }
 
     public static function findByUsername(string $username) {
         $db = Database::connect();
-        $stmt = $db->prepare("SELECT uid, secure_id, username, email, password_hash, role, status, permissions, remember_token, max_simultaneous_connections, allow_file_transfer, created_at, updated_at FROM users WHERE username = :username LIMIT 1");
+        $stmt = $db->prepare("SELECT uid, secure_id, username, email, password_hash, role, status, permissions, remember_token, max_simultaneous_connections, allow_file_transfer, must_change_password, created_at, updated_at FROM users WHERE username = :username LIMIT 1");
         $stmt->execute(['username' => $username]);
         return self::unserializePermissions($stmt->fetch() ?: null);
     }
 
     public static function findByEmail(string $email) {
         $db = Database::connect();
-        $stmt = $db->prepare("SELECT uid, secure_id, username, email, password_hash, role, status, permissions, remember_token, max_simultaneous_connections, allow_file_transfer, created_at, updated_at FROM users WHERE email = :email LIMIT 1");
+        $stmt = $db->prepare("SELECT uid, secure_id, username, email, password_hash, role, status, permissions, remember_token, max_simultaneous_connections, allow_file_transfer, must_change_password, created_at, updated_at FROM users WHERE email = :email LIMIT 1");
         $stmt->execute(['email' => $email]);
         return self::unserializePermissions($stmt->fetch() ?: null);
     }
 
     public static function findByRememberToken(string $token) {
         $db = Database::connect();
-        $stmt = $db->prepare("SELECT uid, secure_id, username, email, password_hash, role, status, permissions, remember_token, max_simultaneous_connections, allow_file_transfer, created_at, updated_at FROM users WHERE remember_token = :token LIMIT 1");
+        $hash = hash('sha256', $token);
+        $stmt = $db->prepare("SELECT uid, secure_id, username, email, password_hash, role, status, permissions, remember_token, max_simultaneous_connections, allow_file_transfer, must_change_password, created_at, updated_at FROM users WHERE remember_token = :token LIMIT 1");
+        $stmt->execute(['token' => $hash]);
+        $user = self::unserializePermissions($stmt->fetch() ?: null);
+        if ($user) {
+            return $user;
+        }
+        // Legacy plaintext remember tokens
         $stmt->execute(['token' => $token]);
-        return self::unserializePermissions($stmt->fetch() ?: null);
+        $user = self::unserializePermissions($stmt->fetch() ?: null);
+        if ($user) {
+            $upgrade = $db->prepare("UPDATE users SET remember_token = :token WHERE uid = :uid");
+            $upgrade->execute(['token' => $hash, 'uid' => $user['uid']]);
+        }
+        return $user;
     }
 
     public static function all(): array {
@@ -189,10 +199,8 @@ class User {
             $existing = self::findByUid($uid);
             $existingPerms = [];
             if ($existing && !empty($existing['permissions'])) {
-                $existingPerms = json_decode($existing['permissions'], true) ?: [];
-                if (!is_array($existingPerms)) {
-                    $existingPerms = unserialize($existing['permissions']) ?: [];
-                }
+                $decoded = json_decode($existing['permissions'], true);
+                $existingPerms = is_array($decoded) ? $decoded : [];
             }
             
             foreach ($data as $k => $v) {
@@ -215,7 +223,13 @@ class User {
         }
         if (array_key_exists('remember_token', $data)) {
             $fields[] = "remember_token = :remember_token";
-            $params['remember_token'] = $data['remember_token'];
+            $params['remember_token'] = $data['remember_token'] === null || $data['remember_token'] === ''
+                ? null
+                : hash('sha256', $data['remember_token']);
+        }
+        if (array_key_exists('must_change_password', $data)) {
+            $fields[] = "must_change_password = :must_change_password";
+            $params['must_change_password'] = !empty($data['must_change_password']) ? 1 : 0;
         }
 
         if (empty($fields)) {

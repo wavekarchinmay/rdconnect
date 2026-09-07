@@ -1,0 +1,350 @@
+/* Light-mode contrast for every non-classic pack */
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] {
+    --pack-nav-active-bg: var(--accent-indigo);
+    --pack-nav-active-fg: #ffffff;
+}
+
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .sidebar-brand {
+    background: none !important;
+    -webkit-background-clip: unset !important;
+    background-clip: unset !important;
+    -webkit-text-fill-color: var(--text-primary) !important;
+    color: var(--text-primary) !important;
+    filter: none !important;
+}
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .sidebar-brand i {
+    color: var(--accent-indigo) !important;
+    -webkit-text-fill-color: var(--accent-indigo) !important;
+}
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .sidebar-brand img {
+    background: rgba(15, 23, 42, 0.06);
+    border-radius: 8px;
+    padding: 2px 6px;
+}
+
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .nav-link-custom {
+    color: var(--text-secondary) !important;
+}
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .nav-link-custom i {
+    color: inherit !important;
+}
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .nav-link-custom.active,
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .nav-link-custom.active i {
+    background: var(--accent-indigo) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+[data-ui-pack]:not([data-ui-pack="classic"]):not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] .btn-premium,
+[data-ui-pack]:not([data-ui-pack="classic"]):not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] .btn-login,
+[data-ui-pack]:not([data-ui-pack="classic"]):not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] .btn-tfa,
+[data-ui-pack]:not([data-ui-pack="classic"]):not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] .btn-setup,
+[data-ui-pack]:not([data-ui-pack="classic"]):not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] .btn-primary,
+[data-ui-pack]:not([data-ui-pack="classic"]):not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] .nav-tab-custom.active,
+[data-ui-pack]:not([data-ui-pack="classic"]):not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] .nav-tab-custom.active i,
+[data-ui-pack]:not([data-ui-pack="classic"]):not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] .chrome-mode-switch button.is-active {
+    background: var(--accent-indigo) !important;
+    border-color: var(--accent-indigo) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+[data-ui-pack]:not([data-ui-pack="classic"]):not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] .nav-tab-custom,
+[data-ui-pack]:not([data-ui-pack="classic"]):not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] .chrome-mode-switch button {
+    background: rgba(15, 23, 42, 0.05) !important;
+    border-color: rgba(15, 23, 42, 0.12) !important;
+    color: var(--text-secondary) !important;
+    -webkit-text-fill-color: var(--text-secondary) !important;
+}
+
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .form-control-custom,
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .form-select-custom,
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .form-control,
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .form-select {
+    background: #ffffff !important;
+    border-color: rgba(15, 23, 42, 0.16) !important;
+    color: var(--text-primary) !important;
+}
+
+[data-ui-pack]:not([data-ui-pack="classic"]):not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] .glass-card,
+[data-ui-pack]:not([data-ui-pack="classic"]):not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] .login-card,
+[data-ui-pack]:not([data-ui-pack="classic"]):not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] .tfa-card,
+[data-ui-pack]:not([data-ui-pack="classic"]):not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] .setup-card,
+html:not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] body.login-pack .login-card,
+html:not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] body.login-pack .tfa-card,
+html:not([data-ui-pack="ios-glass"]):not([data-ui-pack="ios-vision"])[data-bs-theme="light"] body.login-pack .setup-card {
+    background: #ffffff !important;
+    border-color: rgba(15, 23, 42, 0.12) !important;
+    color: var(--text-primary, #1a1a1a) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+[data-bs-theme="light"] body.login-pack .login-card .brand-logo,
+[data-bs-theme="light"] body.login-pack .tfa-card .brand-logo,
+[data-bs-theme="light"] body.login-pack .setup-card .brand-logo {
+    background: none !important;
+    -webkit-background-clip: unset !important;
+    background-clip: unset !important;
+    -webkit-text-fill-color: var(--accent-indigo, #c50517) !important;
+    color: var(--accent-indigo, #0f172a) !important;
+}
+
+[data-bs-theme="light"] body.login-pack .login-card .form-control-custom,
+[data-bs-theme="light"] body.login-pack .login-card .form-control,
+[data-bs-theme="light"] body.login-pack .login-card .form-control-custom:focus,
+[data-bs-theme="light"] body.login-pack .tfa-card .form-control-custom,
+[data-bs-theme="light"] body.login-pack .tfa-card .form-control-custom:focus {
+    background: #ffffff !important;
+    border-color: rgba(15, 23, 42, 0.16) !important;
+    color: #1a1a1a !important;
+}
+
+[data-bs-theme="light"] body.login-pack .login-card .input-group {
+    background: #ffffff !important;
+    border-color: rgba(15, 23, 42, 0.16) !important;
+}
+[data-bs-theme="light"] body.login-pack .login-card .input-group-text,
+[data-bs-theme="light"] body.login-pack .login-card #toggle-password {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--accent-indigo, #475569) !important;
+}
+
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .top-navbar,
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] #sidebar-toggle-btn,
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] #sidebar-close-btn {
+    color: var(--text-primary) !important;
+}
+
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .user-profile-badge {
+    background: rgba(15, 23, 42, 0.05) !important;
+    color: var(--text-primary);
+}
+
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .theme-circle-btn {
+    color: var(--text-primary);
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] body.login-pack {
+    background-color: #f4f4f5 !important;
+}
+
+[data-ui-pack="tw-vercel"][data-bs-theme="light"] .btn-premium,
+[data-ui-pack="tw-vercel"][data-bs-theme="light"] .btn-login,
+[data-ui-pack="tw-vercel"][data-bs-theme="light"] .btn-primary {
+    background: #171717 !important;
+    color: #ffffff !important;
+}
+
+/* iOS light mode: dark sidebar chrome with white text */
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar {
+    background: #1c1c1e !important;
+    border-right-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-ui-pack="ios-glass"][data-bs-theme="light"] #sidebar,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] #sidebar {
+    background: rgba(20, 20, 28, 0.78) !important;
+}
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar .sidebar-brand,
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar .sidebar-brand i,
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar .nav-link-custom,
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar .nav-link-custom i,
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar #sidebar-close-btn,
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar .user-profile-badge,
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar .user-profile-badge .fw-semibold,
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar .user-profile-badge .text-secondary,
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar .user-profile-badge .text-white,
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar .user-profile-badge .text-white-50 {
+    background: none !important;
+    -webkit-background-clip: unset !important;
+    background-clip: unset !important;
+    -webkit-text-fill-color: #ffffff !important;
+    color: #ffffff !important;
+    filter: none !important;
+}
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar .nav-link-custom.active,
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar .nav-link-custom.active i {
+    background: var(--pack-nav-active-bg, var(--accent-indigo)) !important;
+    color: var(--pack-nav-active-fg, #ffffff) !important;
+    -webkit-text-fill-color: var(--pack-nav-active-fg, #ffffff) !important;
+}
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar .user-profile-badge {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+}
+html[data-ui-pack^="ios-"][data-bs-theme="light"] #sidebar .sidebar-brand img {
+    background: transparent !important;
+}
+
+[data-ui-pack="md-google"][data-bs-theme="light"] .top-navbar,
+[data-ui-pack="md-google"][data-bs-theme="light"] .top-navbar h4,
+[data-ui-pack="tw-cloudflare"][data-bs-theme="light"] .top-navbar,
+[data-ui-pack="tw-cloudflare"][data-bs-theme="light"] .top-navbar h4,
+[data-ui-pack="ms-rd"][data-bs-theme="light"] .top-navbar,
+[data-ui-pack="ms-rd"][data-bs-theme="light"] .top-navbar h4 {
+    color: #ffffff !important;
+}
+[data-ui-pack="md-google"][data-bs-theme="light"] #sidebar-toggle-btn,
+[data-ui-pack="tw-cloudflare"][data-bs-theme="light"] #sidebar-toggle-btn,
+[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar-toggle-btn,
+[data-ui-pack="ms-rd"][data-bs-theme="light"] .theme-circle-btn {
+    color: #ffffff !important;
+}
+
+/* RD Client light: red chrome, white page — override generic light pack rules */
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #1a1a1a !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar {
+    background: #c50517 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .top-navbar {
+    background: #c50517 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .sidebar-brand,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .sidebar-brand i,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .nav-link-custom,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .nav-link-custom i,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .top-navbar,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .top-navbar h4,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar-close-btn,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar-toggle-btn {
+    -webkit-text-fill-color: #ffffff !important;
+    color: #ffffff !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .nav-link-custom.active,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .nav-link-custom.active i {
+    background: #ffffff !important;
+    color: #c50517 !important;
+    -webkit-text-fill-color: #c50517 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #main-content,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] main.container-fluid {
+    background: #ffffff !important;
+}
+
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .sidebar-brand,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .sidebar-brand i,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .sidebar-brand .bi {
+    background: none !important;
+    -webkit-background-clip: unset !important;
+    background-clip: unset !important;
+    -webkit-text-fill-color: #ffffff !important;
+    color: #ffffff !important;
+    filter: none !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .sidebar-brand img {
+    background: transparent !important;
+    filter: brightness(0) invert(1) !important;
+    padding: 0 !important;
+}
+
+/* RD light: white profile chip on red sidebar (must beat generic light badge) */
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .user-profile-badge {
+    background: #ffffff !important;
+    border: 0 !important;
+    color: #c50517 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .user-profile-badge .fw-semibold,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .user-profile-badge .text-secondary,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .user-profile-badge .text-white,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .user-profile-badge .text-white-50 {
+    color: #c50517 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .user-profile-badge .rounded-circle {
+    background: #c50517 !important;
+    color: #ffffff !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .user-profile-badge .btn-link,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .user-profile-badge .text-danger {
+    color: #c50517 !important;
+}
+
+/* RD light: solid white login / 2FA card with dark text */
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .setup-card {
+    background: #ffffff !important;
+    border: 1px solid #e8e8e8 !important;
+    color: #1a1a1a !important;
+    box-shadow: 0 12px 32px rgba(197, 5, 23, 0.12) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .brand-logo,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .brand-logo i,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .brand-logo,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .setup-card .brand-logo {
+    background: none !important;
+    -webkit-background-clip: unset !important;
+    background-clip: unset !important;
+    -webkit-text-fill-color: #c50517 !important;
+    color: #c50517 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .text-secondary,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-label,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-check-label,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .page-lead,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .text-secondary,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .form-label {
+    color: #5d5d5d !important;
+    background: transparent !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-control-custom,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-control,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-control-custom:focus,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .form-control-custom,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .form-control-custom:focus {
+    background: #ffffff !important;
+    border-color: #d0d0d0 !important;
+    color: #1a1a1a !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .input-group {
+    background: #ffffff !important;
+    border-color: #d0d0d0 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .input-group-text,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card #toggle-password {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #c50517 !important;
+}
+
+/* Light mode: card titles using .text-white must stay readable on light surfaces */
+[data-bs-theme="light"] .glass-card .text-white,
+[data-bs-theme="light"] .glass-card .card-title,
+[data-bs-theme="light"] .glass-card h5,
+[data-bs-theme="light"] .glass-card h6,
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .glass-card .text-white,
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .glass-card .card-title,
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .glass-card h5,
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .glass-card h6 {
+    color: var(--text-primary, #0f172a) !important;
+    -webkit-text-fill-color: var(--text-primary, #0f172a) !important;
+}
+[data-bs-theme="light"] .glass-card .text-secondary,
+[data-ui-pack]:not([data-ui-pack="classic"])[data-bs-theme="light"] .glass-card .text-secondary {
+    color: var(--text-secondary, #475569) !important;
+    -webkit-text-fill-color: var(--text-secondary, #475569) !important;
+}
+[data-bs-theme="light"] .glass-card .badge.text-white,
+[data-bs-theme="light"] .glass-card .rounded-circle.text-white {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Login fields: one shared rounded outline (beats pack form-control radius) */
+body.login-pack .login-card .input-group > .form-control,
+body.login-pack .login-card .input-group > .form-control-custom,
+body.login-pack .login-card .input-group > .input-group-text,
+body.login-pack .login-card .input-group > #toggle-password,
+body.login-pack .login-card .input-group > .btn {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}

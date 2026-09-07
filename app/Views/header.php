@@ -2,37 +2,32 @@
 // app/views/header.php
 use App\Helpers\Session;
 
-$theme = Session::get('theme', 'dark');
-$themeStyle = Session::get('theme_style', 'indigo');
+$theme = \App\Helpers\Theme::mode();
+$themeStyle = \App\Helpers\Theme::accent();
+$uiPack = \App\Helpers\Theme::id();
 $currentRoute = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $role = Session::get('user_role', 'client');
 $username = Session::get('user_name', 'User');
 $config = require dirname(__DIR__, 2) . '/config/app.php';
-$baseUrl = $config['url'];
+$baseUrl = htmlspecialchars((string)$config['url'], ENT_QUOTES, 'UTF-8');
+$brand = \App\Helpers\Branding::current();
+$brandName = $brand['name'] ?? 'RDConnect';
 ?>
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="<?php echo htmlspecialchars($theme); ?>"
-    data-theme-style="<?php echo htmlspecialchars($themeStyle); ?>">
+<html lang="en" class="surface-panel<?php echo !empty($brand['wallpaper_panel_url']) ? ' has-wallpaper' : ''; ?>" <?php echo \App\Helpers\Theme::htmlAttrs(); ?>>
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($pageTitle ?? 'Remote Desktop Panel'); ?> - RDConnect</title>
-    <!-- Google Fonts - Outfit & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom Style CSS -->
-    <link href="<?php echo $baseUrl; ?>/assets/css/style.css" rel="stylesheet">
+    <title><?php echo htmlspecialchars($pageTitle ?? 'Remote Desktop Panel'); ?> - <?php echo htmlspecialchars($brandName); ?></title>
+    <?php require __DIR__ . '/partials/head-assets.php'; ?>
+    <link href="<?php echo htmlspecialchars($baseUrl); ?>/assets/css/style.css" rel="stylesheet">
+    <link href="<?php echo htmlspecialchars($baseUrl); ?>/assets/css/wallpaper.css" rel="stylesheet">
+    <?php require __DIR__ . '/partials/theme-assets.php'; ?>
 </head>
 
 <body>
+    <?php $wallpaperSurface = 'panel'; require __DIR__ . '/partials/wallpaper.php'; ?>
 
     <div id="app-container">
         <!-- Sidebar -->
@@ -40,7 +35,14 @@ $baseUrl = $config['url'];
             <div>
                 <!-- Sidebar Header -->
                 <div class="px-4 mb-4 d-flex align-items-center justify-content-between">
-                    <span class="sidebar-brand"><i class="bi bi-display me-2"></i>RDConnect</span>
+                    <span class="sidebar-brand d-flex align-items-center gap-2">
+                        <?php if (!empty($brand['logo_url'])): ?>
+                            <img src="<?php echo htmlspecialchars($brand['logo_url']); ?>" alt="" style="height: 28px; max-width: 120px; object-fit: contain;">
+                        <?php else: ?>
+                            <i class="bi bi-display"></i>
+                        <?php endif; ?>
+                        <?php echo htmlspecialchars($brandName); ?>
+                    </span>
                     <button class="btn btn-sm d-lg-none text-white border-0" id="sidebar-close-btn">
                         <i class="bi bi-x-lg"></i>
                     </button>
@@ -113,8 +115,16 @@ $baseUrl = $config['url'];
                                 <i class="bi bi-shield-fill-exclamation"></i>Login Security
                             </a>
                             <a href="<?php echo $baseUrl; ?>/settings/guacamole"
-                                class="nav-link-custom <?php echo ($pageTitle === 'Guacamole Settings Wizard') ? 'active' : ''; ?>">
+                                class="nav-link-custom <?php echo ($pageTitle === 'Guacamole Settings') ? 'active' : ''; ?>">
                                 <i class="bi bi-display-fill"></i>Guacamole Settings
+                            </a>
+                            <a href="<?php echo $baseUrl; ?>/settings/branding"
+                                class="nav-link-custom <?php echo ($pageTitle === 'Appearance') ? 'active' : ''; ?>">
+                                <i class="bi bi-palette-fill"></i>Appearance
+                            </a>
+                            <a href="<?php echo $baseUrl; ?>/settings/backup"
+                                class="nav-link-custom <?php echo ($pageTitle === 'Backup & Restore') ? 'active' : ''; ?>">
+                                <i class="bi bi-archive-fill"></i>Backup &amp; Restore
                             </a>
                         <?php endif; ?>
 
@@ -163,9 +173,13 @@ $baseUrl = $config['url'];
                                 <?php echo htmlspecialchars($role); ?></div>
                         </div>
                     </div>
-                    <a href="<?php echo $baseUrl; ?>/logout" class="btn btn-link text-danger p-1" title="Log Out">
-                        <i class="bi bi-box-arrow-right fs-5"></i>
-                    </a>
+                    <form action="<?php echo htmlspecialchars($baseUrl); ?>/logout" method="POST" class="d-inline">
+                        <?php echo \App\Helpers\CSRF::input(); ?>
+                        <?php echo \App\Helpers\ReturnUrl::hiddenInput(); ?>
+                        <button type="submit" class="btn btn-link text-danger p-1" title="Log Out">
+                            <i class="bi bi-box-arrow-right fs-5"></i>
+                        </button>
+                    </form>
                 </div>
             </div>
         </aside>
@@ -182,7 +196,8 @@ $baseUrl = $config['url'];
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
-                    <!-- Theme style palette dropdown -->
+                    <!-- Theme style palette dropdown (classic pack only) -->
+                    <?php if ($uiPack === 'classic'): ?>
                     <div class="dropdown">
                         <button class="theme-circle-btn" type="button" id="theme-palette-select"
                             data-bs-toggle="dropdown" aria-expanded="false" title="Change Accent Style">
@@ -220,6 +235,7 @@ $baseUrl = $config['url'];
                             </li>
                         </ul>
                     </div>
+                    <?php endif; ?>
 
                     <!-- Theme switch button -->
                     <button class="theme-circle-btn" id="theme-switch" title="Toggle Theme">
@@ -230,20 +246,3 @@ $baseUrl = $config['url'];
 
             <!-- Main Scrollable Section Container -->
             <main class="container-fluid p-4">
-
-                <!-- Alert Messages -->
-                <?php if ($successMsg = Session::flash('success')): ?>
-                    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4"
-                        role="alert">
-                        <i class="bi bi-check-circle-fill me-2"></i><?php echo htmlspecialchars($successMsg); ?>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                <?php endif; ?>
-
-                <?php if ($errorMsg = Session::flash('error')): ?>
-                    <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4"
-                        role="alert">
-                        <i class="bi bi-exclamation-triangle-fill me-2"></i><?php echo htmlspecialchars($errorMsg); ?>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                <?php endif; ?>

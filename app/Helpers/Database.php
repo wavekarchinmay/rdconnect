@@ -23,6 +23,7 @@ class Database {
 
             try {
                 self::$pdo = new PDO($dsn, $config['username'], $config['password'], $config['options']);
+                self::ensureRuntimeColumns(self::$pdo);
             } catch (Exception $e) {
                 // Log detailed exception securely to server error logs
                 error_log("Database Connection Failure: " . $e->getMessage());
@@ -43,12 +44,26 @@ class Database {
                 $randomString .= $characters[random_int(0, $charLength - 1)];
             }
             // Check uniqueness in the database table
+            if (!\App\Helpers\Security::safeIdent($table) || !\App\Helpers\Security::safeIdent($column)) {
+                throw new Exception('Invalid identifier for unique ID generation.');
+            }
             $stmt = $db->prepare("SELECT COUNT(*) FROM `{$table}` WHERE `{$column}` = :val");
             $stmt->execute(['val' => $randomString]);
             $count = (int)$stmt->fetchColumn();
         } while ($count > 0);
 
         return $randomString;
+    }
+
+    private static function ensureRuntimeColumns(PDO $pdo): void {
+        try {
+            $stmt = $pdo->query("SHOW COLUMNS FROM `users` LIKE 'must_change_password'");
+            if (!$stmt->fetch()) {
+                $pdo->exec("ALTER TABLE `users` ADD COLUMN `must_change_password` TINYINT(1) NOT NULL DEFAULT 0");
+            }
+        } catch (Exception $e) {
+            error_log('Failed to ensure must_change_password column: ' . $e->getMessage());
+        }
     }
 }
 

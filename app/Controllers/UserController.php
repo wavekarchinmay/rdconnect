@@ -48,13 +48,19 @@ class UserController {
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
         $role = $_POST['role'] ?? 'client';
+        if (!in_array($role, ['admin', 'client'], true)) {
+            $role = 'client';
+        }
         $status = $_POST['status'] ?? 'active';
+        if (!in_array($status, ['active', 'suspended'], true)) {
+            $status = 'active';
+        }
 
         $superuser = $config['superuser'] ?? 'admin';
         // Enforce that only the default admin user can create other admin accounts
         if ($role === 'admin' && Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the default admin user is authorized to create admin accounts.');
-            header('Location: ' . $config['url'] . '/users/add');
+            \App\Helpers\Http::redirect($config['url'] . '/users/add');
             exit;
         }
 
@@ -72,20 +78,27 @@ class UserController {
 
         if (empty($username) || empty($email) || empty($password)) {
             Session::flash('error', 'All fields (Username, Email, Password) are required.');
-            header('Location: ' . $config['url'] . '/users/add');
+            \App\Helpers\Http::redirect($config['url'] . '/users/add');
+            exit;
+        }
+
+        $passwordError = \App\Helpers\Security::validatePassword($password);
+        if ($passwordError !== null) {
+            Session::flash('error', $passwordError);
+            \App\Helpers\Http::redirect($config['url'] . '/users/add');
             exit;
         }
 
         // Validate uniqueness
         if (User::findByUsername($username)) {
             Session::flash('error', 'Username is already taken.');
-            header('Location: ' . $config['url'] . '/users/add');
+            \App\Helpers\Http::redirect($config['url'] . '/users/add');
             exit;
         }
 
         if (User::findByEmail($email)) {
             Session::flash('error', 'Email address is already in use.');
-            header('Location: ' . $config['url'] . '/users/add');
+            \App\Helpers\Http::redirect($config['url'] . '/users/add');
             exit;
         }
 
@@ -93,7 +106,7 @@ class UserController {
         if ($maxSimultaneousConnections < 1) {
             $maxSimultaneousConnections = 1;
         }
-        $allowFileTransfer = 1;
+        $allowFileTransfer = isset($_POST['allow_file_transfer']) ? 1 : 0;
 
         try {
             $newUid = User::create($username, $email, $password, $role, $status, $privileges, $maxSimultaneousConnections, $allowFileTransfer);
@@ -112,10 +125,10 @@ class UserController {
             );
 
             Session::flash('success', 'User account created successfully.');
-            header('Location: ' . $config['url'] . '/users');
+            \App\Helpers\Http::redirect($config['url'] . '/users');
         } catch (Exception $e) {
             Session::flash('error', 'Error creating user: ' . $e->getMessage());
-            header('Location: ' . $config['url'] . '/users/add');
+            \App\Helpers\Http::redirect($config['url'] . '/users/add');
         }
         exit;
     }
@@ -127,7 +140,7 @@ class UserController {
         
         if (!$user) {
             Session::flash('error', 'User not found.');
-            header('Location: ' . $config['url'] . '/users');
+            \App\Helpers\Http::redirect($config['url'] . '/users');
             exit;
         }
 
@@ -135,7 +148,7 @@ class UserController {
         // Prevent other admins from editing the default superadmin user
         if ($user['username'] === $superuser && Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the default admin user can edit this account.');
-            header('Location: ' . $config['url'] . '/users');
+            \App\Helpers\Http::redirect($config['url'] . '/users');
             exit;
         }
 
@@ -153,7 +166,7 @@ class UserController {
 
         if (!$user) {
             Session::flash('error', 'User not found.');
-            header('Location: ' . $config['url'] . '/users');
+            \App\Helpers\Http::redirect($config['url'] . '/users');
             exit;
         }
 
@@ -161,7 +174,7 @@ class UserController {
         // Prevent other admins from editing the default superadmin user
         if ($user['username'] === $superuser && Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the default admin user can edit this account.');
-            header('Location: ' . $config['url'] . '/users');
+            \App\Helpers\Http::redirect($config['url'] . '/users');
             exit;
         }
 
@@ -172,13 +185,25 @@ class UserController {
             $maxSimultaneousConnections = 1;
         }
 
+        $role = $_POST['role'] ?? 'client';
+        if (!in_array($role, ['admin', 'client'], true)) {
+            $role = 'client';
+        }
+        $status = $_POST['status'] ?? 'active';
+        if (!in_array($status, ['active', 'suspended'], true)) {
+            $status = 'active';
+        }
         $data = [
             'username' => trim($_POST['username'] ?? ''),
             'email' => trim($_POST['email'] ?? ''),
-            'role' => $_POST['role'] ?? 'client',
-            'status' => $_POST['status'] ?? 'active',
-            'max_simultaneous_connections' => $maxSimultaneousConnections
+            'role' => $role,
+            'status' => $status,
+            'max_simultaneous_connections' => $maxSimultaneousConnections,
+            'allow_file_transfer' => isset($_POST['allow_file_transfer']) ? 1 : 0
         ];
+        if (empty($user['must_change_password'])) {
+            $data['must_change_password'] = isset($_POST['must_change_password']) ? 1 : 0;
+        }
 
         // Enforce that only the default superadmin user can modify user roles to/from admin
         if (Session::get('user_name') !== $superuser) {
@@ -199,12 +224,18 @@ class UserController {
         }
 
         if (!empty($_POST['password'])) {
+            $passwordError = \App\Helpers\Security::validatePassword($_POST['password']);
+            if ($passwordError !== null) {
+                Session::flash('error', $passwordError);
+                \App\Helpers\Http::redirect($config['url'] . "/users/edit/{$uid}");
+                exit;
+            }
             $data['password'] = $_POST['password'];
         }
 
         if (empty($data['username']) || empty($data['email'])) {
             Session::flash('error', 'Username and Email are required.');
-            header('Location: ' . $config['url'] . "/users/edit/{$uid}");
+            \App\Helpers\Http::redirect($config['url'] . "/users/edit/{$uid}");
             exit;
         }
 
@@ -212,14 +243,14 @@ class UserController {
         $existingUser = User::findByUsername($data['username']);
         if ($existingUser && $existingUser['uid'] !== $uid) {
             Session::flash('error', 'Username is already taken.');
-            header('Location: ' . $config['url'] . "/users/edit/{$uid}");
+            \App\Helpers\Http::redirect($config['url'] . "/users/edit/{$uid}");
             exit;
         }
 
         $existingEmail = User::findByEmail($data['email']);
         if ($existingEmail && $existingEmail['uid'] !== $uid) {
             Session::flash('error', 'Email is already in use.');
-            header('Location: ' . $config['url'] . "/users/edit/{$uid}");
+            \App\Helpers\Http::redirect($config['url'] . "/users/edit/{$uid}");
             exit;
         }
 
@@ -251,10 +282,10 @@ class UserController {
             );
 
             Session::flash('success', 'User account updated successfully.');
-            header('Location: ' . $config['url'] . '/users');
+            \App\Helpers\Http::redirect($config['url'] . '/users');
         } catch (Exception $e) {
             Session::flash('error', 'Error updating user: ' . $e->getMessage());
-            header('Location: ' . $config['url'] . "/users/edit/{$uid}");
+            \App\Helpers\Http::redirect($config['url'] . "/users/edit/{$uid}");
         }
         exit;
     }
@@ -262,18 +293,12 @@ class UserController {
     public function destroy() {
         $config = require dirname(__DIR__, 2) . '/config/app.php';
         
-        if (!CSRF::verify($_GET['csrf_token'] ?? null)) {
-            Session::flash('error', 'Invalid or expired CSRF token.');
-            header('Location: ' . $config['url'] . '/users');
-            exit;
-        }
-        
-        $uid = $_GET['id'] ?? '';
+        $uid = $_POST['id'] ?? $_GET['id'] ?? '';
         $user = User::findByUid($uid);
 
         if (!$user) {
             Session::flash('error', 'User not found.');
-            header('Location: ' . $config['url'] . '/users');
+            \App\Helpers\Http::redirect($config['url'] . '/users');
             exit;
         }
 
@@ -281,7 +306,7 @@ class UserController {
         // Prevent other admins from deleting the default superadmin user
         if ($user['username'] === $superuser && Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the default admin user can delete this account.');
-            header('Location: ' . $config['url'] . '/users');
+            \App\Helpers\Http::redirect($config['url'] . '/users');
             exit;
         }
 
@@ -290,7 +315,7 @@ class UserController {
         // Prevent self deletion
         if ($uid === Session::get('user_id')) {
             Session::flash('error', 'Cannot delete your own administrative account.');
-            header('Location: ' . $config['url'] . '/users');
+            \App\Helpers\Http::redirect($config['url'] . '/users');
             exit;
         }
 
@@ -318,7 +343,7 @@ class UserController {
             Session::flash('error', 'Error deleting user: ' . $e->getMessage());
         }
 
-        header('Location: ' . $config['url'] . '/users');
+        \App\Helpers\Http::redirect($config['url'] . '/users');
         exit;
     }
 
@@ -329,13 +354,13 @@ class UserController {
         
         if (Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the main admin user can manage global 2FA settings.');
-            header('Location: ' . $config['url'] . '/users/twofactor');
+            \App\Helpers\Http::redirect($config['url'] . '/users/twofactor');
             exit;
         }
 
         if (!CSRF::verify($_POST['csrf_token'] ?? null)) {
             Session::flash('error', 'Invalid or expired CSRF token.');
-            header('Location: ' . $config['url'] . '/users/twofactor');
+            \App\Helpers\Http::redirect($config['url'] . '/users/twofactor');
             exit;
         }
 
@@ -352,7 +377,7 @@ class UserController {
         );
 
         Session::flash('success', "Global Two-Factor Authentication is now $statusStr.");
-        header('Location: ' . $config['url'] . '/users/twofactor');
+        \App\Helpers\Http::redirect($config['url'] . '/users/twofactor');
         exit;
     }
 
@@ -363,13 +388,13 @@ class UserController {
         
         if (Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the main admin user can manage 2FA settings.');
-            header('Location: ' . $config['url'] . '/users/twofactor');
+            \App\Helpers\Http::redirect($config['url'] . '/users/twofactor');
             exit;
         }
 
         if (!CSRF::verify($_POST['csrf_token'] ?? null)) {
             Session::flash('error', 'Invalid or expired CSRF token.');
-            header('Location: ' . $config['url'] . '/users/twofactor');
+            \App\Helpers\Http::redirect($config['url'] . '/users/twofactor');
             exit;
         }
 
@@ -378,7 +403,7 @@ class UserController {
 
         if (!$user) {
             Session::flash('error', 'User not found.');
-            header('Location: ' . $config['url'] . '/users/twofactor');
+            \App\Helpers\Http::redirect($config['url'] . '/users/twofactor');
             exit;
         }
 
@@ -392,7 +417,7 @@ class UserController {
         );
 
         Session::flash('success', "Two-Factor Authentication credentials for user '{$user['username']}' have been reset.");
-        header('Location: ' . $config['url'] . '/users/twofactor');
+        \App\Helpers\Http::redirect($config['url'] . '/users/twofactor');
         exit;
     }
 
@@ -401,7 +426,7 @@ class UserController {
         $superuser = $config['superuser'] ?? 'admin';
         if (Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the main admin user is authorized to access the 2FA Wizard.');
-            header('Location: ' . $config['url'] . '/dashboard');
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
             exit;
         }
 
