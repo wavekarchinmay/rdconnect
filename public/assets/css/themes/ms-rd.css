@@ -1,299 +1,352 @@
-/* Microsoft Remote Desktop Android (RD Client) — red connection-center chrome */
+/* Remote Desktop Android: neutral connection center with orange actions. */
 html[data-ui-pack="ms-rd"] {
-    --accent-indigo: #e81123 !important;
-    --accent-purple: #ff4d4d !important;
-    --accent-glow-rgb: 232, 17, 35 !important;
-    --panel-bg: #3a1518 !important;
-    --panel-border: #7a2a30 !important;
-    --text-primary: #fff5f5 !important;
-    --text-secondary: #f0c4c7 !important;
-    --card-shadow: 0 2px 10px rgba(80, 0, 8, 0.45) !important;
-    --bg-gradient-dark: #7a0c16 !important;
-    --pack-radius: 8px;
-    --pack-sidebar-bg: #5c0d14;
-    --pack-nav-active-bg: #e81123;
-    --pack-nav-active-fg: #ffffff;
-    --pack-bar: #c50517;
+    --accent-indigo: #d83b01 !important;
+    --accent-purple: #ed6535 !important;
+    --accent-glow-rgb: 216, 59, 1 !important;
+    --panel-bg: #292929 !important;
+    --panel-border: #454545 !important;
+    --text-primary: #f5f5f5 !important;
+    --text-secondary: #c2c2c2 !important;
+    --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.28) !important;
+    --bg-gradient-dark: #191919 !important;
+    --pack-radius: 6px;
+    --pack-sidebar-bg: #222222;
+    --pack-nav-active-bg: #493024;
+    --pack-nav-active-fg: #ffae8c;
+    --pack-bar: #242424;
 }
 
 html[data-ui-pack="ms-rd"][data-bs-theme="light"] {
+    --accent-indigo: #b33300 !important;
+    --accent-purple: #d83b01 !important;
+    --accent-glow-rgb: 179, 51, 0 !important;
     --panel-bg: #ffffff !important;
-    --panel-border: #e8e8e8 !important;
-    --text-primary: #1a1a1a !important;
-    --text-secondary: #5d5d5d !important;
-    --bg-gradient-dark: #ffffff !important;
-    --pack-sidebar-bg: #c50517;
-    --pack-bar: #c50517;
-    --accent-indigo: #c50517 !important;
-    --accent-purple: #e81123 !important;
-    --pack-nav-active-bg: rgba(255, 255, 255, 0.22);
-    --pack-nav-active-fg: #ffffff;
+    --panel-border: #dedede !important;
+    --text-primary: #252525 !important;
+    --text-secondary: #606060 !important;
+    --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.08) !important;
+    --bg-gradient-light: #f5f5f5 !important;
+    --pack-sidebar-bg: #ffffff;
+    --pack-nav-active-bg: #fff0e9;
+    --pack-nav-active-fg: #9b2d00;
+    --pack-bar: #d83b01;
 }
 
 html[data-ui-pack="ms-rd"] body {
     font-family: 'Segoe UI Variable', 'Segoe UI', Roboto, system-ui, sans-serif !important;
-    background: #8b0a12 !important;
-    background-image: linear-gradient(180deg, #c50517 0%, #8b0a12 38%, #4a070c 100%) !important;
+    background: #191919 !important;
+    background-image: none !important;
     color: var(--text-primary) !important;
 }
-
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body {
-    background: #ffffff !important;
-    background-image: none !important;
-    color: #1a1a1a !important;
-}
-
 html[data-ui-pack="ms-rd"] #app-container,
 html[data-ui-pack="ms-rd"] #main-content {
     background: transparent !important;
 }
-
 html[data-ui-pack="ms-rd"] #sidebar {
-    background: #5c0d14 !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+    background: #222222 !important;
+    border-right: 1px solid #393939 !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
 }
-
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar {
-    background: #c50517 !important;
-    border-right: 0 !important;
-}
-
-html[data-ui-pack="ms-rd"] .sidebar-brand,
-html[data-ui-pack="ms-rd"] .sidebar-brand i {
+html[data-ui-pack="ms-rd"] #sidebar .sidebar-brand,
+html[data-ui-pack="ms-rd"] #sidebar .sidebar-brand i {
     background: none !important;
     -webkit-background-clip: unset !important;
-    -webkit-text-fill-color: #ffffff !important;
-    color: #ffffff !important;
+    -webkit-text-fill-color: #f5f5f5 !important;
+    color: #f5f5f5 !important;
     filter: none !important;
-    font-weight: 700 !important;
+    font-weight: 650 !important;
 }
-
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .sidebar-brand,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .sidebar-brand i,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .sidebar-brand .bi {
-    background: none !important;
-    -webkit-background-clip: unset !important;
-    -webkit-text-fill-color: #ffffff !important;
-    color: #ffffff !important;
-    filter: none !important;
-}
-
 html[data-ui-pack="ms-rd"] .nav-link-custom {
-    color: #f7d4d6 !important;
-    border-radius: 6px !important;
+    color: #d2d2d2 !important;
     border-left: 0 !important;
+    border-radius: 4px !important;
 }
-
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .nav-link-custom,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .nav-link-custom i {
+html[data-ui-pack="ms-rd"] .nav-link-custom i {
+    color: inherit !important;
+}
+html[data-ui-pack="ms-rd"] .nav-link-custom:hover {
+    background: #323232 !important;
     color: #ffffff !important;
 }
-
 html[data-ui-pack="ms-rd"] .nav-link-custom.active,
-html[data-ui-pack="ms-rd"] .nav-link-custom.active i,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .nav-link-custom.active,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .nav-link-custom.active i {
-    background: #ffffff !important;
-    color: #c50517 !important;
-    -webkit-text-fill-color: #c50517 !important;
+html[data-ui-pack="ms-rd"] .nav-link-custom.active i {
+    background: #493024 !important;
+    color: #ffae8c !important;
+    -webkit-text-fill-color: #ffae8c !important;
     box-shadow: none !important;
     border-left: 0 !important;
+    transform: none !important;
 }
-
 html[data-ui-pack="ms-rd"] .top-navbar {
-    background: #c50517 !important;
-    border-bottom: 0 !important;
-    color: #ffffff !important;
+    background: #242424 !important;
+    border-bottom: 1px solid #393939 !important;
+    color: #f5f5f5 !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
 }
-
 html[data-ui-pack="ms-rd"] .top-navbar h4,
-html[data-ui-pack="ms-rd"] .top-navbar .fw-bold,
 html[data-ui-pack="ms-rd"] #sidebar-toggle-btn,
 html[data-ui-pack="ms-rd"] .theme-circle-btn,
 html[data-ui-pack="ms-rd"] .theme-circle-btn i {
-    color: #ffffff !important;
+    color: #f5f5f5 !important;
+    -webkit-text-fill-color: #f5f5f5 !important;
 }
-
+html[data-ui-pack="ms-rd"] #theme-switch {
+    box-sizing: border-box;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 44px;
+    max-height: 44px;
+    padding: 0 !important;
+    border-radius: 50% !important;
+}
 html[data-ui-pack="ms-rd"] .glass-card,
 html[data-ui-pack="ms-rd"] .login-card,
 html[data-ui-pack="ms-rd"] .tfa-card,
 html[data-ui-pack="ms-rd"] .setup-card {
-    background: #3a1518 !important;
-    border: 1px solid #7a2a30 !important;
-    border-radius: 8px !important;
-    color: #fff5f5 !important;
+    background: #292929 !important;
+    border: 1px solid #454545 !important;
+    border-radius: 6px !important;
+    color: #f5f5f5 !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
 }
 
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .glass-card,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .login-card,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .tfa-card,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .setup-card,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .setup-card {
-    background: #ffffff !important;
-    border: 1px solid #e8e8e8 !important;
-    color: #1a1a1a !important;
-    box-shadow: 0 12px 32px rgba(197, 5, 23, 0.12) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+/* Dark cards need explicit text colors because shared light-mode helpers can
+   otherwise leave card headings and utility text with dark text fill. */
+html[data-ui-pack="ms-rd"][data-bs-theme="dark"] .glass-card .card-title,
+html[data-ui-pack="ms-rd"][data-bs-theme="dark"] .glass-card .text-white,
+html[data-ui-pack="ms-rd"][data-bs-theme="dark"] .glass-card .text-light {
+    color: #f5f5f5 !important;
+    -webkit-text-fill-color: #f5f5f5 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="dark"] .glass-card .text-secondary,
+html[data-ui-pack="ms-rd"][data-bs-theme="dark"] .glass-card .form-label {
+    color: #c2c2c2 !important;
+    -webkit-text-fill-color: #c2c2c2 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .glass-card .bg-black.text-white {
+    background-color: #292929 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
 }
 
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .brand-logo,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .brand-logo i,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .brand-logo,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .setup-card .brand-logo {
-    background: none !important;
-    -webkit-background-clip: unset !important;
-    background-clip: unset !important;
-    -webkit-text-fill-color: #c50517 !important;
-    color: #c50517 !important;
+/* Text on the orange account avatar and dashboard icon stays white in both
+   modes, including browsers that honor -webkit-text-fill-color. */
+html[data-ui-pack="ms-rd"] #sidebar .user-profile-badge .rounded-circle.text-white,
+html[data-ui-pack="ms-rd"][data-bs-theme] .glass-card .premium-icon-wrapper .text-white {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="dark"] #sidebar .user-profile-badge .fw-semibold {
+    color: #f5f5f5 !important;
+    -webkit-text-fill-color: #f5f5f5 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="dark"] #sidebar .user-profile-badge .text-secondary {
+    color: #c2c2c2 !important;
+    -webkit-text-fill-color: #c2c2c2 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .user-profile-badge .fw-semibold {
+    color: #252525 !important;
+    -webkit-text-fill-color: #252525 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .user-profile-badge .text-secondary {
+    color: #606060 !important;
+    -webkit-text-fill-color: #606060 !important;
 }
 
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .text-secondary,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-label,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-check-label,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .page-lead,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .text-secondary,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .form-label,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .setup-card .text-secondary {
-    color: #5d5d5d !important;
+/* Dashboard status icons and links need stronger light-mode foregrounds. */
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .glass-card .stat-icon .text-info,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .glass-card a.text-info {
+    color: #005f73 !important;
+    -webkit-text-fill-color: #005f73 !important;
 }
-
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-control-custom,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-control,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-control-custom:focus,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .form-control-custom,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .form-control-custom:focus {
-    background: #ffffff !important;
-    border-color: #e0e0e0 !important;
-    color: #1a1a1a !important;
-    box-shadow: none !important;
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .glass-card .stat-icon .text-success,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .glass-card a.text-success {
+    color: #126b3d !important;
+    -webkit-text-fill-color: #126b3d !important;
 }
-
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .input-group {
-    background: #ffffff !important;
-    border-color: #e0e0e0 !important;
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .glass-card .stat-icon .text-warning,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .glass-card a.text-warning {
+    color: #765300 !important;
+    -webkit-text-fill-color: #765300 !important;
 }
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .input-group-text,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card #toggle-password {
-    background: transparent !important;
-    border-color: transparent !important;
-    color: #c50517 !important;
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .glass-card .stat-icon .text-danger,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] .glass-card a.text-danger {
+    color: #a52734 !important;
+    -webkit-text-fill-color: #a52734 !important;
 }
-
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .login-card .form-control-custom::placeholder,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .tfa-card .form-control-custom::placeholder {
-    color: #9a9a9a !important;
-}
-
 html[data-ui-pack="ms-rd"] .btn-premium,
 html[data-ui-pack="ms-rd"] .btn-login,
 html[data-ui-pack="ms-rd"] .btn-tfa,
 html[data-ui-pack="ms-rd"] .btn-setup,
-html[data-ui-pack="ms-rd"] .btn-primary {
-    background: #e81123 !important;
-    border: 0 !important;
-    border-radius: 6px !important;
+html[data-ui-pack="ms-rd"] .btn-primary,
+html[data-ui-pack="ms-rd"] .rd-pc-connect {
+    background: #d83b01 !important;
+    border: 1px solid #d83b01 !important;
+    border-radius: 4px !important;
     color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+html[data-ui-pack="ms-rd"] .btn-premium:hover,
+html[data-ui-pack="ms-rd"] .btn-login:hover,
+html[data-ui-pack="ms-rd"] .btn-primary:hover,
+html[data-ui-pack="ms-rd"] .rd-pc-connect:hover {
+    background: #b33300 !important;
+    border-color: #b33300 !important;
+}
+html[data-ui-pack="ms-rd"] .rd-pc-card.is-disabled .rd-pc-connect,
+html[data-ui-pack="ms-rd"] .rd-pc-connect:disabled {
+    background: #666666 !important;
+    border-color: #666666 !important;
+    box-shadow: none !important;
+}
+html[data-ui-pack="ms-rd"] .rd-pc-card,
+html[data-ui-pack="ms-rd"] .rd-pc-body {
+    background: #292929 !important;
 }
 html[data-ui-pack="ms-rd"] .nav-tab-custom,
 html[data-ui-pack="ms-rd"] .chrome-mode-switch button {
-    background: rgba(255,255,255,.06) !important;
-    border: 1px solid var(--panel-border) !important;
-    border-radius: 6px !important;
-    color: var(--text-secondary) !important;
-    -webkit-text-fill-color: var(--text-secondary) !important;
+    background: #323232 !important;
+    border: 1px solid #555555 !important;
+    border-radius: 4px !important;
+    color: #dddddd !important;
+    -webkit-text-fill-color: #dddddd !important;
     box-shadow: none !important;
 }
 html[data-ui-pack="ms-rd"] .nav-tab-custom.active,
 html[data-ui-pack="ms-rd"] .nav-tab-custom.active i,
 html[data-ui-pack="ms-rd"] .chrome-mode-switch button.is-active {
-    background: #e81123 !important;
-    border: 0 !important;
-    border-radius: 6px !important;
+    background: #d83b01 !important;
+    border-color: #d83b01 !important;
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
-    box-shadow: none !important;
 }
-
 html[data-ui-pack="ms-rd"] .form-control-custom,
 html[data-ui-pack="ms-rd"] .form-select-custom,
 html[data-ui-pack="ms-rd"] .form-control,
 html[data-ui-pack="ms-rd"] .form-select {
-    background: #2a1012 !important;
-    border: 1px solid #7a2a30 !important;
-    color: #fff5f5 !important;
-    border-radius: 6px !important;
+    background: #1e1e1e !important;
+    border: 1px solid #555555 !important;
+    color: #f5f5f5 !important;
+    border-radius: 4px !important;
 }
-
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .form-control-custom,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .form-select-custom,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .form-control,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .form-select {
-    background: #ffffff !important;
-    border: 1px solid #f0c9cc !important;
-    color: #3a0a0e !important;
+html[data-ui-pack="ms-rd"] .form-control-custom:focus,
+html[data-ui-pack="ms-rd"] .form-select-custom:focus,
+html[data-ui-pack="ms-rd"] .form-control:focus,
+html[data-ui-pack="ms-rd"] .form-select:focus {
+    border-color: #f08055 !important;
+    box-shadow: 0 0 0 2px rgba(216, 59, 1, 0.25) !important;
 }
-
-html[data-ui-pack="ms-rd"] .user-profile-badge,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .user-profile-badge {
-    background: #ffffff !important;
-    border: 0 !important;
-    color: #c50517 !important;
+html[data-ui-pack="ms-rd"] #sidebar .user-profile-badge {
+    background: #303030 !important;
+    border: 1px solid #494949 !important;
+    color: #f5f5f5 !important;
 }
-html[data-ui-pack="ms-rd"] .user-profile-badge .fw-semibold,
-html[data-ui-pack="ms-rd"] .user-profile-badge .text-secondary,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .user-profile-badge .fw-semibold,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .user-profile-badge .text-secondary {
-    color: #c50517 !important;
-}
-html[data-ui-pack="ms-rd"] .user-profile-badge .rounded-circle,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .user-profile-badge .rounded-circle {
-    background: #c50517 !important;
+html[data-ui-pack="ms-rd"] #sidebar .user-profile-badge .rounded-circle {
+    background: #d83b01 !important;
     color: #ffffff !important;
 }
-html[data-ui-pack="ms-rd"] .user-profile-badge .btn-link,
-html[data-ui-pack="ms-rd"] .user-profile-badge .text-danger,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .user-profile-badge .btn-link,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] .user-profile-badge .text-danger {
-    color: #c50517 !important;
-}
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar-close-btn {
-    color: #ffffff !important;
-}
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] #main-content,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] main.container-fluid {
-    background: #ffffff !important;
-}
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .text-white,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .text-secondary,
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] #sidebar .text-white-50 {
-    color: #ffffff !important;
-}
-
 html[data-ui-pack="ms-rd"] body.login-pack {
-    background: #c50517 !important;
-    background-image: linear-gradient(180deg, #e81123 0%, #8b0a12 55%, #4a070c 100%) !important;
-}
-
-html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack {
-    background: #ffffff !important;
+    background: #191919 !important;
     background-image: none !important;
 }
-
 html[data-ui-pack="ms-rd"].has-wallpaper body,
 html[data-ui-pack="ms-rd"].has-wallpaper #app-container {
     background: transparent !important;
     background-image: none !important;
 }
-
 html[data-ui-pack="ms-rd"] .rdc-wallpaper-scrim {
-    background: rgba(197, 5, 23, var(--rdc-scrim-alpha, 0.42)) !important;
+    background: rgba(18, 18, 18, var(--rdc-scrim-alpha, 0.42)) !important;
+}
+
+/* Compact table actions: neutral tools with a distinct destructive action. */
+html[data-ui-pack="ms-rd"] {
+    --rd-action-bg: #343434;
+    --rd-action-border: #4b4b4b;
+    --rd-action-fg: #ededed;
+    --rd-action-hover-bg: #424242;
+    --rd-action-hover-border: #707070;
+    --rd-action-danger-bg: #3b2b2b;
+    --rd-action-danger-border: #67403d;
+    --rd-action-danger-fg: #ffb5ae;
+    --rd-action-danger-hover-bg: #55312e;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] {
+    --rd-action-bg: #f6f6f6;
+    --rd-action-border: #d4d4d4;
+    --rd-action-fg: #343434;
+    --rd-action-hover-bg: #eaeaea;
+    --rd-action-hover-border: #b7b7b7;
+    --rd-action-danger-bg: #fff4f4;
+    --rd-action-danger-border: #efcccc;
+    --rd-action-danger-fg: #ad2834;
+    --rd-action-danger-hover-bg: #ffe5e5;
+}
+html[data-ui-pack="ms-rd"] .data-cell-actions,
+html[data-ui-pack="ms-rd"] .data-cell-actions > .d-flex {
+    gap: 0.35rem !important;
+}
+html[data-ui-pack="ms-rd"] .data-cell-actions form {
+    display: inline-flex !important;
+    margin: 0 !important;
+}
+html[data-ui-pack="ms-rd"] .data-cell-actions .btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0.45rem 0.65rem !important;
+    border: 1px solid var(--rd-action-border) !important;
+    border-radius: 4px !important;
+    background: var(--rd-action-bg) !important;
+    color: var(--rd-action-fg) !important;
+    -webkit-text-fill-color: var(--rd-action-fg) !important;
+    box-shadow: none !important;
+    font-size: 0.78rem !important;
+    font-weight: 600;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-decoration: none;
+    transform: none !important;
+    transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+html[data-ui-pack="ms-rd"] .data-cell-actions .btn i {
+    color: inherit !important;
+    -webkit-text-fill-color: inherit !important;
+    font-size: 0.95rem;
+    line-height: 1;
+}
+html[data-ui-pack="ms-rd"] .data-cell-actions .btn:hover {
+    background: var(--rd-action-hover-bg) !important;
+    border-color: var(--rd-action-hover-border) !important;
+}
+html[data-ui-pack="ms-rd"] .data-cell-actions .btn-outline-danger {
+    background: var(--rd-action-danger-bg) !important;
+    border-color: var(--rd-action-danger-border) !important;
+    color: var(--rd-action-danger-fg) !important;
+    -webkit-text-fill-color: var(--rd-action-danger-fg) !important;
+}
+html[data-ui-pack="ms-rd"] .data-cell-actions .btn-outline-danger:hover {
+    background: var(--rd-action-danger-hover-bg) !important;
+    border-color: var(--rd-action-danger-fg) !important;
+}
+html[data-ui-pack="ms-rd"] .data-cell-actions .btn:focus-visible {
+    outline: 2px solid var(--accent-indigo) !important;
+    outline-offset: 2px;
+}
+@media (pointer: coarse) {
+    html[data-ui-pack="ms-rd"] .data-cell-actions .btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
 }

@@ -13,6 +13,7 @@ use App\Models\SessionLog;
 use App\Models\ActivityLog;
 use App\Models\UserSession;
 use App\Helpers\GuacamoleProxy;
+use App\Helpers\AtomicFile;
 use App\Services\RDConnectService;
 use App\Services\RDConnectPanelManager;
 
@@ -760,6 +761,8 @@ class DashboardController {
             'max_lockouts' => \App\Models\Setting::get('bruteforce_max_lockouts', '3'),
             'bypass_2fa' => \App\Models\Setting::get('bypass_2fa_whitelisted_ip', '1')
         ];
+        $currentIp = \App\Helpers\Session::getClientIp();
+        $currentIpWhitelisted = \App\Models\BruteForce::isWhitelisted($currentIp);
 
         // Fetch IP rules (whitelists and blacklists) with pagination
         $pag = \App\Helpers\Pagination::getLimitAndOffset('iprules', 10);
@@ -784,6 +787,8 @@ class DashboardController {
         $this->view('settings/security', [
             'pageTitle' => 'Login Security',
             'settings' => $settings,
+            'currentIp' => $currentIp,
+            'currentIpWhitelisted' => $currentIpWhitelisted,
             'rules' => $rules,
             'totalRules' => $totalRules,
             'limit' => $pag['limit'],
@@ -978,8 +983,13 @@ class DashboardController {
         $existingConfig = file_exists($rdConfigPath) ? require $rdConfigPath : [];
 
         // Preserve username and password (sensitive settings)
-        $apiUsername = $existingConfig['api_username'] ?? 'guacadmin';
-        $apiPassword = $existingConfig['api_password'] ?? 'guacadmin';
+        $apiUsername = $existingConfig['api_username'] ?? '';
+        $apiPassword = $existingConfig['api_password'] ?? '';
+        if (!is_string($apiUsername) || $apiUsername === '' || !is_string($apiPassword) || $apiPassword === '') {
+            Session::flash('error', 'Guacamole admin credentials are missing from config/rdconnect.php. Restore them before saving settings.');
+            \App\Helpers\Http::redirect($config['url'] . '/settings/guacamole');
+            exit;
+        }
 
         // Extract settings from POST
         $apiBaseUrl = trim($_POST['api_base_url'] ?? 'http://127.0.0.1:8080/guacamole');
@@ -1113,14 +1123,26 @@ class DashboardController {
 
         $generatedCode = "<?php\n// config/rdconnect.php\n\nreturn " . var_export($newConfig, true) . ";\n";
 
-        if (file_put_contents($rdConfigPath, $generatedCode) === false) {
+        $oldConfigCode = is_file($rdConfigPath) ? file_get_contents($rdConfigPath) : null;
+        if (is_file($rdConfigPath) && $oldConfigCode === false) {
+            Session::flash('error', 'Failed to read the existing Guacamole configuration.');
+            \App\Helpers\Http::redirect($config['url'] . '/settings/guacamole');
+            exit;
+        }
+        if (!AtomicFile::write($rdConfigPath, $generatedCode, 0640)) {
             Session::flash('error', 'Failed to save settings. Please check directory write permissions for config/rdconnect.php.');
             \App\Helpers\Http::redirect($config['url'] . '/settings/guacamole');
             exit;
         }
-        @chmod($rdConfigPath, 0640);
 
-        $htaccessOk = GuacamoleProxy::writeHtaccess($apiBaseUrl);
+        if (!GuacamoleProxy::writeHtaccess($apiBaseUrl, $useProxy)) {
+            $restored = is_string($oldConfigCode) && AtomicFile::write($rdConfigPath, $oldConfigCode, 0640);
+            error_log('Failed to update Guacamole proxy rules.' . ($restored ? ' Previous settings restored.' : ' Config restoration failed.'));
+            Session::flash('error', 'Proxy rules could not be updated. ' . ($restored ? 'Previous settings were restored.' : 'Check config/rdconnect.php and both .htaccess files before continuing.'));
+            \App\Helpers\Http::redirect($config['url'] . '/settings/guacamole');
+            exit;
+        }
+
         $apiTestError = '';
         try {
             $rdcService = new RDConnectService($newConfig);
@@ -1137,36 +1159,39 @@ class DashboardController {
         );
 
         $syncFailed = [];
-        try {
-            $connections = \App\Models\Connection::all();
-            $manager = new RDConnectPanelManager(new RDConnectService($newConfig));
-            foreach ($connections as $conn) {
-                try {
-                    $manager->syncConnection($conn['rid']);
-                } catch (\Exception $syncEx) {
-                    $syncFailed[] = ($conn['name'] ?? $conn['rid']) . ': ' . $syncEx->getMessage();
-                    error_log("Failed to sync connection {$conn['rid']} during settings update: " . $syncEx->getMessage());
+        if ($apiTestError === '') {
+            try {
+                $connections = \App\Models\Connection::all();
+                $manager = new RDConnectPanelManager(new RDConnectService($newConfig));
+                foreach ($connections as $conn) {
+                    try {
+                        $manager->syncConnection($conn['rid']);
+                    } catch (\Exception $syncEx) {
+                        $syncFailed[] = ($conn['name'] ?? $conn['rid']) . ': ' . $syncEx->getMessage();
+                        error_log("Failed to sync connection {$conn['rid']} during settings update: " . $syncEx->getMessage());
+                    }
                 }
+            } catch (\Exception $e) {
+                error_log("Failed to bulk sync connections after settings update: " . $e->getMessage());
+                $syncFailed[] = $e->getMessage();
             }
-        } catch (\Exception $e) {
-            error_log("Failed to bulk sync connections after settings update: " . $e->getMessage());
-            $syncFailed[] = $e->getMessage();
         }
 
         $messages = ['Guacamole settings saved.'];
-        if (!$htaccessOk) {
-            $messages[] = 'Proxy .htaccess could not be updated; check write permissions.';
-        }
         if ($apiTestError !== '') {
             $messages[] = 'Guacamole API test failed: ' . $apiTestError;
+            $messages[] = 'Existing connections were not synced.';
         } else {
             $messages[] = 'Guacamole API login succeeded.';
         }
         if (!empty($syncFailed)) {
             $messages[] = 'Guacamole did not update these connections (RDP will keep old settings until this succeeds): ' . implode('; ', array_slice($syncFailed, 0, 5));
+        } elseif ($apiTestError === '') {
+            $messages[] = 'Defaults were applied to all connections.';
+        }
+        if ($apiTestError !== '' || !empty($syncFailed)) {
             Session::flash('error', implode(' ', $messages));
         } else {
-            $messages[] = 'Defaults were applied to all connections.';
             Session::flash('success', implode(' ', $messages));
         }
         \App\Helpers\Http::redirect($config['url'] . '/settings/guacamole');

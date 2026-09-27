@@ -117,13 +117,10 @@ class AuthController {
 
         $bypass2Fa = \App\Models\Setting::get('bypass_2fa_whitelisted_ip', '0') === '1';
         $superuser = $config['superuser'] ?? 'admin';
-        $twoFactor = \App\Models\UserTwoFactor::findByUserUid($user['uid']);
-        $hasSecret = ($twoFactor && !empty($twoFactor['secret']));
-        $perUserEnforced = ($twoFactor && !empty($twoFactor['enforced']));
         $must2fa = \App\Models\UserTwoFactor::isRequiredForUser($user, $config);
 
-        // Whitelist may skip only optional/global 2FA, never a per-user enforce flag or an existing secret
-        if ($isWhitelisted && $bypass2Fa && !$hasSecret && !$perUserEnforced) {
+        // The explicit whitelist bypass applies even when 2FA is already configured or enforced.
+        if ($isWhitelisted && $bypass2Fa) {
             $must2fa = false;
         }
 
@@ -401,15 +398,10 @@ class AuthController {
         $global2FA = \App\Models\Setting::get('twofactor_global', '0') === '1';
 
         // Check if 2FA is enforced for this user
-        $enforced = false;
         $superuser = $config['superuser'] ?? 'admin';
-        if ($global2FA) {
-            if ($user['username'] === $superuser) {
-                $enforced = !empty($config['admin_2fa_enforced']);
-            } else {
-                $enforced = \App\Models\UserTwoFactor::isEnforced($userId);
-            }
-        }
+        $enforced = !empty($twoFactor['enforced'])
+            || ($user['username'] === $superuser && !empty($config['admin_2fa_enforced']))
+            || ($user['username'] !== $superuser && $global2FA);
 
         $secret = '';
         $qrCodeUrl = '';
@@ -617,10 +609,25 @@ class AuthController {
             'must_change_password' => 0,
             'remember_token' => null,
         ]);
+        \App\Models\UserSession::terminateOthers(session_id(), $userId);
+        $remoteRevokeFailed = false;
+        try {
+            $this->manager->revokeAllUserAccess($userId);
+        } catch (\Exception $e) {
+            $remoteRevokeFailed = true;
+            error_log('Could not revoke all Guacamole permissions after password change: ' . $e->getMessage());
+            try {
+                $this->manager->terminateAllUserConnections($userId);
+            } catch (\Exception $cleanupError) {
+                error_log('Could not terminate remote sessions after password change: ' . $cleanupError->getMessage());
+            }
+        }
         Session::remove('must_change_password');
         \App\Models\ActivityLog::log($userId, 'password_changed', 'User changed their password.', \App\Helpers\Session::getClientIp());
 
-        Session::flash('success', 'Password updated successfully.');
+        Session::flash($remoteRevokeFailed ? 'warning' : 'success', $remoteRevokeFailed
+            ? 'Password updated, but some remote session permissions could not be revoked. Contact an administrator.'
+            : 'Password updated successfully.');
         \App\Helpers\Http::redirect(\App\Helpers\ReturnUrl::targetUrl($config));
         exit;
     }

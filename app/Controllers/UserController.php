@@ -15,6 +15,15 @@ class UserController {
         AdminMiddleware::handle();
     }
 
+    private function isSuperadmin(string $superuser): bool {
+        return Session::get('user_role') === 'admin' && Session::get('user_name') === $superuser;
+    }
+
+    private function canManageAccount(array $target, string $superuser): bool {
+        return $this->isSuperadmin($superuser)
+            || (($target['role'] ?? '') === 'client' && ($target['username'] ?? '') !== $superuser);
+    }
+
     private function view(string $name, array $data = []) {
         extract($data);
         $config = require dirname(__DIR__, 2) . '/config/app.php';
@@ -58,8 +67,14 @@ class UserController {
 
         $superuser = $config['superuser'] ?? 'admin';
         // Enforce that only the default admin user can create other admin accounts
-        if ($role === 'admin' && Session::get('user_name') !== $superuser) {
+        if ($role === 'admin' && !$this->isSuperadmin($superuser)) {
             Session::flash('error', 'Only the default admin user is authorized to create admin accounts.');
+            \App\Helpers\Http::redirect($config['url'] . '/users/add');
+            exit;
+        }
+
+        if (strcasecmp($username, $superuser) === 0) {
+            Session::flash('error', 'The superadmin username is reserved.');
             \App\Helpers\Http::redirect($config['url'] . '/users/add');
             exit;
         }
@@ -112,7 +127,7 @@ class UserController {
             $newUid = User::create($username, $email, $password, $role, $status, $privileges, $maxSimultaneousConnections, $allowFileTransfer);
             
             // Save 2FA enforcement if logged in user is admin
-            if (Session::get('user_name') === $superuser) {
+            if ($this->isSuperadmin($superuser)) {
                 $twofactorEnforced = isset($_POST['twofactor_enforced']) ? 1 : 0;
                 \App\Models\UserTwoFactor::setEnforced($newUid, $twofactorEnforced);
             }
@@ -145,9 +160,8 @@ class UserController {
         }
 
         $superuser = $config['superuser'] ?? 'admin';
-        // Prevent other admins from editing the default superadmin user
-        if ($user['username'] === $superuser && Session::get('user_name') !== $superuser) {
-            Session::flash('error', 'Only the default admin user can edit this account.');
+        if (!$this->canManageAccount($user, $superuser)) {
+            Session::flash('error', 'Only the superadmin can edit administrator accounts.');
             \App\Helpers\Http::redirect($config['url'] . '/users');
             exit;
         }
@@ -171,9 +185,8 @@ class UserController {
         }
 
         $superuser = $config['superuser'] ?? 'admin';
-        // Prevent other admins from editing the default superadmin user
-        if ($user['username'] === $superuser && Session::get('user_name') !== $superuser) {
-            Session::flash('error', 'Only the default admin user can edit this account.');
+        if (!$this->canManageAccount($user, $superuser)) {
+            Session::flash('error', 'Only the superadmin can edit administrator accounts.');
             \App\Helpers\Http::redirect($config['url'] . '/users');
             exit;
         }
@@ -206,12 +219,12 @@ class UserController {
         }
 
         // Enforce that only the default superadmin user can modify user roles to/from admin
-        if (Session::get('user_name') !== $superuser) {
+        if (!$this->isSuperadmin($superuser)) {
             $data['role'] = $user['role'];
         }
 
         // If default superadmin user is updating, they can change the privileges
-        if (Session::get('user_name') === $superuser) {
+        if ($this->isSuperadmin($superuser)) {
             $data['priv_sync_connection'] = isset($_POST['priv_sync_connection']) ? 1 : 0;
             $data['priv_edit_connection'] = isset($_POST['priv_edit_connection']) ? 1 : 0;
             $data['priv_delete_connection'] = isset($_POST['priv_delete_connection']) ? 1 : 0;
@@ -231,10 +244,23 @@ class UserController {
                 exit;
             }
             $data['password'] = $_POST['password'];
+            $data['remember_token'] = null;
         }
 
         if (empty($data['username']) || empty($data['email'])) {
             Session::flash('error', 'Username and Email are required.');
+            \App\Helpers\Http::redirect($config['url'] . "/users/edit/{$uid}");
+            exit;
+        }
+
+        if ($user['username'] === $superuser) {
+            if ($data['username'] !== $superuser || $data['role'] !== 'admin' || $data['status'] !== 'active') {
+                Session::flash('error', 'The superadmin username, role, and active status cannot be changed here.');
+                \App\Helpers\Http::redirect($config['url'] . "/users/edit/{$uid}");
+                exit;
+            }
+        } elseif (strcasecmp($data['username'], $superuser) === 0) {
+            Session::flash('error', 'The superadmin username is reserved.');
             \App\Helpers\Http::redirect($config['url'] . "/users/edit/{$uid}");
             exit;
         }
@@ -255,23 +281,33 @@ class UserController {
         }
 
         try {
+            $accessReduced = isset($data['password']) || $data['status'] !== 'active'
+                || ($user['role'] === 'admin' && $data['role'] !== 'admin');
+            $panelManager = null;
+            if ($accessReduced) {
+                $panelManager = new \App\Services\RDConnectPanelManager();
+                $panelManager->revokeAllUserAccess($uid);
+            }
+
             User::update($uid, $data);
 
             // Save 2FA enforcement if logged in user is admin and target user is not superadmin
-            if (Session::get('user_name') === $superuser && $user['username'] !== $superuser) {
+            if ($this->isSuperadmin($superuser) && $user['username'] !== $superuser) {
                 $twofactorEnforced = isset($_POST['twofactor_enforced']) ? 1 : 0;
                 \App\Models\UserTwoFactor::setEnforced($uid, $twofactorEnforced);
             }
 
-            if ($data['status'] !== 'active') {
+            if (isset($data['password']) || $data['status'] !== 'active' || $data['role'] !== $user['role']) {
                 // Terminate web sessions in database
                 $db = \App\Helpers\Database::connect();
                 $stmt = $db->prepare("DELETE FROM user_sessions WHERE user_uid = :user_uid");
                 $stmt->execute(['user_uid' => $uid]);
 
                 // Terminate active VNC/RDP sessions and invalidate tokens
-                $panelManager = new \App\Services\RDConnectPanelManager();
-                $panelManager->terminateAllUserConnections($uid);
+                if (!$accessReduced) {
+                    $panelManager = new \App\Services\RDConnectPanelManager();
+                    $panelManager->terminateAllUserConnections($uid);
+                }
             }
 
             ActivityLog::log(
@@ -303,9 +339,8 @@ class UserController {
         }
 
         $superuser = $config['superuser'] ?? 'admin';
-        // Prevent other admins from deleting the default superadmin user
-        if ($user['username'] === $superuser && Session::get('user_name') !== $superuser) {
-            Session::flash('error', 'Only the default admin user can delete this account.');
+        if (!$this->canManageAccount($user, $superuser)) {
+            Session::flash('error', 'Only the superadmin can delete administrator accounts.');
             \App\Helpers\Http::redirect($config['url'] . '/users');
             exit;
         }
@@ -320,14 +355,13 @@ class UserController {
         }
 
         try {
+            $panelManager = new \App\Services\RDConnectPanelManager();
+            $panelManager->revokeAllUserAccess($uid);
+
             // Terminate web sessions in database
             $db = \App\Helpers\Database::connect();
             $stmt = $db->prepare("DELETE FROM user_sessions WHERE user_uid = :user_uid");
             $stmt->execute(['user_uid' => $uid]);
-
-            // Terminate active VNC/RDP sessions and invalidate tokens
-            $panelManager = new \App\Services\RDConnectPanelManager();
-            $panelManager->terminateAllUserConnections($uid);
 
             User::delete($uid);
 

@@ -17,9 +17,11 @@ $baseUrl = $config['url'];
         body {
             background: radial-gradient(circle at center, #1e293b, #0f172a);
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
-            align-items: center;
+            align-items: safe center;
             justify-content: center;
+            padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
             font-family: 'Outfit', 'Inter', sans-serif;
         }
         .tfa-card {
@@ -31,7 +33,7 @@ $baseUrl = $config['url'];
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
             width: 100%;
             max-width: <?php echo $hasSecret ? '420px' : '480px'; ?>;
-            padding: 2.5rem;
+            padding: clamp(1.25rem, 5vw, 2.5rem);
             transition: all 0.3s ease;
             color: var(--text-primary, #f8fafc);
         }
@@ -161,7 +163,6 @@ $baseUrl = $config['url'];
         }
     }
     cleanupStorage();
-    setInterval(cleanupStorage, 500);
 
     // Auto-focus and limit code field to numbers
     const codeInput = document.getElementById('code');
@@ -176,7 +177,7 @@ $baseUrl = $config['url'];
 <script src="<?php echo htmlspecialchars(rtrim($baseUrl, '/')); ?>/assets/js/qrcode.min.js"></script>
 <script>
     new QRCode(document.getElementById('qr-canvas'), {
-        text: <?php echo json_encode($qrCodeUrl); ?>,
+        text: <?php echo json_encode($qrCodeUrl, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
         width: 180,
         height: 180,
         correctLevel: QRCode.CorrectLevel.M

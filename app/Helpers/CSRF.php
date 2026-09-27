@@ -22,7 +22,7 @@ class CSRF {
     public static function verify($token): bool {
         Session::start();
         $storedToken = Session::get('csrf_token');
-        if (!$storedToken || !$token) {
+        if (!is_string($storedToken) || !is_string($token) || $storedToken === '' || $token === '') {
             return false;
         }
         return hash_equals($storedToken, $token);

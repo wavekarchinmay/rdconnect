@@ -111,8 +111,18 @@ class RDConnectPanelManager {
             User::update($userId, ['remember_token' => null]);
             ActivityLog::log($userId, 'logout', "Logged out", $ipAddress);
             
-            // Invalidate remote desktop sessions and terminate tunnels
-            $this->terminateAllUserConnections($userId);
+            // Remove Guacamole grants as well as active tokens. Older ended tokens
+            // may still exist and the public proxy cannot check the PHP session.
+            try {
+                $this->revokeAllUserAccess($userId);
+            } catch (Exception $e) {
+                error_log("Could not revoke all Guacamole permissions on logout for user $userId: " . $e->getMessage());
+                try {
+                    $this->terminateAllUserConnections($userId);
+                } catch (Exception $cleanupError) {
+                    error_log("Could not terminate remote sessions on logout for user $userId: " . $cleanupError->getMessage());
+                }
+            }
         }
         
         if (isset($_COOKIE['remember_token'])) {
@@ -161,14 +171,54 @@ class RDConnectPanelManager {
         }
     }
 
+    /** Revoke a user's remote permission and end any existing tunnel for one connection. */
+    public function revokeConnectionAccess(string $userId, string $connectionId, string $rdcConnectionId): void {
+        if ($rdcConnectionId !== '') {
+            $this->rdcService->revokeConnectionPermission("appuser_{$userId}_{$connectionId}", $rdcConnectionId);
+        }
+
+        $db = Database::connect();
+        $stmt = $db->prepare('SELECT session_id FROM session_logs WHERE user_uid = :uid AND connection_rid = :rid AND ended_at IS NULL');
+        $stmt->execute(['uid' => $userId, 'rid' => $connectionId]);
+        foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $token) {
+            $this->rdcService->invalidateToken($token);
+        }
+
+        $username = "appuser_{$userId}_{$connectionId}";
+        foreach ($this->rdcService->getActiveConnections() as $activeId => $details) {
+            if (($details['username'] ?? '') === $username) {
+                $this->rdcService->terminateActiveConnection($activeId);
+            }
+        }
+        SessionLog::endByConnection($userId, $connectionId);
+    }
+
+    /** Remove every generated Guacamole permission before suspending or deleting a user. */
+    public function revokeAllUserAccess(string $userId): void {
+        foreach (Connection::all() as $connection) {
+            if (!empty($connection['rdc_connection_id'])) {
+                $this->rdcService->revokeConnectionPermission(
+                    "appuser_{$userId}_{$connection['rid']}",
+                    (string)$connection['rdc_connection_id']
+                );
+            }
+        }
+        $this->terminateAllUserConnections($userId);
+    }
+
     /**
      * Launch connection and return the iframe remote url.
      */
     public function launchConnection(string $userId, string $connectionId, string $ipAddress): string {
         // 1. Verify User exists and has permissions
         $user = User::findByUid($userId);
-        if (!$user) {
-            throw new Exception("User not found.");
+        if (!$user || $user['status'] !== 'active' || !Connection::hasAccess($userId, $connectionId)) {
+            throw new Exception("Access Denied: You do not have permission to access this remote connection.");
+        }
+
+        $connection = Connection::findByRid($connectionId);
+        if (!$connection) {
+            throw new Exception("Remote connection configuration not found.");
         }
 
         // Enforce maximum simultaneous connections limit
@@ -189,24 +239,18 @@ class RDConnectPanelManager {
             throw new Exception("You have reached the maximum limit of {$limit} simultaneous remote connections. Please close other active sessions first.");
         }
 
-        $connection = Connection::findByRid($connectionId);
-        if (!$connection) {
-            throw new Exception("Remote connection configuration not found.");
-        }
-
-        if (!Connection::hasAccess($userId, $connectionId)) {
-            throw new Exception("Access Denied: You do not have permission to access this remote connection.");
-        }
-
-        // 2. Push current protocol defaults into Guacamole (ignore-cert, security, etc.)
-        $this->syncConnection($connectionId);
-        $connection = Connection::findByRid($connectionId);
-        if (!$connection) {
-            throw new Exception("Remote connection configuration not found.");
-        }
-        $rdcConnectionId = $connection['rdc_connection_id'];
+        // 2. Ensure Guacamole has this connection, then apply current RDP defaults
+        // without blocking launch if the update fails.
+        $rdcConnectionId = $connection['rdc_connection_id'] ?? '';
         if (empty($rdcConnectionId)) {
-            throw new Exception("Remote connection could not be provisioned in Guacamole.");
+            $rdcConnectionId = $this->rdcService->createConnection($connection);
+            Connection::update($connectionId, ['rdc_connection_id' => $rdcConnectionId]);
+        } else {
+            try {
+                $this->rdcService->updateConnection($rdcConnectionId, $connection);
+            } catch (Exception $e) {
+                error_log("Launch could not refresh Guacamole connection {$rdcConnectionId}: " . $e->getMessage());
+            }
         }
 
         // 3. Create a unique, isolated RDConnect User dynamic account

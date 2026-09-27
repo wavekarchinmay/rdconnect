@@ -17,9 +17,9 @@ require dirname(__DIR__) . '/header.php';
         $u2fa = \App\Models\UserTwoFactor::findByUserUid($u['uid']);
         $uEnforced = $u2fa ? (bool)$u2fa['enforced'] : false;
         $uHasSecret = $u2fa ? !empty($u2fa['secret']) : false;
-        if ($u['username'] === $superuser) {
-            $uEnforced = !empty($config['admin_2fa_enforced']);
-        }
+        $uEnforced = $uEnforced
+            || ($u['username'] === $superuser && !empty($config['admin_2fa_enforced']))
+            || ($u['username'] !== $superuser && $global2FA);
         if ($uHasSecret) {
             $active2FA++;
         } elseif ($uEnforced) {
@@ -31,7 +31,7 @@ require dirname(__DIR__) . '/header.php';
 ?>
 
 <div class="card glass-card mb-4 border-opacity-15 border-warning">
-    <div class="card-header border-bottom border-opacity-10 bg-transparent py-3 d-flex align-items-center justify-content-between">
+    <div class="card-header border-bottom border-opacity-10 bg-transparent py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
         <h5 class="card-title fw-bold mb-0 text-white d-flex align-items-center">
             <i class="bi bi-shield-lock-fill text-warning me-2"></i>2FA Management Controls
         </h5>
@@ -44,7 +44,7 @@ require dirname(__DIR__) . '/header.php';
             <div class="col-md-7 border-md-end border-opacity-10 border-white">
                 <h6 class="text-white fw-bold mb-2">Google Authenticator Two-Factor Security</h6>
                 <p class="text-secondary small mb-3">
-                    Enforce high security across user logins. When enabled globally, users with enforced 2FA will be redirected to the 2FA Setup/Verification page upon login. You can toggle global state, modify individual enforcement via Edit User, or reset individual keys below.
+                    When enabled globally, every non-primary user must set up and use 2FA at login. The primary administrator follows the application 2FA policy. You can also change individual enforcement in Edit User or reset an existing key below.
                 </p>
                 <form action="<?php echo $baseUrl; ?>/users/twofactor/toggle" method="POST" class="d-inline">
                     <?php echo App\Helpers\CSRF::input(); ?>
@@ -99,9 +99,9 @@ require dirname(__DIR__) . '/header.php';
                     $user2fa = \App\Models\UserTwoFactor::findByUserUid($user['uid']);
                     $enforced = $user2fa ? (bool)$user2fa['enforced'] : false;
                     $hasSecret = $user2fa ? !empty($user2fa['secret']) : false;
-                    if ($user['username'] === $superuser) {
-                        $enforced = !empty($config['admin_2fa_enforced']);
-                    }
+                    $enforced = $enforced
+                        || ($user['username'] === $superuser && !empty($config['admin_2fa_enforced']))
+                        || ($user['username'] !== $superuser && $global2FA);
                 ?>
                 <div class="data-row">
                     <div class="data-cell fw-semibold text-white" data-label="Username">
@@ -130,7 +130,7 @@ require dirname(__DIR__) . '/header.php';
                     </div>
                     <div class="data-cell data-cell-actions" data-label="Actions">
                         <?php if ($hasSecret): ?>
-                            <form action="<?php echo $baseUrl; ?>/users/twofactor/reset/<?php echo $user['uid']; ?>" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to reset 2FA for <?php echo htmlspecialchars($user['username']); ?>? The user will be required to setup 2FA again on next login.');">
+                            <form action="<?php echo $baseUrl; ?>/users/twofactor/reset/<?php echo $user['uid']; ?>" method="POST" class="d-inline" onsubmit="return confirm('Reset 2FA for this user? They will need to set it up again on their next login.');">
                                 <?php echo App\Helpers\CSRF::input(); ?>
                                 <input type="hidden" name="id" value="<?php echo $user['uid']; ?>">
                                 <button type="submit" class="btn btn-sm btn-outline-warning d-inline-flex align-items-center gap-1" title="Reset 2FA Credentials">

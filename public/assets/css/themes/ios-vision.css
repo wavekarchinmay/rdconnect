@@ -1,257 +1,230 @@
-[data-ui-pack="ios-vision"] {
-    --accent-indigo: #9ad1ff;
-    --accent-purple: #ffd6f5;
-    --accent-glow-rgb: 154,209,255;
-    --panel-bg: rgba(255,255,255,.1);
-    --panel-border: rgba(255,255,255,.22);
-    --text-primary: #fff;
-    --text-secondary: #d4d4dc;
-    --card-shadow: 0 24px 80px rgba(0,0,0,.45);
-    --bg-gradient-dark: transparent;
-    --pack-radius: 28px;
-    --pack-font: -apple-system, BlinkMacSystemFont, Inter, sans-serif;
-    --pack-sidebar-bg: rgba(16,18,28,.4);
-    --pack-nav-active-bg: rgba(255,255,255,.2);
-    --pack-nav-active-fg: #fff;
-    --pack-bar: rgba(16,18,28,.28);
+/* Spatial: a restrained glass window over a simulated environment. */
+html[data-ui-pack="ios-vision"] {
+    --accent-indigo: #70b6ff;
+    --accent-purple: #9fd4ff;
+    --accent-glow-rgb: 112, 182, 255;
+    --panel-bg: rgba(45, 54, 69, .7);
+    --panel-border: rgba(255, 255, 255, .23);
+    --text-primary: #ffffff;
+    --text-secondary: #d4dce8;
+    --card-shadow: 0 22px 64px rgba(0, 0, 0, .24), inset 0 1px rgba(255, 255, 255, .14);
+    --pack-radius: 24px;
+    --pack-font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+    --pack-sidebar-bg: rgba(35, 43, 57, .6);
+    --pack-nav-active-bg: rgba(255, 255, 255, .22);
+    --pack-nav-active-fg: #ffffff;
+    --pack-bar: rgba(35, 43, 57, .5);
 }
-[data-ui-pack="ios-vision"][data-bs-theme="light"] {
-    --panel-bg: rgba(255,255,255,.7);
-    --panel-border: rgba(255,255,255,.55);
-    --text-primary: #1d1d1f;
-    --text-secondary: #6e6e73;
-    --card-shadow: 0 24px 80px rgba(0,0,0,.1);
-    --bg-gradient-dark: transparent;
-    --pack-sidebar-bg: rgba(255,255,255,.45);
-    --pack-bar: rgba(255,255,255,.4);
-    --accent-indigo: #0071e3;
-    --accent-purple: #af52de;
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] {
+    --accent-indigo: #0066cc;
+    --accent-purple: #3a96e8;
+    --accent-glow-rgb: 0, 102, 204;
+    --panel-bg: rgba(250, 252, 255, .72);
+    --panel-border: rgba(255, 255, 255, .8);
+    --text-primary: #19212b;
+    --text-secondary: #4e5a69;
+    --card-shadow: 0 20px 55px rgba(57, 75, 101, .14), inset 0 1px rgba(255, 255, 255, .9);
+    --pack-sidebar-bg: rgba(248, 251, 255, .7);
+    --pack-nav-active-bg: rgba(255, 255, 255, .84);
+    --pack-nav-active-fg: #005bb8;
+    --pack-bar: rgba(248, 251, 255, .62);
 }
-[data-ui-pack="ios-vision"] body {
-    font-family: -apple-system, BlinkMacSystemFont, Inter, sans-serif;
-    background: radial-gradient(900px 500px at 80% 0%, #4a2a6a 0%, #10141f 40%, #07080c 100%) !important;
+html[data-ui-pack="ios-vision"] body,
+html[data-ui-pack="ios-vision"] body.login-pack,
+html[data-ui-pack="ios-vision"] .login-wrap {
+    font-family: var(--pack-font);
+    background: radial-gradient(900px 650px at 20% 5%, #40556c 0%, transparent 65%),
+                radial-gradient(950px 620px at 85% 90%, #34495f 0%, transparent 72%),
+                #161e2b !important;
+    background-attachment: fixed !important;
     color: var(--text-primary);
 }
-[data-ui-pack="ios-vision"][data-bs-theme="light"] body {
-    background: radial-gradient(900px 500px at 80% 0%, #e8d9ff 0%, #f2f4f8 50%, #e6e9f0 100%) !important;
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] body,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] body.login-pack,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .login-wrap {
+    background: radial-gradient(900px 650px at 15% 0%, #d9eaf1 0%, transparent 65%),
+                radial-gradient(850px 600px at 90% 90%, #d7dff0 0%, transparent 72%),
+                #e8edf2 !important;
+    background-attachment: fixed !important;
 }
-[data-ui-pack="ios-vision"] #sidebar {
+html[data-ui-pack="ios-vision"] #sidebar,
+html[data-ui-pack="ios-vision"] .top-navbar {
     background: var(--pack-sidebar-bg);
-    border-right: 1px solid rgba(255,255,255,.22);
-    backdrop-filter: saturate(200%) blur(48px);
-    -webkit-backdrop-filter: saturate(200%) blur(48px);
-    margin:10px;height:calc(100dvh - 20px);border-radius:28px;
+    border: 1px solid rgba(255, 255, 255, .22);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .16), inset 0 1px rgba(255, 255, 255, .16);
+    backdrop-filter: saturate(150%) blur(36px);
+    -webkit-backdrop-filter: saturate(150%) blur(36px);
 }
-[data-ui-pack="ios-vision"] .sidebar-brand {
+html[data-ui-pack="ios-vision"] #sidebar {
+    margin: 10px;
+    height: calc(100dvh - 20px);
+    border-radius: 24px;
+}
+html[data-ui-pack="ios-vision"] .top-navbar {
+    background: var(--pack-bar);
+    margin: 10px 10px 0;
+    border-radius: 18px;
+}
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] #sidebar,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .top-navbar {
+    border-color: rgba(255, 255, 255, .85);
+    box-shadow: 0 18px 50px rgba(57, 75, 101, .12), inset 0 1px rgba(255, 255, 255, .95);
+}
+html[data-ui-pack="ios-vision"] .sidebar-brand {
     background: none;
-    -webkit-text-fill-color: #fff;
-    color: #fff;
+    -webkit-text-fill-color: var(--text-primary);
+    color: var(--text-primary);
     filter: none;
     font-weight: 700;
-    letter-spacing: -0.03em;
+    letter-spacing: -.03em;
 }
-[data-ui-pack="ios-vision"] .nav-link-custom {
+html[data-ui-pack="ios-vision"] .nav-link-custom {
     border-left: 0;
-    border-radius: 16px;
-    margin: 0.2rem 0.8rem;
-    
+    border-radius: 14px;
+    margin: .16rem .7rem;
 }
-[data-ui-pack="ios-vision"] .nav-link-custom.active {
+html[data-ui-pack="ios-vision"] .nav-link-custom.active,
+html[data-ui-pack="ios-vision"] .nav-link-custom.active i {
     background: var(--pack-nav-active-bg) !important;
     color: var(--pack-nav-active-fg) !important;
-    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    -webkit-text-fill-color: var(--pack-nav-active-fg) !important;
     border-left: 0;
+    box-shadow: inset 0 1px rgba(255, 255, 255, .18);
     transform: none;
 }
-[data-ui-pack="ios-vision"] .nav-link-custom.active i { color: var(--pack-nav-active-fg) !important; }
-[data-ui-pack="ios-vision"] .top-navbar {
-    background: var(--pack-bar);
-    border-bottom: 1px solid rgba(255,255,255,.18);
-    backdrop-filter: saturate(200%) blur(40px);
-    -webkit-backdrop-filter: saturate(200%) blur(40px);
-    margin:10px 10px 0;border-radius:22px;
-}
-[data-ui-pack="ios-vision"] .glass-card,
-[data-ui-pack="ios-vision"] .login-card,
-[data-ui-pack="ios-vision"] .tfa-card,
-[data-ui-pack="ios-vision"] .setup-card {
-    background: var(--panel-bg);
-    border: 1px solid rgba(255,255,255,.2);
+html[data-ui-pack="ios-vision"] .glass-card,
+html[data-ui-pack="ios-vision"] .login-card,
+html[data-ui-pack="ios-vision"] .tfa-card,
+html[data-ui-pack="ios-vision"] .setup-card,
+html[data-ui-pack="ios-vision"] .form-section-card,
+html[data-ui-pack="ios-vision"] .user-permission-card,
+html[data-ui-pack="ios-vision"] .wizard-group-card,
+html[data-ui-pack="ios-vision"] .rd-pc-card {
+    background: var(--panel-bg) !important;
+    border: 1px solid var(--panel-border) !important;
     border-radius: var(--pack-radius);
     box-shadow: var(--card-shadow);
-    backdrop-filter: saturate(180%) blur(32px);
-    -webkit-backdrop-filter: saturate(180%) blur(32px);
+    backdrop-filter: saturate(150%) blur(28px);
+    -webkit-backdrop-filter: saturate(150%) blur(28px);
 }
-[data-ui-pack="ios-vision"] .form-section-card,
-[data-ui-pack="ios-vision"] .user-permission-card,
-[data-ui-pack="ios-vision"] .wizard-group-card {
-    background: var(--panel-bg) !important;
-    border: 1px solid rgba(255,255,255,.2) !important;
-    border-radius: 20px;
-    box-shadow: none;
-    backdrop-filter: saturate(180%) blur(24px);
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
-}
-[data-ui-pack="ios-vision"] .rd-pc-card {
-    background: var(--panel-bg) !important;
-    border: 1px solid rgba(255,255,255,.2) !important;
-    border-radius: var(--pack-radius);
-    box-shadow: var(--card-shadow);
-    backdrop-filter: saturate(180%) blur(32px);
-    -webkit-backdrop-filter: saturate(180%) blur(32px);
-}
-[data-ui-pack="ios-vision"] .rd-pc-card .rd-pc-body {
+html[data-ui-pack="ios-vision"] .rd-pc-card .rd-pc-body {
     background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
 }
-[data-ui-pack="ios-vision"] .rd-pc-name {
+html[data-ui-pack="ios-vision"] .rd-pc-name {
     color: var(--text-primary) !important;
     -webkit-text-fill-color: var(--text-primary) !important;
 }
-[data-ui-pack="ios-vision"] .rd-pc-host {
+html[data-ui-pack="ios-vision"] .rd-pc-host {
     color: var(--text-secondary) !important;
     -webkit-text-fill-color: var(--text-secondary) !important;
 }
-[data-ui-pack="ios-vision"] .btn-premium,
-[data-ui-pack="ios-vision"] .btn-login,
-[data-ui-pack="ios-vision"] .btn-tfa,
-[data-ui-pack="ios-vision"] .btn-setup,
-[data-ui-pack="ios-vision"] .btn-primary,
-[data-ui-pack="ios-vision"] .btn-info,
-[data-ui-pack="ios-vision"] .rd-pc-connect {
-    background: rgba(255,255,255,.2) !important;
-    border: 1px solid rgba(255,255,255,.28) !important;
-    border-radius: 20px !important;
-    color: #fff !important;
-    -webkit-text-fill-color: #fff !important;
-    box-shadow: 0 12px 32px rgba(0,0,0,.25);
-    backdrop-filter: saturate(180%) blur(18px);
-    -webkit-backdrop-filter: saturate(180%) blur(18px);
-}
-[data-ui-pack="ios-vision"] .btn-outline-light,
-[data-ui-pack="ios-vision"] .btn-outline-secondary,
-[data-ui-pack="ios-vision"] .btn-outline-info,
-[data-ui-pack="ios-vision"] .btn-outline-warning,
-[data-ui-pack="ios-vision"] .btn-outline-danger,
-[data-ui-pack="ios-vision"] .btn-outline-success,
-[data-ui-pack="ios-vision"] .btn-outline-primary,
-[data-ui-pack="ios-vision"] .btn-warning {
-    background: rgba(255,255,255,.1) !important;
-    border: 1px solid rgba(255,255,255,.24) !important;
-    border-radius: 20px !important;
-    color: var(--text-primary) !important;
-    backdrop-filter: saturate(180%) blur(14px);
-    -webkit-backdrop-filter: saturate(180%) blur(14px);
-    box-shadow: none;
-}
-[data-ui-pack="ios-vision"] .btn-outline-danger {
-    border-color: rgba(255, 69, 58, 0.45) !important;
-    color: #ff6961 !important;
-}
-[data-ui-pack="ios-vision"] .btn-outline-warning,
-[data-ui-pack="ios-vision"] .btn-warning {
-    border-color: rgba(255, 159, 10, 0.45) !important;
-    color: #ffd60a !important;
-}
-[data-ui-pack="ios-vision"] .input-group > .btn,
-[data-ui-pack="ios-vision"] .chrome-clear,
-[data-ui-pack="ios-vision"] #toggle-password,
-[data-ui-pack="ios-vision"] #btn-toggle-password {
+html[data-ui-pack="ios-vision"] .btn-premium,
+html[data-ui-pack="ios-vision"] .btn-login,
+html[data-ui-pack="ios-vision"] .btn-tfa,
+html[data-ui-pack="ios-vision"] .btn-setup,
+html[data-ui-pack="ios-vision"] .btn-primary,
+html[data-ui-pack="ios-vision"] .rd-pc-connect {
+    background: #0066cc !important;
+    border: 1px solid #0066cc !important;
+    border-radius: 16px !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    box-shadow: 0 7px 18px rgba(0, 48, 104, .16) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    box-shadow: none !important;
 }
-[data-ui-pack="ios-vision"] .nav-tab-custom,
-[data-ui-pack="ios-vision"] .chrome-mode-switch button {
-    background: rgba(255,255,255,.1) !important;
-    border: 1px solid rgba(255,255,255,.24) !important;
-    border-radius: 20px !important;
-    color: var(--text-secondary) !important;
-    -webkit-text-fill-color: var(--text-secondary) !important;
-    box-shadow: none !important;
-    backdrop-filter: saturate(180%) blur(14px);
-    -webkit-backdrop-filter: saturate(180%) blur(14px);
+html[data-ui-pack="ios-vision"] .rd-pc-card.is-disabled .rd-pc-connect,
+html[data-ui-pack="ios-vision"] .rd-pc-connect:disabled {
+    background: #747d89 !important;
+    border-color: #747d89 !important;
 }
-[data-ui-pack="ios-vision"] .nav-tab-custom.active,
-[data-ui-pack="ios-vision"] .nav-tab-custom.active i,
-[data-ui-pack="ios-vision"] .chrome-mode-switch button.is-active {
-    background: rgba(255,255,255,.2) !important;
-    border: 1px solid rgba(255,255,255,.28) !important;
-    border-radius: 20px !important;
-    color: #fff !important;
-    -webkit-text-fill-color: #fff !important;
-    box-shadow: 0 12px 32px rgba(0,0,0,.25);
-    backdrop-filter: saturate(180%) blur(18px);
-    -webkit-backdrop-filter: saturate(180%) blur(18px);
-}
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-premium,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-login,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-tfa,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-setup,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-primary,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-info,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .rd-pc-connect {
-    background: rgba(255,255,255,.62) !important;
-    border: 1px solid rgba(0,0,0,.08) !important;
-    color: #1d1d1f !important;
-    -webkit-text-fill-color: #1d1d1f !important;
-    box-shadow: 0 12px 32px rgba(0,0,0,.1);
-}
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-light,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-secondary,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-info,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-warning,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-danger,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-success,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-primary,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-warning {
-    background: rgba(255,255,255,.5) !important;
-    border: 1px solid rgba(0,0,0,.12) !important;
-    color: #1d1d1f !important;
-}
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .nav-tab-custom,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .chrome-mode-switch button {
-    background: rgba(255,255,255,.5) !important;
-    border: 1px solid rgba(0,0,0,.12) !important;
-    color: var(--text-secondary) !important;
-    -webkit-text-fill-color: var(--text-secondary) !important;
-}
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .nav-tab-custom.active,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .nav-tab-custom.active i,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .chrome-mode-switch button.is-active {
-    background: rgba(255,255,255,.62) !important;
-    border: 1px solid rgba(0,0,0,.08) !important;
-    color: #1d1d1f !important;
-    -webkit-text-fill-color: #1d1d1f !important;
-    box-shadow: 0 12px 32px rgba(0,0,0,.1);
-}
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .form-section-card,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .user-permission-card,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .wizard-group-card,
-[data-ui-pack="ios-vision"][data-bs-theme="light"] .rd-pc-card {
-    background: var(--panel-bg) !important;
-    border-color: rgba(255,255,255,.55) !important;
-}
-[data-ui-pack="ios-vision"] .form-control-custom,
-[data-ui-pack="ios-vision"] .form-select-custom,
-[data-ui-pack="ios-vision"] .form-control,
-[data-ui-pack="ios-vision"] .form-select {
+html[data-ui-pack="ios-vision"] .btn-outline-light,
+html[data-ui-pack="ios-vision"] .btn-outline-secondary,
+html[data-ui-pack="ios-vision"] .btn-outline-info,
+html[data-ui-pack="ios-vision"] .btn-outline-warning,
+html[data-ui-pack="ios-vision"] .btn-outline-danger,
+html[data-ui-pack="ios-vision"] .btn-outline-success,
+html[data-ui-pack="ios-vision"] .btn-outline-primary,
+html[data-ui-pack="ios-vision"] .nav-tab-custom,
+html[data-ui-pack="ios-vision"] .chrome-mode-switch button,
+html[data-ui-pack="ios-vision"] .theme-circle-btn {
+    background: rgba(255, 255, 255, .16) !important;
+    border: 1px solid rgba(255, 255, 255, .25) !important;
     border-radius: 16px !important;
-    background: rgba(0,0,0,.28) !important;
-    border: 1px solid rgba(255,255,255,.16) !important;
+    color: var(--text-primary) !important;
+    -webkit-text-fill-color: var(--text-primary) !important;
+    box-shadow: inset 0 1px rgba(255, 255, 255, .16) !important;
+    backdrop-filter: saturate(150%) blur(18px);
+    -webkit-backdrop-filter: saturate(150%) blur(18px);
+}
+html[data-ui-pack="ios-vision"] .btn-outline-danger { color: #ff8b83 !important; }
+html[data-ui-pack="ios-vision"] .btn-outline-warning { color: #ffe18a !important; }
+html[data-ui-pack="ios-vision"] .nav-tab-custom.active,
+html[data-ui-pack="ios-vision"] .nav-tab-custom.active i,
+html[data-ui-pack="ios-vision"] .chrome-mode-switch button.is-active {
+    background: rgba(255, 255, 255, .28) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-light,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-secondary,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-info,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-warning,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-danger,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-success,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-primary,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .nav-tab-custom,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .chrome-mode-switch button,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .theme-circle-btn {
+    background: rgba(255, 255, 255, .65) !important;
+    border-color: rgba(255, 255, 255, .85) !important;
+    box-shadow: inset 0 1px rgba(255, 255, 255, .9), 0 6px 16px rgba(65, 82, 105, .08) !important;
+}
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .nav-tab-custom.active,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .nav-tab-custom.active i,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .chrome-mode-switch button.is-active {
+    background: rgba(255, 255, 255, .88) !important;
+    color: #005bb8 !important;
+    -webkit-text-fill-color: #005bb8 !important;
+}
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-danger { color: #b42318 !important; }
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .btn-outline-warning { color: #8a4900 !important; }
+html[data-ui-pack="ios-vision"] .form-control-custom,
+html[data-ui-pack="ios-vision"] .form-select-custom,
+html[data-ui-pack="ios-vision"] .form-control,
+html[data-ui-pack="ios-vision"] .form-select {
+    border-radius: 14px !important;
+    background: rgba(18, 25, 36, .4) !important;
+    border: 1px solid rgba(255, 255, 255, .23) !important;
     color: var(--text-primary) !important;
 }
-[data-ui-pack="ios-vision"] .user-profile-badge {
-    background: rgba(255,255,255,.1);
-    border-radius: var(--pack-radius);
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .form-control-custom,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .form-select-custom,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .form-control,
+html[data-ui-pack="ios-vision"][data-bs-theme="light"] .form-select {
+    background: rgba(255, 255, 255, .78) !important;
+    border-color: rgba(255, 255, 255, .88) !important;
+    color: #19212b !important;
 }
-[data-ui-pack="ios-vision"] .theme-circle-btn {
-    border-radius: 20px;
+html[data-ui-pack="ios-vision"] .user-profile-badge {
+    background: rgba(255, 255, 255, .14);
+    border-color: rgba(255, 255, 255, .18);
+    border-radius: 18px;
 }
-[data-ui-pack="ios-vision"] body.login-pack,
-[data-ui-pack="ios-vision"] .login-wrap {
-    background: radial-gradient(900px 500px at 80% 0%, #4a2a6a 0%, #10141f 50%) !important;
+html[data-ui-pack="ios-vision"].has-wallpaper body,
+html[data-ui-pack="ios-vision"].has-wallpaper #app-container {
+    background: transparent !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+    html[data-ui-pack="ios-vision"] #sidebar,
+    html[data-ui-pack="ios-vision"] .top-navbar,
+    html[data-ui-pack="ios-vision"] .glass-card { background: #313b4d !important; }
+    html[data-ui-pack="ios-vision"][data-bs-theme="light"] #sidebar,
+    html[data-ui-pack="ios-vision"][data-bs-theme="light"] .top-navbar,
+    html[data-ui-pack="ios-vision"][data-bs-theme="light"] .glass-card { background: #f8fafc !important; }
+}
+html[data-ui-pack="ios-vision"][data-bs-theme="dark"] .text-secondary,
+html[data-ui-pack="ios-vision"][data-bs-theme="dark"] .text-white-50 {
+    color: var(--text-secondary) !important;
+    -webkit-text-fill-color: var(--text-secondary) !important;
 }

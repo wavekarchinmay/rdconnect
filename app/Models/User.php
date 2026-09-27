@@ -52,12 +52,12 @@ class User {
         $config = require dirname(__DIR__, 2) . '/config/app.php';
         $superuser = $config['superuser'] ?? 'admin';
 
-        if (($user['username'] ?? '') === $superuser) {
-            return true;
-        }
-
         if (($user['role'] ?? '') !== 'admin') {
             return false;
+        }
+
+        if (($user['username'] ?? '') === $superuser) {
+            return true;
         }
 
         return !empty($user[$permission]);

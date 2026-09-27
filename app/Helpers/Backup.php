@@ -239,14 +239,23 @@ class Backup {
         if (empty($cfg['api_base_url'])) {
             $cfg['api_base_url'] = 'http://127.0.0.1:8080/guacamole';
         }
+        if (!is_string($cfg['api_base_url']) || GuacamoleProxy::parseApiBaseUrl($cfg['api_base_url']) === null) {
+            throw new Exception('Backup contains an invalid Guacamole API URL.');
+        }
         $path = dirname(__DIR__, 2) . '/config/rdconnect.php';
         $code = "<?php\n// config/rdconnect.php\n\nreturn " . var_export($cfg, true) . ";\n";
-        if (file_put_contents($path, $code) === false) {
+        $oldCode = is_file($path) ? file_get_contents($path) : null;
+        if (is_file($path) && $oldCode === false) {
+            throw new Exception('Failed to read config/rdconnect.php');
+        }
+        if (!AtomicFile::write($path, $code, 0640)) {
             throw new Exception('Failed to write config/rdconnect.php');
         }
-        @chmod($path, 0640);
-        if (!empty($cfg['api_base_url'])) {
-            GuacamoleProxy::writeHtaccess((string)$cfg['api_base_url']);
+        if (!GuacamoleProxy::writeHtaccess($cfg['api_base_url'], !empty($cfg['use_proxy']))) {
+            if (is_string($oldCode) && !AtomicFile::write($path, $oldCode, 0640)) {
+                error_log('Failed to restore Guacamole configuration after proxy update failure.');
+            }
+            throw new Exception('Failed to update Guacamole proxy rules; previous configuration was restored if possible.');
         }
     }
 

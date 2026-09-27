@@ -14,11 +14,13 @@ class GuacamoleProxy {
             return null;
         }
         $parsed = parse_url($apiBaseUrl);
-        if ($parsed === false || empty($parsed['host']) || !empty($parsed['user']) || !empty($parsed['pass'])) {
+        if ($parsed === false || empty($parsed['scheme']) || empty($parsed['host'])
+            || isset($parsed['user']) || isset($parsed['pass'])
+            || isset($parsed['query']) || isset($parsed['fragment'])) {
             return null;
         }
 
-        $scheme = strtolower($parsed['scheme'] ?? 'http');
+        $scheme = strtolower($parsed['scheme']);
         if (!in_array($scheme, ['http', 'https'], true)) {
             return null;
         }
@@ -114,7 +116,7 @@ class GuacamoleProxy {
     /**
      * @return array{root:string,public:string}|null
      */
-    public static function renderHtaccess(string $apiBaseUrl): ?array {
+    public static function renderHtaccess(string $apiBaseUrl, bool $useProxy = true): ?array {
         $parsed = self::parseApiBaseUrl($apiBaseUrl);
         if ($parsed === null) {
             return null;
@@ -133,15 +135,17 @@ class GuacamoleProxy {
         $generatedHtaccess .= $headers;
         $generatedHtaccess .= "<IfModule mod_rewrite.c>\n";
         $generatedHtaccess .= "    RewriteEngine On\n\n";
-        $generatedHtaccess .= $guards;
-        $generatedHtaccess .= "    # Proxy WebSocket connections (requires mod_proxy_wstunnel)\n";
-        $generatedHtaccess .= "    RewriteCond %{HTTP:Upgrade} websocket [NC]\n";
-        $generatedHtaccess .= "    RewriteRule ^rdservice$ {$wsScheme}://{$host}{$port}{$path}/ [P,L]\n";
-        $generatedHtaccess .= "    RewriteCond %{HTTP:Upgrade} websocket [NC]\n";
-        $generatedHtaccess .= "    RewriteRule ^rdservice/(.*)$ {$wsScheme}://{$host}{$port}{$path}/\$1 [P,L]\n\n";
-        $generatedHtaccess .= "    # Proxy HTTP connections (fallback)\n";
-        $generatedHtaccess .= "    RewriteRule ^rdservice$ {$httpScheme}://{$host}{$port}{$path}/ [P,L]\n";
-        $generatedHtaccess .= "    RewriteRule ^rdservice/(.*)$ {$httpScheme}://{$host}{$port}{$path}/\$1 [P,L]\n\n";
+        $generatedHtaccess .= $useProxy ? $guards : "    RewriteRule ^rdservice(/.*)?$ - [F,L]\n\n";
+        if ($useProxy) {
+            $generatedHtaccess .= "    # Proxy WebSocket connections (requires mod_proxy_wstunnel)\n";
+            $generatedHtaccess .= "    RewriteCond %{HTTP:Upgrade} websocket [NC]\n";
+            $generatedHtaccess .= "    RewriteRule ^rdservice$ {$wsScheme}://{$host}{$port}{$path}/ [P,L]\n";
+            $generatedHtaccess .= "    RewriteCond %{HTTP:Upgrade} websocket [NC]\n";
+            $generatedHtaccess .= "    RewriteRule ^rdservice/(.*)$ {$wsScheme}://{$host}{$port}{$path}/\$1 [P,L]\n\n";
+            $generatedHtaccess .= "    # Proxy HTTP connections (fallback)\n";
+            $generatedHtaccess .= "    RewriteRule ^rdservice$ {$httpScheme}://{$host}{$port}{$path}/ [P,L]\n";
+            $generatedHtaccess .= "    RewriteRule ^rdservice/(.*)$ {$httpScheme}://{$host}{$port}{$path}/\$1 [P,L]\n\n";
+        }
         $generatedHtaccess .= "    # Direct empty root path to the front controller\n";
         $generatedHtaccess .= "    RewriteRule ^$ public/index.php [L]\n\n";
         $generatedHtaccess .= "    # Exclude existing files and folders (e.g. assets) from rewriting\n";
@@ -156,15 +160,17 @@ class GuacamoleProxy {
         $generatedPublicHtaccess .= $headers;
         $generatedPublicHtaccess .= "<IfModule mod_rewrite.c>\n";
         $generatedPublicHtaccess .= "    RewriteEngine On\n\n";
-        $generatedPublicHtaccess .= $guards;
-        $generatedPublicHtaccess .= "    # Proxy WebSocket connections (requires mod_proxy_wstunnel)\n";
-        $generatedPublicHtaccess .= "    RewriteCond %{HTTP:Upgrade} websocket [NC]\n";
-        $generatedPublicHtaccess .= "    RewriteRule ^rdservice$ {$wsScheme}://{$host}{$port}{$path}/ [P,L]\n";
-        $generatedPublicHtaccess .= "    RewriteCond %{HTTP:Upgrade} websocket [NC]\n";
-        $generatedPublicHtaccess .= "    RewriteRule ^rdservice/(.*)$ {$wsScheme}://{$host}{$port}{$path}/\$1 [P,L]\n\n";
-        $generatedPublicHtaccess .= "    # Proxy HTTP connections (fallback)\n";
-        $generatedPublicHtaccess .= "    RewriteRule ^rdservice$ {$httpScheme}://{$host}{$port}{$path}/ [P,L]\n";
-        $generatedPublicHtaccess .= "    RewriteRule ^rdservice/(.*)$ {$httpScheme}://{$host}{$port}{$path}/\$1 [P,L]\n\n";
+        $generatedPublicHtaccess .= $useProxy ? $guards : "    RewriteRule ^rdservice(/.*)?$ - [F,L]\n\n";
+        if ($useProxy) {
+            $generatedPublicHtaccess .= "    # Proxy WebSocket connections (requires mod_proxy_wstunnel)\n";
+            $generatedPublicHtaccess .= "    RewriteCond %{HTTP:Upgrade} websocket [NC]\n";
+            $generatedPublicHtaccess .= "    RewriteRule ^rdservice$ {$wsScheme}://{$host}{$port}{$path}/ [P,L]\n";
+            $generatedPublicHtaccess .= "    RewriteCond %{HTTP:Upgrade} websocket [NC]\n";
+            $generatedPublicHtaccess .= "    RewriteRule ^rdservice/(.*)$ {$wsScheme}://{$host}{$port}{$path}/\$1 [P,L]\n\n";
+            $generatedPublicHtaccess .= "    # Proxy HTTP connections (fallback)\n";
+            $generatedPublicHtaccess .= "    RewriteRule ^rdservice$ {$httpScheme}://{$host}{$port}{$path}/ [P,L]\n";
+            $generatedPublicHtaccess .= "    RewriteRule ^rdservice/(.*)$ {$httpScheme}://{$host}{$port}{$path}/\$1 [P,L]\n\n";
+        }
         $generatedPublicHtaccess .= "    # Exclude existing files and folders\n";
         $generatedPublicHtaccess .= "    RewriteCond %{REQUEST_FILENAME} !-f\n";
         $generatedPublicHtaccess .= "    RewriteCond %{REQUEST_FILENAME} !-d\n\n";
@@ -178,17 +184,26 @@ class GuacamoleProxy {
     /**
      * Rewrite root and public .htaccess proxy rules to match the Guacamole API URL.
      */
-    public static function writeHtaccess(string $apiBaseUrl): bool {
-        $files = self::renderHtaccess($apiBaseUrl);
+    public static function writeHtaccess(string $apiBaseUrl, bool $useProxy = true): bool {
+        $files = self::renderHtaccess($apiBaseUrl, $useProxy);
         if ($files === null) {
             return false;
         }
 
         $root = dirname(__DIR__, 2);
-        $rootOk = file_put_contents($root . '/.htaccess', $files['root']);
-        $publicOk = file_put_contents($root . '/public/.htaccess', $files['public']);
-
-        return $rootOk !== false && $publicOk !== false;
+        $rootPath = $root . '/.htaccess';
+        $publicPath = $root . '/public/.htaccess';
+        $oldRoot = is_file($rootPath) ? file_get_contents($rootPath) : null;
+        if (!AtomicFile::write($rootPath, $files['root'], 0644)) {
+            return false;
+        }
+        if (!AtomicFile::write($publicPath, $files['public'], 0644)) {
+            if (is_string($oldRoot)) {
+                AtomicFile::write($rootPath, $oldRoot, 0644);
+            }
+            return false;
+        }
+        return true;
     }
 
     /**

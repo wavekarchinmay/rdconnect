@@ -2,7 +2,7 @@
     --accent-indigo: #0a84ff;
     --accent-purple: #64d2ff;
     --accent-glow-rgb: 10,132,255;
-    --panel-bg: rgba(44,44,46,.92);
+    --panel-bg: #1c1c1e;
     --panel-border: rgba(255,255,255,.08);
     --text-primary: #fff;
     --text-secondary: #8e8e93;
@@ -11,8 +11,8 @@
     --pack-radius: 10px;
     --pack-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif;
     --pack-sidebar-bg: #1c1c1e;
-    --pack-nav-active-bg: #0a84ff;
-    --pack-nav-active-fg: #fff;
+    --pack-nav-active-bg: #38383a;
+    --pack-nav-active-fg: #64b5ff;
     --pack-bar: rgba(28,28,30,.85);
 }
 [data-ui-pack="ios-settings"][data-bs-theme="light"] {
@@ -24,8 +24,10 @@
     --bg-gradient-dark: #f2f2f7;
     --pack-sidebar-bg: #f2f2f7;
     --pack-bar: rgba(249,249,249,.85);
-    --accent-indigo: #007aff;
+    --accent-indigo: #0066cc;
     --accent-purple: #0a84ff;
+    --pack-nav-active-bg: #e5e5ea;
+    --pack-nav-active-fg: #005bb8;
 }
 [data-ui-pack="ios-settings"] body {
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif;
@@ -87,7 +89,7 @@
 [data-ui-pack="ios-settings"] .btn-tfa,
 [data-ui-pack="ios-settings"] .btn-setup,
 [data-ui-pack="ios-settings"] .btn-primary {
-    background: #0a84ff !important;
+    background: #0066cc !important;
     border: 0 !important;
     border-radius: 12px !important;
     color: #fff !important;
@@ -105,7 +107,7 @@
 [data-ui-pack="ios-settings"] .nav-tab-custom.active,
 [data-ui-pack="ios-settings"] .nav-tab-custom.active i,
 [data-ui-pack="ios-settings"] .chrome-mode-switch button.is-active {
-    background: #0a84ff !important;
+    background: #0066cc !important;
     border: 0 !important;
     border-radius: 12px !important;
     color: #fff !important;
@@ -131,4 +133,22 @@
 [data-ui-pack="ios-settings"] body.login-pack,
 [data-ui-pack="ios-settings"] .login-wrap {
     background: #000 !important;
+}
+
+[data-ui-pack="ios-settings"][data-bs-theme="light"] body.login-pack,
+[data-ui-pack="ios-settings"][data-bs-theme="light"] .login-wrap {
+    background: #f2f2f7 !important;
+}
+[data-ui-pack="ios-settings"] .rd-pc-connect {
+    background: #0066cc !important;
+    border: 0 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+[data-ui-pack="ios-settings"] .rd-pc-card.is-disabled .rd-pc-connect,
+[data-ui-pack="ios-settings"] .rd-pc-connect:disabled {
+    background: #63636a !important;
 }

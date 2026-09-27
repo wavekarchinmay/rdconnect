@@ -268,46 +268,27 @@ class ConnectionController {
         }
 
         try {
+            $permittedUsers = $_POST['users'] ?? [];
+            if (!is_array($permittedUsers)) {
+                throw new Exception('Invalid connection permissions.');
+            }
+            $previousUsers = Connection::getPermissions($rid);
+            $isEnabled = (int)($data['enabled'] ?? $connection['enabled']) !== 0;
+            foreach ($previousUsers as $userUid) {
+                if ($isEnabled && in_array($userUid, $permittedUsers, true)) {
+                    continue;
+                }
+                $assignedUser = User::findByUid($userUid);
+                if ($assignedUser && $assignedUser['role'] === 'admin') {
+                    continue;
+                }
+                $this->manager->revokeConnectionAccess($userUid, $rid, (string)($connection['rdc_connection_id'] ?? ''));
+            }
+
             Connection::update($rid, $data);
             
             // Sync user permissions
-            $permittedUsers = $_POST['users'] ?? [];
             Connection::syncPermissions($rid, $permittedUsers);
-
-            // Terminate active sessions for users whose access has been revoked or connection is disabled
-            try {
-                $rdcService = new \App\Services\RDConnectService();
-                $activeConns = $rdcService->getActiveConnections();
-                
-                foreach ($activeConns as $activeId => $connInfo) {
-                    $gUsername = $connInfo['username'] ?? '';
-                    if (preg_match('/^appuser_([a-zA-Z0-9]+)_([a-zA-Z0-9]+)$/', $gUsername, $matches)) {
-                        $userUid = $matches[1];
-                        $connectionRid = $matches[2];
-
-                        // If the connection matches the one being edited
-                        if ($connectionRid === $rid) {
-                            $isEnabled = isset($data['enabled']) ? $data['enabled'] : (isset($connection['enabled']) ? $connection['enabled'] : 1);
-                            // Check if user is still permitted and connection is enabled
-                            $isPermitted = in_array($userUid, $permittedUsers) && ($isEnabled != 0);
-                            
-                            if (!$isPermitted) {
-                                // Double check if the user is an admin (admins always have access)
-                                $u = User::findByUid($userUid);
-                                if ($u && $u['role'] === 'admin') {
-                                    continue;
-                                }
-
-                                // Revoked! Terminate connection in Guacamole and DB logs
-                                $rdcService->terminateActiveConnection($activeId);
-                                \App\Models\SessionLog::endByConnection($userUid, $connectionRid);
-                            }
-                        }
-                    }
-                }
-            } catch (Exception $ex) {
-                error_log("Failed to terminate revoked user active sessions: " . $ex->getMessage());
-            }
 
             // Sync modification to RDConnect REST API
             $syncSuccess = true;
@@ -408,36 +389,17 @@ class ConnectionController {
         $newStatus = $connection['enabled'] ? 0 : 1;
         
         try {
-            Connection::update($rid, ['enabled' => $newStatus]);
-
-            // If we disabled the connection, terminate active sessions for non-admin users
             if ($newStatus === 0) {
-                try {
-                    $rdcService = new \App\Services\RDConnectService();
-                    $activeConns = $rdcService->getActiveConnections();
-                    
-                    foreach ($activeConns as $activeId => $connInfo) {
-                        $gUsername = $connInfo['username'] ?? '';
-                        if (preg_match('/^appuser_([a-zA-Z0-9]+)_([a-zA-Z0-9]+)$/', $gUsername, $matches)) {
-                            $userUid = $matches[1];
-                            $connectionRid = $matches[2];
-
-                            if ($connectionRid === $rid) {
-                                $u = User::findByUid($userUid);
-                                if ($u && $u['role'] === 'admin') {
-                                    continue;
-                                }
-
-                                // Revoked! Terminate connection in Guacamole and DB logs
-                                $rdcService->terminateActiveConnection($activeId);
-                                \App\Models\SessionLog::endByConnection($userUid, $connectionRid);
-                            }
-                        }
+                foreach (Connection::getPermissions($rid) as $userUid) {
+                    $assignedUser = User::findByUid($userUid);
+                    if ($assignedUser && $assignedUser['role'] === 'admin') {
+                        continue;
                     }
-                } catch (Exception $ex) {
-                    error_log("Failed to terminate disabled connection active sessions: " . $ex->getMessage());
+                    $this->manager->revokeConnectionAccess($userUid, $rid, (string)($connection['rdc_connection_id'] ?? ''));
                 }
             }
+
+            Connection::update($rid, ['enabled' => $newStatus]);
 
             ActivityLog::log(
                 Session::get('user_id'), 
@@ -460,6 +422,13 @@ class ConnectionController {
      */
     public function launch() {
         $rid = $_GET['id'] ?? '';
+        $userId = Session::get('user_id');
+        if (!Connection::hasAccess($userId, $rid)) {
+            Session::flash('error', 'Connection not found or access denied.');
+            $config = require dirname(__DIR__, 2) . '/config/app.php';
+            \App\Helpers\Http::redirect($config['url'] . '/dashboard');
+            exit;
+        }
         $connection = Connection::findByRid($rid);
 
         $config = require dirname(__DIR__, 2) . '/config/app.php';
@@ -481,7 +450,6 @@ class ConnectionController {
         }
 
         $rid = $connection['rid'];
-        $userId = Session::get('user_id');
         $ip = \App\Helpers\Session::getClientIp();
 
         $user = User::findByUid($userId);

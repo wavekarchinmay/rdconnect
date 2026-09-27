@@ -12,7 +12,7 @@
     --pack-font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif;
     --pack-sidebar-bg: #000;
     --pack-nav-active-bg: #1c1c1e;
-    --pack-nav-active-fg: #0a84ff;
+    --pack-nav-active-fg: #64b5ff;
     --pack-bar: rgba(22,22,24,.9);
 }
 [data-ui-pack="ios-app"][data-bs-theme="light"] {
@@ -24,8 +24,10 @@
     --bg-gradient-dark: #f2f2f7;
     --pack-sidebar-bg: #fff;
     --pack-bar: rgba(255,255,255,.9);
-    --accent-indigo: #007aff;
+    --accent-indigo: #0066cc;
     --accent-purple: #34c759;
+    --pack-nav-active-bg: #eaf3ff;
+    --pack-nav-active-fg: #005bb8;
 }
 [data-ui-pack="ios-app"] body {
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif;
@@ -87,7 +89,7 @@
 [data-ui-pack="ios-app"] .btn-tfa,
 [data-ui-pack="ios-app"] .btn-setup,
 [data-ui-pack="ios-app"] .btn-primary {
-    background: #0a84ff !important;
+    background: #0066cc !important;
     border: 0 !important;
     border-radius: 14px !important;
     color: #fff !important;
@@ -105,7 +107,7 @@
 [data-ui-pack="ios-app"] .nav-tab-custom.active,
 [data-ui-pack="ios-app"] .nav-tab-custom.active i,
 [data-ui-pack="ios-app"] .chrome-mode-switch button.is-active {
-    background: #0a84ff !important;
+    background: #0066cc !important;
     border: 0 !important;
     border-radius: 14px !important;
     color: #fff !important;
@@ -131,4 +133,22 @@
 [data-ui-pack="ios-app"] body.login-pack,
 [data-ui-pack="ios-app"] .login-wrap {
     background: #000 !important;
+}
+
+[data-ui-pack="ios-app"][data-bs-theme="light"] body.login-pack,
+[data-ui-pack="ios-app"][data-bs-theme="light"] .login-wrap {
+    background: #f2f2f7 !important;
+}
+[data-ui-pack="ios-app"] .rd-pc-connect {
+    background: #0066cc !important;
+    border: 0 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+[data-ui-pack="ios-app"] .rd-pc-card.is-disabled .rd-pc-connect,
+[data-ui-pack="ios-app"] .rd-pc-connect:disabled {
+    background: #63636a !important;
 }

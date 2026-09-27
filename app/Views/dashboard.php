@@ -19,10 +19,10 @@ require __DIR__ . '/header.php';
         if ($isDefaultAdmin) $visibleCards++;
         $visibleCards++; // My Access is always visible for admins
         
-        $colClass = "col-md-" . (12 / $visibleCards);
+        $colClass = "col-sm-6 col-xl-" . (12 / $visibleCards);
     } else {
         $visibleCards = 3;
-        $colClass = "col-md-4";
+        $colClass = "col-sm-6 col-xl-4";
     }
 ?>
 <div class="row g-4 mb-4">

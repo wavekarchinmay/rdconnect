@@ -83,6 +83,17 @@ require dirname(__DIR__) . '/header.php';
             <!-- Tab 2: IP Rules (Whitelist / Blacklist) -->
             <div class="tab-pane fade" id="iprules-pane" role="tabpanel" aria-labelledby="iprules-tab" tabindex="0">
                 <div class="row">
+                    <div class="col-12 mb-3">
+                        <div class="card glass-card border-0 p-3">
+                            <div class="d-flex flex-wrap align-items-center gap-2 text-white">
+                                <span>Detected IP for this request: <code><?php echo htmlspecialchars($currentIp, ENT_QUOTES, 'UTF-8'); ?></code></span>
+                                <span class="badge <?php echo $currentIpWhitelisted ? 'bg-success' : 'bg-warning text-dark'; ?>">
+                                    <?php echo $currentIpWhitelisted ? 'Whitelisted' : 'Not whitelisted'; ?>
+                                </span>
+                            </div>
+                            <div class="small text-secondary mt-1">The bypass matches this IP exactly. If this is your proxy's IP, configure trusted proxies before adding a whitelist rule.</div>
+                        </div>
+                    </div>
                     <!-- Add IP Rule Column -->
                     <div class="col-lg-4 mb-4">
                         <div class="card glass-card border-0 shadow-sm p-4 h-100">
@@ -177,7 +188,7 @@ require dirname(__DIR__) . '/header.php';
 
                             <!-- Rules Pagination -->
                             <?php if ($totalRules > $limit): ?>
-                                <div class="d-flex align-items-center justify-content-between mt-4">
+                                <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 mt-4">
                                     <div class="small text-white-50">
                                         Showing rules <?php echo (($page - 1) * $limit) + 1; ?> to <?php echo min($page * $limit, $totalRules); ?> of <?php echo $totalRules; ?>
                                     </div>

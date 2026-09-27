@@ -253,12 +253,52 @@ class RDConnectService {
     }
 
     /**
+     * Fetch stored Guacamole connection parameters (includes secrets when using an admin token).
+     */
+    public function getConnectionParameters(string $rdcConnectionId): array {
+        $this->loginAdmin();
+        $res = $this->request('GET', "/api/session/data/{$this->dataSource}/connections/{$rdcConnectionId}/parameters");
+        if ($res['code'] !== 200 || !is_array($res['body'])) {
+            return [];
+        }
+        return $res['body'];
+    }
+
+    /**
+     * Fetch Guacamole connection metadata.
+     */
+    public function getConnection(string $rdcConnectionId): array {
+        $this->loginAdmin();
+        $res = $this->request('GET', "/api/session/data/{$this->dataSource}/connections/{$rdcConnectionId}");
+        if ($res['code'] !== 200 || !is_array($res['body'])) {
+            return [];
+        }
+        return $res['body'];
+    }
+
+    /**
      * Update connection in Guacamole.
      */
     public function updateConnection(string $rdcConnectionId, array $connectionData) {
         $this->loginAdmin();
         $body = $this->buildConnectionBody($connectionData);
         $body['identifier'] = $rdcConnectionId;
+
+        $existingMeta = $this->getConnection($rdcConnectionId);
+        if (!empty($existingMeta['parentIdentifier'])) {
+            $body['parentIdentifier'] = $existingMeta['parentIdentifier'];
+        }
+        if (!empty($existingMeta['attributes']) && is_array($existingMeta['attributes'])) {
+            $body['attributes'] = array_merge($existingMeta['attributes'], $body['attributes']);
+        }
+
+        $existingParams = $this->getConnectionParameters($rdcConnectionId);
+        foreach (['password', 'sftp-password'] as $secret) {
+            if (empty($body['parameters'][$secret]) && !empty($existingParams[$secret])) {
+                $body['parameters'][$secret] = $existingParams[$secret];
+            }
+        }
+
         $res = $this->request('PUT', "/api/session/data/{$this->dataSource}/connections/{$rdcConnectionId}", $body);
 
         if ($res['code'] !== 204 && $res['code'] !== 200) {
@@ -326,6 +366,29 @@ class RDConnectService {
 
         if ($res['code'] !== 204 && $res['code'] !== 200) {
             throw new Exception("Failed to grant connection permissions to user: " . ($res['body']['message'] ?? 'Unknown Error'));
+        }
+    }
+
+    /** Remove the READ permission previously granted to a generated client user. */
+    public function revokeConnectionPermission(string $username, string $rdcConnectionId): void {
+        $this->loginAdmin();
+        $userPath = "/api/session/data/{$this->dataSource}/users/" . rawurlencode($username);
+        $user = $this->request('GET', $userPath);
+        if ($user['code'] === 404) {
+            return;
+        }
+        if ($user['code'] !== 200) {
+            throw new Exception('Could not verify Guacamole client account before revoking access.');
+        }
+
+        $patch = [[
+            'op' => 'remove',
+            'path' => '/connectionPermissions/' . $rdcConnectionId,
+            'value' => 'READ',
+        ]];
+        $result = $this->request('PATCH', $userPath . '/permissions', $patch);
+        if (!in_array($result['code'], [200, 204], true)) {
+            throw new Exception('Failed to revoke Guacamole connection permission.');
         }
     }
 

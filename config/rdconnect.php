@@ -14,7 +14,7 @@ return array (
       'port' => '3389',
       'ignore-cert' => 'true',
       'security' => 'any',
-      'enable-wallpaper' => 'false',
+      'enable-wallpaper' => 'true',
       'enable-theming' => 'true',
       'enable-font-smoothing' => 'true',
       'enable-full-window-drag' => 'true',

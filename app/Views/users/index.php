@@ -3,6 +3,7 @@
 use App\Helpers\Session;
 require dirname(__DIR__) . '/header.php';
 $superuser = $config['superuser'] ?? 'admin';
+$isSuperadmin = Session::get('user_role') === 'admin' && Session::get('user_name') === $superuser;
 ?>
 
 <div class="page-toolbar mb-4">
@@ -73,8 +74,8 @@ $superuser = $config['superuser'] ?? 'admin';
                     <div class="data-cell text-secondary small font-monospace" data-label="Registration Date"><?php echo htmlspecialchars($user['created_at']); ?></div>
                     <div class="data-cell data-cell-actions" data-label="Actions">
                         <div class="d-flex justify-content-end gap-2 align-items-center">
-                            <?php if (Session::get('user_name') === $superuser && $hasSecret): ?>
-                                <form action="<?php echo $baseUrl; ?>/users/twofactor/reset/<?php echo $user['uid']; ?>" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to reset 2FA for <?php echo htmlspecialchars($user['username']); ?>? The user will be required to setup 2FA again on next login.');">
+                            <?php if ($isSuperadmin && $hasSecret): ?>
+                                <form action="<?php echo $baseUrl; ?>/users/twofactor/reset/<?php echo $user['uid']; ?>" method="POST" class="d-inline" onsubmit="return confirm('Reset 2FA for this user? They will need to set it up again on their next login.');">
                                     <?php echo App\Helpers\CSRF::input(); ?>
                                     <input type="hidden" name="id" value="<?php echo $user['uid']; ?>">
                                     <button type="submit" class="btn btn-sm btn-outline-warning" title="Reset 2FA Credentials">
@@ -85,7 +86,7 @@ $superuser = $config['superuser'] ?? 'admin';
 
                             <?php
                                 $canEdit = true;
-                                if ($user['username'] === $superuser && Session::get('user_name') !== $superuser) {
+                                if ($user['role'] === 'admin' && !$isSuperadmin) {
                                     $canEdit = false;
                                 }
                             ?>
@@ -100,12 +101,12 @@ $superuser = $config['superuser'] ?? 'admin';
                                 if ($user['uid'] === Session::get('user_id')) {
                                     $canDelete = false;
                                 }
-                                if ($user['username'] === $superuser && Session::get('user_name') !== $superuser) {
+                                if ($user['role'] === 'admin' && !$isSuperadmin) {
                                     $canDelete = false;
                                 }
                             ?>
                             <?php if ($canDelete): ?>
-                                <form action="<?php echo htmlspecialchars($baseUrl); ?>/users/delete/<?php echo htmlspecialchars($user['uid']); ?>" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete user account: <?php echo htmlspecialchars($user['username']); ?>? This is permanent.');">
+                                <form action="<?php echo htmlspecialchars($baseUrl); ?>/users/delete/<?php echo htmlspecialchars($user['uid']); ?>" method="POST" class="d-inline" onsubmit="return confirm('Delete this user account permanently?');">
                                     <?php echo App\Helpers\CSRF::input(); ?>
                                     <input type="hidden" name="id" value="<?php echo htmlspecialchars($user['uid']); ?>">
                                     <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete User">

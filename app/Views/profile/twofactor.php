@@ -2,7 +2,6 @@
 // app/Views/profile/twofactor.php
 use App\Helpers\Session;
 require dirname(__DIR__) . '/header.php';
-$superuser = $config['superuser'] ?? 'admin';
 ?>
 
 <div class="row justify-content-center">
@@ -69,19 +68,15 @@ $superuser = $config['superuser'] ?? 'admin';
                                     <i class="bi bi-exclamation-triangle-fill fs-5"></i>
                                     <div>
                                         <h6 class="fw-bold mb-1" style="color: inherit;">2FA is Enforced</h6>
-                                        <?php if ($user['username'] === $superuser): ?>
-                                            <p class="mb-0 small text-white-50">Two-Factor Authentication is enforced for the primary administrator account via the application configuration file (<code class="text-warning">config/app.php</code>).</p>
-                                        <?php else: ?>
-                                            <p class="mb-0 small text-white-50">Two-factor authentication is enforced on your account by administrator policy. You cannot disable it.</p>
-                                        <?php endif; ?>
-                                        <p class="mb-0 small mt-2 fw-medium">To disable 2FA, please contact your system administrator.</p>
+                                        <p class="mb-0 small">Two-factor authentication is required for your account by an administrator policy. You cannot disable it.</p>
+                                        <p class="mb-0 small mt-2 fw-medium">An administrator must change the 2FA policy before it can be disabled.</p>
                                     </div>
                                 </div>
                             </div>
                         <?php endif; ?>
 
-                        <div class="d-flex flex-wrap gap-2">
-                            <p class="text-secondary small mb-3">Enter your current password to disable or reset 2FA.</p>
+                        <p class="text-secondary small mb-3">Enter your current password to <?php echo $enforced ? 'reset' : 'disable or reset'; ?> 2FA.</p>
+                        <div class="d-flex flex-wrap gap-3">
                             <?php if (!$enforced): ?>
                                 <form action="<?php echo htmlspecialchars($baseUrl); ?>/profile/twofactor/disable" method="POST" onsubmit="return confirm('Are you sure you want to disable Two-Factor Authentication? Your account security will be reduced.');" class="mb-3">
                                     <?php echo App\Helpers\CSRF::input(); ?>
@@ -123,7 +118,7 @@ $superuser = $config['superuser'] ?? 'admin';
         if (window.QRCode && el && !el.getAttribute('data-qr-ready')) {
             el.setAttribute('data-qr-ready', '1');
             new QRCode(el, {
-                text: <?php echo json_encode($qrCodeUrl); ?>,
+                text: <?php echo json_encode($qrCodeUrl, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
                 width: 180,
                 height: 180,
                 correctLevel: QRCode.CorrectLevel.M
@@ -134,7 +129,7 @@ $superuser = $config['superuser'] ?? 'admin';
         drawQr();
     } else {
         const s = document.createElement('script');
-        s.src = <?php echo json_encode(rtrim($baseUrl, '/') . '/assets/js/qrcode.min.js'); ?>;
+        s.src = <?php echo json_encode(rtrim($baseUrl, '/') . '/assets/js/qrcode.min.js', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
         s.onload = drawQr;
         document.head.appendChild(s);
     }

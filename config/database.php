@@ -8,9 +8,10 @@ return array (
   'username' => 'rdpserver',
   'password' => '-dPL(Hp.2z*K)*rE',
   'use_public_subfolder' => 1,
-  'canonical_host' => '',
+  'canonical_host' => 'appspool.site',
   'allowed_hosts' => 
   array (
+    0 => 'appspool.site',
   ),
   'trusted_proxies' => 
   array (

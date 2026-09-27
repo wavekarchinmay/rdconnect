@@ -528,13 +528,15 @@ class SetupController {
             $this->updateAppSuperuser($adminUsername);
 
             $htaccessUrl = $guacApiUrl;
+            $htaccessUseProxy = true;
             if ($restoreGuac && is_file($rdconnectPath)) {
                 $writtenGuac = require $rdconnectPath;
                 if (!empty($writtenGuac['api_base_url'])) {
                     $htaccessUrl = $writtenGuac['api_base_url'];
                 }
+                $htaccessUseProxy = !empty($writtenGuac['use_proxy']);
             }
-            if (!GuacamoleProxy::writeHtaccess($htaccessUrl)) {
+            if (!GuacamoleProxy::writeHtaccess($htaccessUrl, $htaccessUseProxy)) {
                 throw new Exception("Failed to write root or public .htaccess");
             }
 

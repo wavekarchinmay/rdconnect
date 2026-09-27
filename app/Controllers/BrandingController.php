@@ -19,7 +19,7 @@ class BrandingController {
     private function requireSuperadmin(): void {
         $config = require dirname(__DIR__, 2) . '/config/app.php';
         $superuser = $config['superuser'] ?? 'admin';
-        if (Session::get('user_name') !== $superuser) {
+        if (Session::get('user_role') !== 'admin' || Session::get('user_name') !== $superuser) {
             Session::flash('error', 'Only the superadmin is authorized to change appearance settings.');
             Http::redirect($config['url'] . '/dashboard');
         }

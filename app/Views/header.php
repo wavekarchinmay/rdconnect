@@ -12,6 +12,9 @@ $config = require dirname(__DIR__, 2) . '/config/app.php';
 $baseUrl = htmlspecialchars((string)$config['url'], ENT_QUOTES, 'UTF-8');
 $brand = \App\Helpers\Branding::current();
 $brandName = $brand['name'] ?? 'RDConnect';
+$cssPath = dirname(__DIR__, 2) . '/public/assets/css/';
+$styleVersion = (string)filemtime($cssPath . 'style.css');
+$wallpaperVersion = (string)filemtime($cssPath . 'wallpaper.css');
 ?>
 <!DOCTYPE html>
 <html lang="en" class="surface-panel<?php echo !empty($brand['wallpaper_panel_url']) ? ' has-wallpaper' : ''; ?>" <?php echo \App\Helpers\Theme::htmlAttrs(); ?>>
@@ -21,8 +24,8 @@ $brandName = $brand['name'] ?? 'RDConnect';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($pageTitle ?? 'Remote Desktop Panel'); ?> - <?php echo htmlspecialchars($brandName); ?></title>
     <?php require __DIR__ . '/partials/head-assets.php'; ?>
-    <link href="<?php echo htmlspecialchars($baseUrl); ?>/assets/css/style.css" rel="stylesheet">
-    <link href="<?php echo htmlspecialchars($baseUrl); ?>/assets/css/wallpaper.css" rel="stylesheet">
+    <link href="<?php echo htmlspecialchars($baseUrl); ?>/assets/css/style.css?v=<?php echo $styleVersion; ?>" rel="stylesheet">
+    <link href="<?php echo htmlspecialchars($baseUrl); ?>/assets/css/wallpaper.css?v=<?php echo $wallpaperVersion; ?>" rel="stylesheet">
     <?php require __DIR__ . '/partials/theme-assets.php'; ?>
 </head>
 
