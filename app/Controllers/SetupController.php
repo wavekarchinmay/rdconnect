@@ -115,6 +115,7 @@ class SetupController {
         $adminEmail = trim($_POST['admin_email'] ?? '');
         $adminPass = $_POST['admin_pass'] ?? '';
         $adminPassConfirm = $_POST['admin_pass_confirm'] ?? '';
+        $defaultColorMode = $_POST['default_color_mode'] ?? 'dark';
 
         $hasBackup = isset($_POST['restore_backup']) && $_POST['restore_backup'] === '1';
         $backup = null;
@@ -164,6 +165,10 @@ class SetupController {
                 $this->failSetup($baseUrl, $passwordError);
                 return;
             }
+        }
+        if (!in_array($defaultColorMode, ['light', 'dark'], true)) {
+            $this->failSetup($baseUrl, 'Choose a valid default color mode.');
+            return;
         }
 
         $pdo = null;
@@ -404,6 +409,11 @@ class SetupController {
                     }
                 }
             }
+
+            // Fresh installs get an explicit default. Existing databases and restored
+            // appearance settings keep their previously saved choice.
+            $stmt = $pdo->prepare("INSERT INTO settings (`key`, `value`) VALUES ('default_color_mode', :mode) ON DUPLICATE KEY UPDATE `key` = `key`");
+            $stmt->execute(['mode' => $defaultColorMode]);
 
             // 8. Seed/Upsert Superadmin User safely
             $adminUsername = $_POST['admin_username'] ?? 'admin';

@@ -174,9 +174,9 @@ class DashboardController {
     }
 
     public function toggleTheme() {
-        $currentTheme = Session::get('theme', 'dark');
+        $currentTheme = \App\Helpers\Theme::mode();
         $newTheme = ($currentTheme === 'dark') ? 'light' : 'dark';
-        Session::set('theme', $newTheme);
+        \App\Helpers\Theme::saveUserMode((string)Session::get('user_id'), $newTheme);
 
         // Respond with success JSON
         header('Content-Type: application/json');
@@ -759,7 +759,7 @@ class DashboardController {
             'max_attempts' => \App\Models\Setting::get('bruteforce_max_attempts', '5'),
             'lockout_duration' => \App\Models\Setting::get('bruteforce_lockout_duration', '15'),
             'max_lockouts' => \App\Models\Setting::get('bruteforce_max_lockouts', '3'),
-            'bypass_2fa' => \App\Models\Setting::get('bypass_2fa_whitelisted_ip', '1')
+            'bypass_2fa' => \App\Models\Setting::get('bypass_2fa_whitelisted_ip', '0')
         ];
         $currentIp = \App\Helpers\Session::getClientIp();
         $currentIpWhitelisted = \App\Models\BruteForce::isWhitelisted($currentIp);

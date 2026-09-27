@@ -350,6 +350,18 @@
                 </div>
             </div>
 
+            <div class="section-card">
+                <div class="section-title">
+                    <i class="bi bi-circle-half text-info"></i> 5. Initial Appearance
+                </div>
+                <label class="form-label text-secondary small fw-medium" for="default_color_mode">Default color mode</label>
+                <select class="form-select form-control-custom" id="default_color_mode" name="default_color_mode">
+                    <option value="dark" <?php echo ($_POST['default_color_mode'] ?? 'dark') === 'dark' ? 'selected' : ''; ?>>Dark</option>
+                    <option value="light" <?php echo ($_POST['default_color_mode'] ?? 'dark') === 'light' ? 'selected' : ''; ?>>Light</option>
+                </select>
+                <div class="text-secondary small mt-2">Used on the login page and for accounts until users choose their own mode. An existing or restored Appearance setting takes priority.</div>
+            </div>
+
             <button type="submit" class="btn btn-setup w-100 mt-2">
                 <i class="bi bi-check-circle-fill me-2"></i>Complete System Setup
             </button>

@@ -11,7 +11,7 @@ class Backup {
     public const VERSION = 1;
 
     public const SECTIONS = [
-        'users' => 'Users, 2FA secrets, and connection permissions',
+        'users' => 'Users, 2FA secrets, color preferences, and connection permissions',
         'connections' => 'Connections and groups (passwords stay encrypted)',
         'guacamole' => 'Guacamole / remote terminal settings',
         'security' => 'Login security settings and IP allow/deny lists',
@@ -33,6 +33,7 @@ class Backup {
             $data['user_twofactor'] = self::fetch($pdo, 'SELECT user_uid, secret, enforced, created_at FROM user_twofactor');
             $data['user_permissions'] = self::fetch($pdo, 'SELECT pid, user_uid, connection_rid, can_connect, created_at FROM user_permissions');
             $data['settings_users'] = self::fetchSettings($pdo, ['twofactor_global']);
+            $data['user_color_modes'] = self::fetch($pdo, "SELECT s.`key`, s.`value` FROM settings s INNER JOIN users u ON s.`key` = CONCAT('user_color_mode_', u.uid) WHERE s.`value` IN ('light', 'dark')");
         }
         if (in_array('connections', $sections, true)) {
             $data['connection_groups'] = self::fetch($pdo, 'SELECT gid, name, description, created_at FROM connection_groups ORDER BY id ASC');
@@ -128,11 +129,28 @@ class Backup {
                 $pdo->exec('DELETE FROM user_sessions');
                 $pdo->exec('DELETE FROM user_twofactor');
                 $pdo->exec('DELETE FROM user_permissions');
+                $pdo->exec("DELETE FROM settings WHERE LEFT(`key`, 16) = 'user_color_mode_'");
                 $pdo->exec('DELETE FROM users');
                 $counts['users'] = self::insertRows($pdo, 'users', $data['users'] ?? []);
                 $counts['user_twofactor'] = self::insertRows($pdo, 'user_twofactor', $data['user_twofactor'] ?? []);
                 $counts['user_permissions'] = self::insertRows($pdo, 'user_permissions', $data['user_permissions'] ?? []);
                 self::upsertSettings($pdo, $data['settings_users'] ?? []);
+                $validUserIds = array_fill_keys($pdo->query('SELECT uid FROM users')->fetchAll(PDO::FETCH_COLUMN), true);
+                $userModes = [];
+                $modeRows = $data['user_color_modes'] ?? [];
+                foreach (is_array($modeRows) ? $modeRows : [] as $row) {
+                    if (!is_array($row) || !isset($row['key'], $row['value'])) {
+                        continue;
+                    }
+                    $key = (string)$row['key'];
+                    if (!preg_match('/^user_color_mode_([A-Za-z0-9]{8})$/D', $key, $matches)
+                        || !isset($validUserIds[$matches[1]])
+                        || !in_array($row['value'], ['light', 'dark'], true)) {
+                        continue;
+                    }
+                    $userModes[] = ['key' => $key, 'value' => $row['value']];
+                }
+                self::upsertSettings($pdo, $userModes);
                 if ($keepSid !== '' && $keepUid !== '') {
                     $exists = $pdo->prepare('SELECT uid FROM users WHERE uid = ? LIMIT 1');
                     $exists->execute([$keepUid]);

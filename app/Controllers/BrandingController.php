@@ -68,11 +68,6 @@ class BrandingController {
             } elseif ($chromePayload !== null) {
                 \App\Helpers\Chrome::save($chromePayload);
             }
-            $newMode = \App\Helpers\Branding::setting('default_color_mode', 'dark');
-            if (!Session::get('theme')) {
-                Session::set('theme', $newMode);
-            }
-
             if (!empty($_FILES['logo']['tmp_name']) && (int)($_FILES['logo']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
                 Branding::saveUpload('logo', $_FILES['logo']);
             } elseif (!empty($_POST['remove_logo'])) {

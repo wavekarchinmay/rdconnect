@@ -33,4 +33,10 @@ class Setting {
         $stmt = $db->prepare("INSERT INTO settings (`key`, `value`) VALUES (:key, :value) ON DUPLICATE KEY UPDATE `value` = :value_update");
         $stmt->execute(['key' => $key, 'value' => $value, 'value_update' => $value]);
     }
+
+    public static function delete(string $key): void {
+        $db = Database::connect();
+        $stmt = $db->prepare("DELETE FROM settings WHERE `key` = :key");
+        $stmt->execute(['key' => $key]);
+    }
 }

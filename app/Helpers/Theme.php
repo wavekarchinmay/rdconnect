@@ -6,6 +6,8 @@ namespace App\Helpers;
 class Theme {
     public const DEFAULT_PACK = 'classic';
     public const DEFAULT_MODE = 'dark';
+    private const MODE_COOKIE = 'rdc_color_mode';
+    private const USER_MODE_KEY = 'user_color_mode_';
 
     public static function packs(): array {
         return [
@@ -125,12 +127,53 @@ class Theme {
 
     public static function mode(): string {
         Session::start();
-        $session = Session::get('theme');
-        if ($session === 'light' || $session === 'dark') {
-            return $session;
+        $default = self::defaultMode();
+        $userId = Session::get('user_id');
+        if (is_string($userId) && $userId !== '') {
+            return self::userMode($userId) ?? $default;
         }
-        $default = Branding::setting('default_color_mode', self::DEFAULT_MODE);
-        return ($default === 'light') ? 'light' : 'dark';
+
+        // A browser that has made a choice keeps it on the anonymous login page.
+        $browserMode = $_COOKIE[self::MODE_COOKIE] ?? null;
+        return self::validMode($browserMode) ? $browserMode : $default;
+    }
+
+    private static function validMode($mode): bool {
+        return $mode === 'light' || $mode === 'dark';
+    }
+
+    private static function defaultMode(): string {
+        return Branding::setting('default_color_mode', self::DEFAULT_MODE) === 'light' ? 'light' : 'dark';
+    }
+
+    public static function userMode(string $userId): ?string {
+        if ($userId === '') {
+            return null;
+        }
+        $mode = Branding::setting(self::USER_MODE_KEY . $userId);
+        return self::validMode($mode) ? $mode : null;
+    }
+
+    public static function saveUserMode(string $userId, string $mode): void {
+        if ($userId === '' || !self::validMode($mode)) {
+            throw new \InvalidArgumentException('Invalid user or color mode.');
+        }
+        Branding::setSetting(self::USER_MODE_KEY . $userId, $mode);
+        self::rememberBrowserMode($mode);
+    }
+
+    public static function syncBrowserMode(string $userId): void {
+        $mode = self::userMode($userId);
+        self::rememberBrowserMode($mode);
+    }
+
+    private static function rememberBrowserMode(?string $mode): void {
+        Session::setPersistentCookie(self::MODE_COOKIE, $mode ?? '', $mode === null ? -3600 : 365 * 24 * 60 * 60);
+        if ($mode === null) {
+            unset($_COOKIE[self::MODE_COOKIE]);
+        } else {
+            $_COOKIE[self::MODE_COOKIE] = $mode;
+        }
     }
 
     public static function accent(): string {

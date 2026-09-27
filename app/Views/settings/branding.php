@@ -69,11 +69,12 @@ if (!function_exists('rdcChromeColorField')) {
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label text-secondary small fw-medium" for="default_color_mode">Default color mode for new sessions</label>
+                        <label class="form-label text-secondary small fw-medium" for="default_color_mode">Default color mode</label>
                         <select class="form-select form-control-custom" id="default_color_mode" name="default_color_mode">
                             <option value="dark" <?php echo (($defaultMode ?? 'dark') === 'dark') ? 'selected' : ''; ?>>Dark</option>
                             <option value="light" <?php echo (($defaultMode ?? 'dark') === 'light') ? 'selected' : ''; ?>>Light</option>
                         </select>
+                        <div class="form-text text-secondary">Used on the login page and for users who have not chosen a mode. Each user's light or dark choice takes priority.</div>
                     </div>
 
                     <div class="mb-4">

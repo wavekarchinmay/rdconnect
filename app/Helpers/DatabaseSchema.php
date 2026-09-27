@@ -361,7 +361,7 @@ class DatabaseSchema {
             'bruteforce_max_attempts' => '5',
             'bruteforce_lockout_duration' => '15',
             'bruteforce_max_lockouts' => '3',
-            'bypass_2fa_whitelisted_ip' => '1'
+            'bypass_2fa_whitelisted_ip' => '0'
         ];
 
         foreach ($defaults as $key => $val) {

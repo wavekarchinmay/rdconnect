@@ -23,6 +23,7 @@ class AuthController {
     private function redirectAfterLogin(array $config) {
         $uid = Session::get('user_id');
         if ($uid) {
+            \App\Helpers\Theme::syncBrowserMode((string)$uid);
             $u = \App\Models\User::findByUid($uid);
             if ($u && !empty($u['must_change_password'])) {
                 Session::set('must_change_password', 1);
@@ -190,6 +191,9 @@ class AuthController {
         $ip = \App\Helpers\Session::getClientIp();
         $loginUrl = \App\Helpers\ReturnUrl::loginUrl($config, \App\Helpers\ReturnUrl::fromInput());
 
+        if ($userId !== '') {
+            \App\Helpers\Theme::syncBrowserMode((string)$userId);
+        }
         $this->manager->logout($userId, $ip);
 
         Session::start(); // Restart session to flash message

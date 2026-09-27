@@ -244,7 +244,11 @@ class User {
     public static function delete(string $uid): bool {
         $db = Database::connect();
         $stmt = $db->prepare("DELETE FROM users WHERE uid = :uid");
-        return $stmt->execute(['uid' => $uid]);
+        $deleted = $stmt->execute(['uid' => $uid]);
+        if ($deleted) {
+            Setting::delete('user_color_mode_' . $uid);
+        }
+        return $deleted;
     }
 
     public static function count(): int {
