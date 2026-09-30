@@ -80,7 +80,7 @@ $baseUrl = $config['url'];
     </style>
     <?php require __DIR__ . '/partials/theme-assets.php'; ?>
 </head>
-<body class="login-pack">
+<body class="login-pack tfa-auth-screen">
 <?php $wallpaperSurface = 'login'; $brand = \App\Helpers\Branding::current(); require __DIR__ . '/partials/wallpaper.php'; ?>
 
 <div class="tfa-card">

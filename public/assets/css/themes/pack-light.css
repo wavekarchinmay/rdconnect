@@ -272,6 +272,17 @@ html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .brand-logo i 
     color: #b33300 !important;
     -webkit-text-fill-color: #b33300 !important;
 }
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.tfa-auth-screen .tfa-card .text-light,
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.tfa-auth-screen .tfa-card .text-white {
+    color: #252525 !important;
+    -webkit-text-fill-color: #252525 !important;
+}
+html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.tfa-auth-screen .tfa-card .secret-box {
+    background: #f5f5f5 !important;
+    border-color: #c8c8c8 !important;
+    color: #252525 !important;
+    -webkit-text-fill-color: #252525 !important;
+}
 html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .text-secondary,
 html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .form-label,
 html[data-ui-pack="ms-rd"][data-bs-theme="light"] body.login-pack .form-check-label {

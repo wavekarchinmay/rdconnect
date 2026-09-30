@@ -94,7 +94,7 @@ class Chrome {
             ],
             'login' => [
                 'label' => 'Login card',
-                'help' => 'Sign-in, 2FA, and setup cards on the public screens.',
+                'help' => 'Sign-in and setup cards. These colors also serve as the base for 2FA verification.',
                 'fields' => [
                     'bg' => ['type' => 'color', 'label' => 'Background'],
                     'text' => ['type' => 'color', 'label' => 'Text'],
@@ -106,7 +106,7 @@ class Chrome {
             ],
             'login_button' => [
                 'label' => 'Login buttons',
-                'help' => 'Sign In, 2FA, and setup buttons only. Independent from panel buttons.',
+                'help' => 'Public sign-in and setup buttons. The 2FA verification button can be customized below.',
                 'fields' => [
                     'bg' => ['type' => 'color', 'label' => 'Background'],
                     'text' => ['type' => 'color', 'label' => 'Text'],
@@ -115,6 +115,24 @@ class Chrome {
                     'opacity' => ['type' => 'range', 'label' => 'Transparency', 'min' => 0, 'max' => 100, 'suffix' => '%', 'hint' => '100 is solid. Lower values let the wallpaper show through.'],
                     'blur' => ['type' => 'range', 'label' => 'Blur', 'min' => 0, 'max' => 40, 'suffix' => 'px'],
                     'shadow' => ['type' => 'range', 'label' => 'Shadow', 'min' => 0, 'max' => 40, 'suffix' => 'px'],
+                ],
+            ],
+            'twofactor' => [
+                'label' => '2FA verification',
+                'help' => 'The code verification screen shown after password sign-in. Overrides shared login colors when set.',
+                'fields' => [
+                    'page_bg' => ['type' => 'color', 'label' => 'Page background'],
+                    'bg' => ['type' => 'color', 'label' => 'Card background'],
+                    'text' => ['type' => 'color', 'label' => 'Main text'],
+                    'heading' => ['type' => 'color', 'label' => 'Heading / icon'],
+                    'muted' => ['type' => 'color', 'label' => 'Supporting text / links'],
+                    'border' => ['type' => 'color', 'label' => 'Card border'],
+                    'input_bg' => ['type' => 'color', 'label' => 'Code field background'],
+                    'input_text' => ['type' => 'color', 'label' => 'Code field text'],
+                    'input_border' => ['type' => 'color', 'label' => 'Code field border'],
+                    'button_bg' => ['type' => 'color', 'label' => 'Verify button background'],
+                    'button_text' => ['type' => 'color', 'label' => 'Verify button text'],
+                    'button_hover_bg' => ['type' => 'color', 'label' => 'Verify button hover'],
                 ],
             ],
         ];
@@ -432,12 +450,51 @@ class Chrome {
             $out[] = $lb;
         }
         if ($login['text'] !== '') {
-            $out[] = self::sel($mode, ['body.login-pack .login-card', 'body.login-pack .tfa-card', 'body.login-pack .setup-card', 'body.login-pack .brand-logo', 'body.login-pack .form-label', 'body.login-pack .page-lead']) . ' { color: ' . $login['text'] . ' !important; -webkit-text-fill-color: ' . $login['text'] . ' !important; }';
+            $out[] = self::sel($mode, ['body.login-pack .login-card', 'body.login-pack .tfa-card', 'body.login-pack .tfa-card .text-light', 'body.login-pack .tfa-card .text-white', 'body.login-pack .tfa-card .secret-box', 'body.login-pack .setup-card', 'body.login-pack .brand-logo', 'body.login-pack .form-label', 'body.login-pack .page-lead']) . ' { color: ' . $login['text'] . ' !important; -webkit-text-fill-color: ' . $login['text'] . ' !important; }';
         }
 
         $loginButton = $row['login_button'] ?? [];
         foreach (self::buttonSurfaceCss($mode, $loginButton, self::loginButtonParts(), []) as $rule) {
             $out[] = $rule;
+        }
+
+        $twofactor = $row['twofactor'] ?? [];
+        $tfCard = 'body.login-pack.tfa-auth-screen .tfa-card';
+        if (($twofactor['page_bg'] ?? '') !== '') {
+            $out[] = self::sel($mode, ['body.login-pack.tfa-auth-screen']) . ' { background: ' . $twofactor['page_bg'] . ' !important; background-color: ' . $twofactor['page_bg'] . ' !important; }';
+        }
+        $tfBlock = self::surfaceBlock(self::sel($mode, [$tfCard]), $twofactor, $mode, 'all', 'card');
+        if ($tfBlock !== '') {
+            $out[] = $tfBlock;
+        }
+        if (($twofactor['text'] ?? '') !== '') {
+            $out[] = self::sel($mode, [$tfCard, $tfCard . ' .text-light', $tfCard . ' .text-white', $tfCard . ' .secret-box']) . ' { color: ' . $twofactor['text'] . ' !important; -webkit-text-fill-color: ' . $twofactor['text'] . ' !important; }';
+        }
+        if (($twofactor['heading'] ?? '') !== '') {
+            $out[] = self::sel($mode, [$tfCard . ' .brand-logo', $tfCard . ' .brand-logo i']) . ' { color: ' . $twofactor['heading'] . ' !important; -webkit-text-fill-color: ' . $twofactor['heading'] . ' !important; }';
+        }
+        if (($twofactor['muted'] ?? '') !== '') {
+            $out[] = self::sel($mode, [$tfCard . ' .page-lead', $tfCard . ' .form-label', $tfCard . ' a.text-secondary']) . ' { color: ' . $twofactor['muted'] . ' !important; -webkit-text-fill-color: ' . $twofactor['muted'] . ' !important; }';
+        }
+        $tfInput = self::sel($mode, [$tfCard . ' #code', $tfCard . ' #code:focus']);
+        if (($twofactor['input_bg'] ?? '') !== '') {
+            $out[] = $tfInput . ' { background: ' . $twofactor['input_bg'] . ' !important; background-color: ' . $twofactor['input_bg'] . ' !important; }';
+        }
+        if (($twofactor['input_text'] ?? '') !== '') {
+            $out[] = $tfInput . ' { color: ' . $twofactor['input_text'] . ' !important; -webkit-text-fill-color: ' . $twofactor['input_text'] . ' !important; }';
+        }
+        if (($twofactor['input_border'] ?? '') !== '') {
+            $out[] = $tfInput . ' { border-color: ' . $twofactor['input_border'] . ' !important; }';
+        }
+        $tfButton = self::sel($mode, [$tfCard . ' .btn-tfa']);
+        if (($twofactor['button_bg'] ?? '') !== '') {
+            $out[] = $tfButton . ' { background: ' . $twofactor['button_bg'] . ' !important; background-color: ' . $twofactor['button_bg'] . ' !important; }';
+        }
+        if (($twofactor['button_text'] ?? '') !== '') {
+            $out[] = $tfButton . ' { color: ' . $twofactor['button_text'] . ' !important; -webkit-text-fill-color: ' . $twofactor['button_text'] . ' !important; }';
+        }
+        if (($twofactor['button_hover_bg'] ?? '') !== '') {
+            $out[] = self::sel($mode, [$tfCard . ' .btn-tfa:hover', $tfCard . ' .btn-tfa:focus']) . ' { background: ' . $twofactor['button_hover_bg'] . ' !important; background-color: ' . $twofactor['button_hover_bg'] . ' !important; }';
         }
 
         return implode("\n", $out);

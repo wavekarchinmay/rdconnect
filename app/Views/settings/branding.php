@@ -146,6 +146,17 @@ if (!function_exists('rdcChromeColorField')) {
                                                             </div>
                                                         </div>
                                                     <?php endif; ?>
+                                                    <?php if ($surfaceId === 'twofactor'): ?>
+                                                        <div class="chrome-login-preview">
+                                                            <div class="chrome-login-preview-card" data-twofactor-preview="<?php echo $mode; ?>">
+                                                                <div class="fw-bold mb-1" data-twofactor-part="heading">2-Step Verification</div>
+                                                                <div class="small mb-2" data-twofactor-part="muted">Enter your authentication code</div>
+                                                                <div class="small mb-2" data-twofactor-part="text">Please enter the 6-digit code.</div>
+                                                                <div class="rounded border px-2 py-1 mb-2" data-twofactor-part="input">000000</div>
+                                                                <div class="rounded px-2 py-1 text-center fw-semibold" data-twofactor-part="button">Verify &amp; Login</div>
+                                                            </div>
+                                                        </div>
+                                                    <?php endif; ?>
                                                     <?php if ($surfaceId === 'button' || $surfaceId === 'login_button'): ?>
                                                         <div class="chrome-login-preview">
                                                             <button type="button" class="btn btn-premium" data-button-preview="<?php echo htmlspecialchars($surfaceId); ?>" data-preview-mode="<?php echo $mode; ?>">
@@ -355,7 +366,8 @@ document.querySelectorAll("[data-blur-live]").forEach(function (input) {
             button: { bg: "", text: "", border: "", hover_bg: "", opacity: "", blur: "", shadow: "" },
             tab: { bg: "", text: "", border: "", hover_bg: "", active_bg: "", active_text: "", opacity: "", blur: "", shadow: "" },
             login: { bg: "", text: "", border: "", opacity: "", blur: "", shadow: "" },
-            login_button: { bg: "", text: "", border: "", hover_bg: "", opacity: "", blur: "", shadow: "" }
+            login_button: { bg: "", text: "", border: "", hover_bg: "", opacity: "", blur: "", shadow: "" },
+            twofactor: { page_bg: "", bg: "", text: "", heading: "", muted: "", border: "", input_bg: "", input_text: "", input_border: "", button_bg: "", button_text: "", button_hover_bg: "" }
         };
     }
     function readForm() {
@@ -496,9 +508,25 @@ document.querySelectorAll("[data-blur-live]").forEach(function (input) {
         var login = row.login || {};
         var lb = surfaceCss(chromeSel(mode, ["body.login-pack .login-card", "body.login-pack .tfa-card", "body.login-pack .setup-card"]), login, mode, "all", "card");
         if (lb) out.push(lb);
-        if (login.text) out.push(chromeSel(mode, ["body.login-pack .login-card", "body.login-pack .tfa-card", "body.login-pack .setup-card", "body.login-pack .brand-logo"]) + " { color: " + login.text + " !important; -webkit-text-fill-color: " + login.text + " !important; }");
+        if (login.text) out.push(chromeSel(mode, ["body.login-pack .login-card", "body.login-pack .tfa-card", "body.login-pack .tfa-card .text-light", "body.login-pack .tfa-card .text-white", "body.login-pack .tfa-card .secret-box", "body.login-pack .setup-card", "body.login-pack .brand-logo", "body.login-pack .form-label", "body.login-pack .page-lead"]) + " { color: " + login.text + " !important; -webkit-text-fill-color: " + login.text + " !important; }");
         var loginBtnCss = buttonSurfaceCss(mode, row.login_button || {}, ["body.login-pack .btn-login", "body.login-pack .btn-tfa", "body.login-pack .btn-setup"], []);
         if (loginBtnCss) out.push(loginBtnCss);
+        var tf = row.twofactor || {};
+        var tfCard = "body.login-pack.tfa-auth-screen .tfa-card";
+        if (tf.page_bg) out.push(chromeSel(mode, ["body.login-pack.tfa-auth-screen"]) + " { background: " + tf.page_bg + " !important; background-color: " + tf.page_bg + " !important; }");
+        var tfBlock = surfaceCss(chromeSel(mode, [tfCard]), tf, mode, "all", "card");
+        if (tfBlock) out.push(tfBlock);
+        if (tf.text) out.push(chromeSel(mode, [tfCard, tfCard + " .text-light", tfCard + " .text-white", tfCard + " .secret-box"]) + " { color: " + tf.text + " !important; -webkit-text-fill-color: " + tf.text + " !important; }");
+        if (tf.heading) out.push(chromeSel(mode, [tfCard + " .brand-logo", tfCard + " .brand-logo i"]) + " { color: " + tf.heading + " !important; -webkit-text-fill-color: " + tf.heading + " !important; }");
+        if (tf.muted) out.push(chromeSel(mode, [tfCard + " .page-lead", tfCard + " .form-label", tfCard + " a.text-secondary"]) + " { color: " + tf.muted + " !important; -webkit-text-fill-color: " + tf.muted + " !important; }");
+        var tfInput = chromeSel(mode, [tfCard + " #code", tfCard + " #code:focus"]);
+        if (tf.input_bg) out.push(tfInput + " { background: " + tf.input_bg + " !important; background-color: " + tf.input_bg + " !important; }");
+        if (tf.input_text) out.push(tfInput + " { color: " + tf.input_text + " !important; -webkit-text-fill-color: " + tf.input_text + " !important; }");
+        if (tf.input_border) out.push(tfInput + " { border-color: " + tf.input_border + " !important; }");
+        var tfButton = chromeSel(mode, [tfCard + " .btn-tfa"]);
+        if (tf.button_bg) out.push(tfButton + " { background: " + tf.button_bg + " !important; background-color: " + tf.button_bg + " !important; }");
+        if (tf.button_text) out.push(tfButton + " { color: " + tf.button_text + " !important; -webkit-text-fill-color: " + tf.button_text + " !important; }");
+        if (tf.button_hover_bg) out.push(chromeSel(mode, [tfCard + " .btn-tfa:hover", tfCard + " .btn-tfa:focus"]) + " { background: " + tf.button_hover_bg + " !important; background-color: " + tf.button_hover_bg + " !important; }");
         return out.join("\n");
     }
     function buttonSurfaceCss(mode, fields, parts, outlineParts) {
@@ -587,6 +615,35 @@ document.querySelectorAll("[data-blur-live]").forEach(function (input) {
                 el.style.boxShadow = "0 " + Math.max(4, Math.round(n * 0.4)) + "px " + Math.max(8, n) + "px rgba(0,0,0," + a.toFixed(3) + ")";
             } else {
                 el.style.boxShadow = "";
+            }
+        });
+        document.querySelectorAll("[data-twofactor-preview]").forEach(function (el) {
+            var mode = el.getAttribute("data-twofactor-preview");
+            var f = (data[mode] && data[mode].twofactor) ? data[mode].twofactor : {};
+            var login = (data[mode] && data[mode].login) ? data[mode].login : {};
+            var button = (data[mode] && data[mode].login_button) ? data[mode].login_button : {};
+            if (el.parentElement) el.parentElement.style.background = f.page_bg || (mode === "light" ? "#f5f5f5" : "#191919");
+            el.style.background = f.bg || login.bg || (mode === "light" ? "#ffffff" : "#292929");
+            el.style.color = f.text || login.text || (mode === "light" ? "#252525" : "#f5f5f5");
+            el.style.borderColor = f.border || login.border || (mode === "light" ? "#dedede" : "#454545");
+            var heading = el.querySelector('[data-twofactor-part="heading"]');
+            var muted = el.querySelector('[data-twofactor-part="muted"]');
+            var text = el.querySelector('[data-twofactor-part="text"]');
+            var input = el.querySelector('[data-twofactor-part="input"]');
+            var verify = el.querySelector('[data-twofactor-part="button"]');
+            if (heading) heading.style.color = f.heading || (mode === "light" ? "#b33300" : "#f5f5f5");
+            if (muted) muted.style.color = f.muted || (mode === "light" ? "#606060" : "#cbd5e1");
+            if (text) text.style.color = f.text || login.text || (mode === "light" ? "#252525" : "#f5f5f5");
+            if (input) {
+                input.style.background = f.input_bg || (mode === "light" ? "#ffffff" : "#303030");
+                input.style.color = f.input_text || (mode === "light" ? "#252525" : "#f5f5f5");
+                input.style.borderColor = f.input_border || (mode === "light" ? "#c8c8c8" : "#555555");
+            }
+            if (verify) {
+                verify.style.background = f.button_bg || button.bg || "#d83b01";
+                verify.style.color = f.button_text || button.text || "#ffffff";
+                verify.onmouseenter = function () { if (f.button_hover_bg) verify.style.background = f.button_hover_bg; };
+                verify.onmouseleave = function () { verify.style.background = f.button_bg || button.bg || "#d83b01"; };
             }
         });
         document.querySelectorAll("[data-button-preview]").forEach(function (el) {
