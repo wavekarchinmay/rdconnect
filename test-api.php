@@ -85,20 +85,14 @@ testStep("Schema Tables Verification", function () {
     return "All " . count($requiredTables) . " tables exist in the database.";
 });
 
-// Step 3: User Auth Model Tests
-testStep("User Model Hashing & Verification Test", function () {
-    // Check if test user exists
-    $testUser = User::findByUsername('admin');
-    if (!$testUser) {
-        throw new \Exception("Default admin user not found in 'users' table.");
+// Step 3: Verify the configured administrator exists
+testStep("Administrator lookup", function () {
+    $config = require __DIR__ . '/config/app.php';
+    $user = User::findByUsername($config['superuser']);
+    if (!$user || $user['role'] !== 'admin') {
+        throw new Exception('Administrator account unavailable.');
     }
-
-    $hashVerified = password_verify('admin123', $testUser['password_hash']);
-    if (!$hashVerified) {
-        throw new \Exception("Password verification failed for default admin hash.");
-    }
-
-    return "User: {$testUser['username']} (Role: {$testUser['role']}) verified successfully.";
+    return 'Administrator account found.';
 });
 
 // Step 4: Standalone Class Verification

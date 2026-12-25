@@ -98,6 +98,14 @@ class SetupController {
         $dbName = trim($_POST['db_name'] ?? 'rdclient');
         $dbUser = trim($_POST['db_user'] ?? 'root');
         $dbPass = $_POST['db_pass'] ?? '';
+        $database = \App\Helpers\Environment::database();
+        if ($database) {
+            $dbHost = $database['host'];
+            $dbPort = $database['port'];
+            $dbName = $database['dbname'];
+            $dbUser = $database['username'];
+            $dbPass = $database['password'];
+        }
         $dbAction = $_POST['db_action'] ?? '';
         $appDomain = trim($_POST['app_domain'] ?? '');
         if ($appDomain === '') {
@@ -105,9 +113,10 @@ class SetupController {
         }
 
         $guacSkip = isset($_POST['guac_skip']) && $_POST['guac_skip'] === '1';
-        $guacApiUrl = trim($_POST['guac_api_url'] ?? '');
-        $guacApiUser = trim($_POST['guac_api_user'] ?? '');
-        $guacApiPass = $_POST['guac_api_pass'] ?? '';
+        $guacamole = \App\Helpers\Environment::guacamole();
+        $guacApiUrl = $guacamole['api_base_url'] ?? trim($_POST['guac_api_url'] ?? '');
+        $guacApiUser = $guacamole['api_username'] ?? trim($_POST['guac_api_user'] ?? '');
+        $guacApiPass = $guacamole['api_password'] ?? $_POST['guac_api_pass'] ?? '';
         if ($guacApiUrl === '') {
             $guacApiUrl = 'http://127.0.0.1:8080/guacamole';
         }
@@ -131,6 +140,10 @@ class SetupController {
                 $backupKey = AppKey::parseInput((string)($_POST['backup_app_key'] ?? ''));
                 $backup = Backup::parseFile((string)$backupFile['tmp_name']);
                 Backup::verifyKey($backup, $backupKey);
+                $envKey = \App\Helpers\Environment::key();
+                if ($envKey !== null && !hash_equals($envKey, $backupKey)) {
+                    throw new Exception('The backup key must match APP_KEY before restoring.');
+                }
                 $backupSections = Backup::normalizeSections($_POST['backup_sections'] ?? []);
                 if (!$backupSections) {
                     throw new Exception('Select at least one backup section to restore.');
@@ -184,7 +197,7 @@ class SetupController {
             try {
                 $pdo = new PDO($dsnWithoutDb, $dbUser, $dbPass, $options);
             } catch (Exception $e) {
-                throw new Exception("Application database connection failed: " . $e->getMessage());
+                throw new Exception('Database connection failed. Check the database settings and permissions.');
             }
 
             // Check if target database exists
@@ -214,6 +227,9 @@ class SetupController {
             }
 
             // 4. Guacamole integration verification (if not skipped)
+            if (!$guacSkip && GuacamoleProxy::parseApiBaseUrl($guacApiUrl) === null) {
+                throw new Exception('Guacamole API URL is invalid.');
+            }
             if (!$guacSkip) {
                 // Verify Guacamole REST API via cURL
                 $apiUrl = rtrim($guacApiUrl, '/') . '/api/tokens';
@@ -230,8 +246,8 @@ class SetupController {
                     'Content-Type: application/x-www-form-urlencoded'
                 ]);
                 curl_setopt($ch, CURLOPT_TIMEOUT, 8);
-                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
 
                 $response = curl_exec($ch);
                 $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -281,20 +297,26 @@ class SetupController {
                     PDO::ATTR_EMULATE_PREPARES   => false,
                 ],
             ];
+            $dbConfigData = \App\Helpers\Environment::forStorage($dbConfigData, 'database');
+            $dbConfigData['requires_env_key'] = \App\Helpers\Environment::key() !== null;
             $generatedDatabase = "<?php\n// config/database.php\n\nreturn " . var_export($dbConfigData, true) . ";\n";
 
             // Build RDConnect Configuration Code
             $escGuacApiUrl = addcslashes($guacApiUrl, "'\\");
             $escGuacApiUser = addcslashes($guacApiUser, "'\\");
             $escGuacApiPass = addcslashes($guacApiPass, "'\\");
-            $useProxyStr = 'true';
+            $useProxyStr = $guacSkip ? 'false' : 'true';
 
             $generatedRdconnect = "<?php\n// config/rdconnect.php\n\n";
             $generatedRdconnect .= "return [\n";
             $generatedRdconnect .= "    'api_base_url' => '{$escGuacApiUrl}',\n";
             $generatedRdconnect .= "    'use_proxy' => {$useProxyStr},\n";
-            $generatedRdconnect .= "    'api_username' => '{$escGuacApiUser}',\n";
-            $generatedRdconnect .= "    'api_password' => '{$escGuacApiPass}',\n";
+            if ($guacamole) {
+                $generatedRdconnect .= "    'requires_env' => true,\n";
+            } else {
+                $generatedRdconnect .= "    'api_username' => '{$escGuacApiUser}',\n";
+                $generatedRdconnect .= "    'api_password' => '{$escGuacApiPass}',\n";
+            }
             $generatedRdconnect .= "    'defaults' => [\n";
             $generatedRdconnect .= "        'rdp' => [\n";
             $generatedRdconnect .= "            'port' => 3389,\n";
@@ -319,10 +341,7 @@ class SetupController {
             $generatedRdconnect .= "];\n";
 
             // Build .htaccess Content
-            if (!$guacSkip && GuacamoleProxy::parseApiBaseUrl($guacApiUrl) === null) {
-                throw new Exception('Guacamole API URL is invalid.');
-            }
-            $renderedHtaccess = GuacamoleProxy::renderHtaccess($guacApiUrl);
+            $renderedHtaccess = GuacamoleProxy::renderHtaccess($guacApiUrl, !$guacSkip);
             $generatedHtaccess = $renderedHtaccess['root'] ?? '';
             $generatedPublicHtaccess = $renderedHtaccess['public'] ?? '';
 
@@ -538,7 +557,7 @@ class SetupController {
             $this->updateAppSuperuser($adminUsername);
 
             $htaccessUrl = $guacApiUrl;
-            $htaccessUseProxy = true;
+            $htaccessUseProxy = !$guacSkip;
             if ($restoreGuac && is_file($rdconnectPath)) {
                 $writtenGuac = require $rdconnectPath;
                 if (!empty($writtenGuac['api_base_url'])) {

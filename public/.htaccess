@@ -21,31 +21,7 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Block opening the Guacamole UI as a top-level browser tab (iframe/websocket still allowed)
-    RewriteCond %{HTTP:Sec-Fetch-Dest} ^document$ [NC]
     RewriteRule ^rdservice(/.*)?$ - [F,L]
-    # POST /api/tokens must stay allowed: the viewer redeems the pre-issued client token.
-    # Password logins (username=) are still possible here; admin directory APIs stay denied below.
-    # Deny Guacamole admin directory APIs
-    RewriteRule ^rdservice/api/session/data/[^/]+/users(/.*)?$ - [F,L]
-    RewriteRule ^rdservice/api/session/data/[^/]+/userGroups(/.*)?$ - [F,L]
-    RewriteRule ^rdservice/api/session/data/[^/]+/sharingProfiles(/.*)?$ - [F,L]
-    RewriteRule ^rdservice/api/session/data/[^/]+/history(/.*)?$ - [F,L]
-    RewriteRule ^rdservice/api/session/data/[^/]+/activeConnections(/.*)?$ - [F,L]
-    RewriteRule ^rdservice/api/session/data/[^/]+/connections/?$ - [F,L]
-    RewriteRule ^rdservice/api/session/data/[^/]+/connections/[^/]+/parameters(/.*)?$ - [F,L]
-    RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|OPTIONS)$
-    RewriteRule ^rdservice/api/session/data/ - [F,L]
-
-    # Proxy WebSocket connections (requires mod_proxy_wstunnel)
-    RewriteCond %{HTTP:Upgrade} websocket [NC]
-    RewriteRule ^rdservice$ ws://192.168.2.101:8081/guacamole/ [P,L]
-    RewriteCond %{HTTP:Upgrade} websocket [NC]
-    RewriteRule ^rdservice/(.*)$ ws://192.168.2.101:8081/guacamole/$1 [P,L]
-
-    # Proxy HTTP connections (fallback)
-    RewriteRule ^rdservice$ http://192.168.2.101:8081/guacamole/ [P,L]
-    RewriteRule ^rdservice/(.*)$ http://192.168.2.101:8081/guacamole/$1 [P,L]
 
     # Exclude existing files and folders
     RewriteCond %{REQUEST_FILENAME} !-f

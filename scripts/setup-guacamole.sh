@@ -59,6 +59,14 @@ SETUP_DIR="/opt/guacamole-docker"
 sudo mkdir -p "$SETUP_DIR"
 sudo chown -R "$USER:$USER" "$SETUP_DIR"
 cd "$SETUP_DIR"
+if [ ! -e .env ]; then
+    (
+        umask 077
+        db_password=$(openssl rand -hex 32) || exit 1
+        root_password=$(openssl rand -hex 32) || exit 1
+        printf 'GUAC_DB_PASSWORD=%s\nGUAC_DB_ROOT_PASSWORD=%s\n' "$db_password" "$root_password" > .env
+    ) || exit 1
+fi
 
 # 4. Generate official Guacamole MySQL initialization schema
 echo "Extracting Guacamole MySQL schema..."
@@ -92,7 +100,7 @@ services:
       MYSQL_PORT: 3306
       MYSQL_DATABASE: guacamole_db
       MYSQL_USER: guacamole_user
-      MYSQL_PASSWORD: guacamole_password
+      MYSQL_PASSWORD: "${GUAC_DB_PASSWORD:?Missing database secret}"
     depends_on:
       - guacd
       - guac-db
@@ -104,14 +112,14 @@ services:
     restart: always
     environment:
       MYSQL_DATABASE: guacamole_db
-      MYSQL_ROOT_PASSWORD: guac_root_password
+      MYSQL_ROOT_PASSWORD: "${GUAC_DB_ROOT_PASSWORD:?Missing database secret}"
       MYSQL_USER: guacamole_user
-      MYSQL_PASSWORD: guacamole_password
+      MYSQL_PASSWORD: "${GUAC_DB_PASSWORD:?Missing database secret}"
     volumes:
       - guac_db_data:/var/lib/mysql
       - ./initdb.sql:/docker-entrypoint-initdb.d/initdb.sql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "guacamole_user", "-pguacamole_password"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -130,5 +138,5 @@ $COMPOSE_CMD up -d
 echo "================================================================="
 echo " Guacamole setup complete! Web app will be active shortly at:     "
 echo " http://localhost:8080/guacamole/                                "
-echo " Default admin account: guacadmin / guacadmin                    "
+echo " Change the Guacamole default administrator password immediately."
 echo "================================================================="

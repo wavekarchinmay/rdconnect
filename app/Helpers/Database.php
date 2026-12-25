@@ -11,7 +11,7 @@ class Database {
 
     public static function connect(): PDO {
         if (self::$pdo === null) {
-            $config = require dirname(__DIR__, 2) . '/config/database.php';
+            $config = Environment::load('database');
             
             $dsn = sprintf(
                 "mysql:host=%s;port=%s;dbname=%s;charset=%s",

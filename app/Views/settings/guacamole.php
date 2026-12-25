@@ -49,7 +49,7 @@ $scheme = \App\Helpers\GuacamoleProxy::normalizeColorScheme($ssh['color-scheme']
                         <div class="row g-3">
                             <div class="col-md-12">
                                 <label for="api_base_url" class="form-label text-secondary small fw-medium">Guacamole API Base URL</label>
-                                <input type="url" class="form-control form-control-custom" id="api_base_url" name="api_base_url" value="<?php echo htmlspecialchars($apiBaseUrl); ?>" placeholder="e.g. http://127.0.0.1:8080/guacamole" required>
+                                <input type="url" class="form-control form-control-custom" id="api_base_url" name="api_base_url" <?php if (\App\Helpers\Environment::guacamole()) echo 'readonly title="Managed through GUAC_URL"'; ?> value="<?php echo htmlspecialchars($apiBaseUrl); ?>" placeholder="e.g. http://127.0.0.1:8080/guacamole" required>
                                 <div class="text-secondary small mt-1" style="font-size: 0.75rem;">
                                     Must include the <code>/guacamole</code> path context.
                                 </div>

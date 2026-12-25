@@ -15,7 +15,7 @@ class RDConnectService {
 
     public function __construct(?array $config = null) {
         if ($config === null) {
-            $config = require dirname(__DIR__, 2) . '/config/rdconnect.php';
+            $config = \App\Helpers\Environment::load('rdconnect');
         }
         $this->config = $config;
         $this->baseUrl = rtrim($config['api_base_url'], '/');

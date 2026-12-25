@@ -960,8 +960,8 @@ class DashboardController {
             exit;
         }
 
-        $rdConfigPath = dirname(__DIR__, 2) . '/config/rdconnect.php';
-        $guacConfig = file_exists($rdConfigPath) ? require $rdConfigPath : [];
+        $guacConfig = \App\Helpers\Environment::load('rdconnect');
+        unset($guacConfig['api_username'], $guacConfig['api_password']);
 
         $this->view('settings/guacamole', [
             'pageTitle' => 'Guacamole Settings',
@@ -980,19 +980,19 @@ class DashboardController {
         }
 
         $rdConfigPath = dirname(__DIR__, 2) . '/config/rdconnect.php';
-        $existingConfig = file_exists($rdConfigPath) ? require $rdConfigPath : [];
+        $existingConfig = \App\Helpers\Environment::load('rdconnect');
 
         // Preserve username and password (sensitive settings)
         $apiUsername = $existingConfig['api_username'] ?? '';
         $apiPassword = $existingConfig['api_password'] ?? '';
         if (!is_string($apiUsername) || $apiUsername === '' || !is_string($apiPassword) || $apiPassword === '') {
-            Session::flash('error', 'Guacamole admin credentials are missing from config/rdconnect.php. Restore them before saving settings.');
+            Session::flash('error', 'Guacamole admin credentials are missing from .env or config/rdconnect.php. Restore them before saving settings.');
             \App\Helpers\Http::redirect($config['url'] . '/settings/guacamole');
             exit;
         }
 
         // Extract settings from POST
-        $apiBaseUrl = trim($_POST['api_base_url'] ?? 'http://127.0.0.1:8080/guacamole');
+        $apiBaseUrl = \App\Helpers\Environment::guacamole()['api_base_url'] ?? trim($_POST['api_base_url'] ?? 'http://127.0.0.1:8080/guacamole');
         if (GuacamoleProxy::parseApiBaseUrl($apiBaseUrl) === null) {
             Session::flash('error', 'Guacamole API URL is invalid. Use http(s)://host[:port]/path with no credentials or special characters.');
             \App\Helpers\Http::redirect($config['url'] . '/settings/guacamole');
@@ -1121,7 +1121,7 @@ class DashboardController {
             ]
         ];
 
-        $generatedCode = "<?php\n// config/rdconnect.php\n\nreturn " . var_export($newConfig, true) . ";\n";
+        $generatedCode = "<?php\n// config/rdconnect.php\n\nreturn " . var_export(\App\Helpers\Environment::forStorage($newConfig, 'rdconnect'), true) . ";\n";
 
         $oldConfigCode = is_file($rdConfigPath) ? file_get_contents($rdConfigPath) : null;
         if (is_file($rdConfigPath) && $oldConfigCode === false) {

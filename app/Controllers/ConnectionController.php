@@ -30,8 +30,7 @@ class ConnectionController {
     }
 
     private function protocolPorts(): array {
-        $rdConfigPath = dirname(__DIR__, 2) . '/config/rdconnect.php';
-        $rd = file_exists($rdConfigPath) ? require $rdConfigPath : [];
+        $rd = \App\Helpers\Environment::load('rdconnect');
         return [
             'rdp' => (int)($rd['defaults']['rdp']['port'] ?? 3389),
             'vnc' => (int)($rd['defaults']['vnc']['port'] ?? 5900),

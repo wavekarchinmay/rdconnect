@@ -294,7 +294,7 @@ class RDConnectPanelManager {
         ActivityLog::log($userId, 'session_launch', "Launched {$connection['protocol']} connection to {$connection['name']} ({$connection['host']})", $ipAddress);
 
         // 6. Return final iframe endpoint
-        $rdcConfig = require dirname(__DIR__, 2) . '/config/rdconnect.php';
+        $rdcConfig = \App\Helpers\Environment::load('rdconnect');
         $dataSource = $this->rdcService->getDataSource();
         
         if (!empty($rdcConfig['use_proxy'])) {

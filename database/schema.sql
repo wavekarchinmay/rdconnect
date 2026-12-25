@@ -105,11 +105,6 @@ CREATE TABLE IF NOT EXISTS `user_sessions` (
   CONSTRAINT `fk_user_sessions_user` FOREIGN KEY (`user_uid`) REFERENCES `users` (`uid`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Seed Default Admin User: admin / admin123
-INSERT INTO `users` (`uid`, `secure_id`, `username`, `email`, `password_hash`, `role`, `status`, `permissions`, `allow_file_transfer`)
-VALUES ('adminusr', 'admin_secure_key_placeholder_value_here', 'admin', 'admin@example.com', '$2y$10$ws2xP3UY6oAiI3c22EMQwuvT6H06/BCll8MECrcRtT6dVxQTX9oEq', 'admin', 'active', '{"priv_sync_connection":1,"priv_edit_connection":1,"priv_delete_connection":1,"priv_add_connection":1,"priv_manage_groups":1,"priv_view_session_history":1,"priv_disconnect_session":1,"priv_view_activity_logs":1,"priv_export_logs":1}', 1)
-ON DUPLICATE KEY UPDATE `username`=`username`;
-
 -- 8. User Two-Factor Table
 CREATE TABLE IF NOT EXISTS `user_twofactor` (
   `user_uid` VARCHAR(8) NOT NULL PRIMARY KEY,

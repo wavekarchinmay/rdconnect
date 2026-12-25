@@ -96,7 +96,7 @@ class Backup {
 
     public static function verifyKey(array $backup, string $appKey): void {
         if (strlen($appKey) < 32) {
-            throw new Exception('Encryption key is missing or too short. Paste the value from config/app_key.php.');
+            throw new Exception('Encryption key is missing or too short. Paste the value from APP_KEY or config/app_key.php.');
         }
         $check = Crypto::decrypt((string)($backup['key_check'] ?? ''), $appKey);
         if ($check !== 'rdconnect-backup-ok') {
@@ -114,6 +114,9 @@ class Backup {
      */
     public static function import(array $backup, array $sections, PDO $pdo, string $appKey, array $options = []): array {
         self::verifyKey($backup, $appKey);
+        if (Environment::key() !== null && !hash_equals(Environment::key(), $appKey)) {
+            throw new Exception('The backup key must match APP_KEY before restoring.');
+        }
         $sections = self::normalizeSections($sections);
         if (!$sections) {
             throw new Exception('Select at least one item to restore.');
@@ -232,6 +235,10 @@ class Backup {
         if (!is_array($cfg)) {
             $cfg = [];
         }
+        unset($cfg['requires_env']);
+        if (Environment::guacamole()) {
+            unset($cfg['api_username'], $cfg['api_password']);
+        }
         $password = (string)($cfg['api_password'] ?? '');
         unset($cfg['api_password']);
         if ($password !== '') {
@@ -254,6 +261,7 @@ class Backup {
         if (isset($options['api_password']) && $options['api_password'] !== '') {
             $cfg['api_password'] = $options['api_password'];
         }
+        $cfg = Environment::guacamole() + $cfg;
         if (empty($cfg['api_base_url'])) {
             $cfg['api_base_url'] = 'http://127.0.0.1:8080/guacamole';
         }
@@ -261,7 +269,7 @@ class Backup {
             throw new Exception('Backup contains an invalid Guacamole API URL.');
         }
         $path = dirname(__DIR__, 2) . '/config/rdconnect.php';
-        $code = "<?php\n// config/rdconnect.php\n\nreturn " . var_export($cfg, true) . ";\n";
+        $code = "<?php\n// config/rdconnect.php\n\nreturn " . var_export(Environment::forStorage($cfg, 'rdconnect'), true) . ";\n";
         $oldCode = is_file($path) ? file_get_contents($path) : null;
         if (is_file($path) && $oldCode === false) {
             throw new Exception('Failed to read config/rdconnect.php');

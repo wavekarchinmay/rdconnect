@@ -132,6 +132,7 @@ class GuacamoleProxy {
 
         $generatedHtaccess = "# URL rewrite rules to point all requests to the public front controller.\n\n";
         $generatedHtaccess .= "Options -Indexes\n\n";
+        $generatedHtaccess .= "<FilesMatch \"^\\.env(?:\\..*)?$\">\n    Require all denied\n</FilesMatch>\n\n";
         $generatedHtaccess .= $headers;
         $generatedHtaccess .= "<IfModule mod_rewrite.c>\n";
         $generatedHtaccess .= "    RewriteEngine On\n\n";

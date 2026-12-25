@@ -13,7 +13,7 @@ use App\Helpers\CSRF;
                 <div class="rounded-3 p-3 mb-4" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.28); color: #fcd34d;">
                     <div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>Encryption key required</div>
                     <div class="small" style="color: inherit; opacity: 0.9;">
-                        Connection passwords and 2FA secrets stay encrypted with <code>config/app_key.php</code>.
+                        Connection passwords and 2FA secrets stay encrypted with <code>APP_KEY</code> or <code>config/app_key.php</code>.
                         Copy that file (or its key value) before you restore this backup on another server.
                         Without it, passwords cannot be decrypted. Current key fingerprint:
                         <code><?php echo htmlspecialchars($keyFingerprint); ?></code>

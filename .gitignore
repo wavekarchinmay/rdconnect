@@ -1,0 +1,13 @@
+/config/database.php
+/config/rdconnect.php
+/config/app_key.php
+/config/app_key.php.lock
+/storage/sessions_cli/
+/storage/logs/*
+!/storage/logs/.htaccess
+*.log
+*.bak
+.env
+
+.env.*
+!.env.example

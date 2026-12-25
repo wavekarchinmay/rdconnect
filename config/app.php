@@ -1,6 +1,8 @@
 <?php
 // config/app.php
 
+require_once dirname(__DIR__) . '/app/Helpers/Environment.php';
+
 // Load database config if exists to check URL mode preference
 $usePublicSubfolder = true;
 $dbConfig = [];
@@ -76,8 +78,12 @@ if ((php_sapi_name() !== 'cli' || isset($_SERVER['HTTP_X_TEST_SAPI'])) && isset(
 $baseUrl = $protocol . '://' . $host . $subfolder;
 
 $appKeyFile = __DIR__ . '/app_key.php';
-$appKey = '';
-if (is_file($appKeyFile)) {
+$appKey = \App\Helpers\Environment::key();
+if ($appKey === null && !empty($dbConfig['requires_env_key'])) {
+    throw new RuntimeException('Restore the original APP_KEY before starting RDConnect.');
+}
+$appKey = $appKey ?? '';
+if ($appKey === '' && is_file($appKeyFile)) {
     $loadedKey = require $appKeyFile;
     if (is_string($loadedKey) && strlen($loadedKey) >= 32) {
         $appKey = $loadedKey;
@@ -90,7 +96,7 @@ return [
     'url' => $baseUrl,
     'superuser' => 'admin',
 
-    // Encryption and hashing secrets (prefer config/app_key.php)
+    // Encryption and hashing secrets (APP_KEY or legacy key file)
     'app_key' => $appKey,
     'session_lifetime' => 7200, // 2 hours
 

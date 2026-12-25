@@ -34,6 +34,13 @@ class AppKey {
         if (strlen($key) < 32) {
             throw new Exception('Encryption key must be at least 32 characters.');
         }
+        if (Environment::key() !== null) {
+            if (!hash_equals(Environment::key(), $key)) {
+                throw new Exception('The backup key must match APP_KEY.');
+            }
+            self::$key = $key;
+            return;
+        }
         $path = self::path();
         $export = "<?php\n// config/app_key.php — do not commit or share this file\nreturn " . var_export($key, true) . ";\n";
         if (file_put_contents($path, $export, LOCK_EX) === false) {
@@ -44,6 +51,9 @@ class AppKey {
     }
 
     public static function get(): string {
+        if (Environment::key() !== null) {
+            return Environment::key();
+        }
         if (self::$key !== null) {
             return self::$key;
         }
@@ -68,6 +78,9 @@ class AppKey {
      * Create a dedicated key file if missing and re-encrypt secrets that used the placeholder.
      */
     public static function bootstrap(): void {
+        if (Environment::key() !== null) {
+            return;
+        }
         $path = self::path();
         if (is_file($path)) {
             self::get();

@@ -212,6 +212,9 @@
                 <?php endif; ?>
 
                 <div class="row g-3">
+                    <?php if (\App\Helpers\Environment::database()): ?>
+                        <p class="mb-2">Database settings are managed through the server environment.</p>
+                    <?php else: ?>
                     <div class="col-md-8">
                         <label class="form-label text-secondary small fw-medium">Database Host</label>
                         <input type="text" class="form-control form-control-custom" name="db_host" value="<?php echo htmlspecialchars($_POST['db_host'] ?? ''); ?>" required placeholder="e.g. 127.0.0.1">
@@ -230,9 +233,10 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label text-secondary small fw-medium">Database Password</label>
-                        <input type="password" class="form-control form-control-custom" name="db_pass" value="<?php echo htmlspecialchars($_POST['db_pass'] ?? ''); ?>" placeholder="Enter database password (optional)">
+                        <input type="password" class="form-control form-control-custom" name="db_pass" value="" placeholder="Enter database password (optional)">
                     </div>
 
+                    <?php endif; ?>
                     <div class="col-md-12 mt-3 pt-3 border-top border-secondary border-opacity-10">
                         <label class="form-label text-secondary small fw-medium">Application Domain Name</label>
                         <input type="text" class="form-control form-control-custom" name="app_domain" value="<?php echo htmlspecialchars($_POST['app_domain'] ?? (explode(':', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'))[0])); ?>" required placeholder="e.g. panel.example.com">
@@ -272,7 +276,7 @@
                 </div>
                 <div id="backup-restore-fields" style="<?php echo isset($_POST['restore_backup']) ? '' : 'display: none;'; ?>">
                     <div class="rounded-3 p-3 mb-3" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.28); color: #fcd34d;">
-                        <div class="small">Connection passwords and 2FA secrets are encrypted with <code>config/app_key.php</code> from the original server. Paste that key below or the backup cannot be decrypted.</div>
+                        <div class="small">Connection passwords and 2FA secrets are encrypted with <code>APP_KEY</code> or <code>config/app_key.php</code> from the original server. Paste that key below or the backup cannot be decrypted.</div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label text-secondary small fw-medium">Backup file</label>
@@ -280,7 +284,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label text-secondary small fw-medium">Encryption key from the original server</label>
-                        <textarea class="form-control form-control-custom font-monospace" name="backup_app_key" id="backup_app_key" rows="3" placeholder="Paste config/app_key.php or the key string"><?php echo htmlspecialchars($_POST['backup_app_key'] ?? ''); ?></textarea>
+                        <textarea class="form-control form-control-custom font-monospace" name="backup_app_key" id="backup_app_key" rows="3" placeholder="Paste config/app_key.php or the key string"></textarea>
                     </div>
                     <p class="text-secondary small mb-2">Restore these sections:</p>
                     <?php foreach (\App\Helpers\Backup::SECTIONS as $bKey => $bLabel): ?>
@@ -306,6 +310,9 @@
                 </div>
 
                 <div id="guac-settings-container" style="<?php echo isset($_POST['guac_skip']) ? 'display: none;' : ''; ?>">
+                    <?php if (\App\Helpers\Environment::guacamole()): ?>
+                        <p class="mb-2">Guacamole settings are managed through the server environment.</p>
+                    <?php else: ?>
                     <div class="row g-3">
                         <div class="col-md-12">
                             <label class="form-label text-secondary small fw-medium">API Base URL</label>
@@ -318,9 +325,10 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label text-secondary small fw-medium">Integration Password</label>
-                            <input type="password" class="form-control form-control-custom" id="guac_api_pass" name="guac_api_pass" value="<?php echo htmlspecialchars($_POST['guac_api_pass'] ?? ''); ?>" placeholder="Enter password">
+                            <input type="password" class="form-control form-control-custom" id="guac_api_pass" name="guac_api_pass" value="" placeholder="Enter password">
                         </div>
                     </div>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -341,11 +349,11 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label text-secondary small fw-medium">Admin Password</label>
-                        <input type="password" class="form-control form-control-custom" name="admin_pass" id="admin_pass" value="<?php echo htmlspecialchars($_POST['admin_pass'] ?? ''); ?>" required placeholder="Choose password">
+                        <input type="password" class="form-control form-control-custom" name="admin_pass" id="admin_pass" value="" required placeholder="Choose password">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label text-secondary small fw-medium">Confirm Password</label>
-                        <input type="password" class="form-control form-control-custom" name="admin_pass_confirm" id="admin_pass_confirm" value="<?php echo htmlspecialchars($_POST['admin_pass_confirm'] ?? ''); ?>" required placeholder="Retype password">
+                        <input type="password" class="form-control form-control-custom" name="admin_pass_confirm" id="admin_pass_confirm" value="" required placeholder="Retype password">
                     </div>
                 </div>
             </div>
