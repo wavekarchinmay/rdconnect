@@ -4,14 +4,51 @@ RDConnect lets users open remote desktops and terminals in a browser. Administra
 
 **New here?** Start with [installation](#install-rdconnect). If the panel is already running, go to [your first connection](#your-first-connection).
 
-## What you can do
+## Screenshots
 
-- Connect to Windows desktops with RDP, graphical desktops with VNC and terminals with SSH.
-- Group devices and choose which users can connect to each one.
-- Protect accounts with two-factor authentication (2FA) and login restrictions.
-- Review login sessions, remote sessions and activity logs.
-- Choose a theme, set the default light or dark mode and customize the login and 2FA screens.
-- Export and restore selected settings, accounts and connection records.
+These screenshots use fictional accounts and devices. The demo dashboard shows eight users, six connections and two active sessions.
+
+### Dashboard
+
+![Administrator dashboard with connection, session and user counts](screenshots/dashboard.png)
+
+### Remote Devices
+
+![Six demo devices across Engineering, Design and Operations with RDP, VNC and SSH connections](screenshots/remote-devices.png)
+
+### Login Security
+
+![Login settings with five failed attempts, a 15-minute lockout and suspension after three lockouts](screenshots/security.png)
+
+### Theme customization
+
+In **Appearance**, choose a panel theme and preview custom colors for light and dark modes before saving. This example uses Classic with indigo and purple accents.
+
+![Appearance settings showing all 16 themes, the default color mode and custom accent colors](screenshots/branding.png)
+
+### Sign in
+
+![RDConnect sign-in page with username, password and Remember me](screenshots/login.png)
+
+## Features
+
+| Area | What you can do |
+| --- | --- |
+| Dashboard | See connection counts, active sessions, registered users and your own access. |
+| Remote Devices | Search by name or host, filter by group and launch RDP, VNC or SSH in the browser. |
+| Viewer | Use the on-screen keyboard, switch to full screen on supported devices and respond to inactivity warnings. |
+| Connections | Add, edit, enable, disable and delete connections. Check status, organize groups and sync individual connections or the full list with Guacamole. |
+| File transfers | Configure SFTP for a connection and grant viewer file transfer permission per user. |
+| Users | Create admin and client accounts, suspend access, reset passwords, require a password change at next login and limit simultaneous connections. |
+| Permissions | Assign devices to users and delegate connection management, group management, session disconnection, log access and exports to administrators. |
+| Sign-in security | Use Remember me, change your password and manage authenticator-based 2FA. Administrators can enforce 2FA and reset enrollment. |
+| Login restrictions | Set failed attempt limits, temporary lockouts and suspension thresholds. Manage IP allowlists and blocklists, clear lockouts and optionally bypass 2FA for allowed IPs. |
+| Sessions | Review panel sign-ins and terminate login sessions. Administrators can inspect remote session history and disconnect one or all active sessions. |
+| Logs | Review activity and export login, remote session, activity and IP security logs by date range. Choose CSV or PDF, or bundle all logs in a ZIP. |
+| Appearance | Choose from 16 themes, including Liquid Glass and Remote Desktop. Set a default light or dark mode and let users choose their own mode. |
+| Branding | Customize the application name, logo, icon, wallpapers, blur, opacity and colors for the panel, login and 2FA screens. Control search engine indexing. |
+| Guacamole | Configure the API endpoint, WebSocket proxy and protocol defaults. Adjust RDP display quality, resizing and security settings. |
+| Setup and recovery | Install with the browser wizard, use environment-based configuration and export or restore selected backup sections. |
 
 ## Before you start
 
@@ -112,6 +149,10 @@ For remote Guacamole servers, use HTTPS with a trusted certificate. The installe
 If Guacamole is unavailable, select **Skip/Setup integration details later**. The panel can run without remote sessions. See [connecting Guacamole later](#connecting-guacamole-later).
 
 **If the wizard finds existing tables**, stop and confirm the database name. Use an empty database for a fresh installation. Back up existing data before choosing a merge. Overwrite deletes existing data.
+
+The example below shows the full setup form with demo values. The wizard hides database and Guacamole fields when you configure them through `.env`.
+
+![RDConnect setup wizard showing database settings, optional backup restoration, Guacamole integration, superadmin details and initial appearance](screenshots/setup.png)
 
 ### 5. Check the installation
 
